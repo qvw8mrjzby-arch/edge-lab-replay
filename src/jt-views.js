@@ -226,7 +226,7 @@ V.makro = el => {
   <div class="grid g4" id="mt">${M.map(m => `<div class="tile"><div class="nm"><span>${m[1]}</span></div><div class="pr skel">0000</div></div>`).join('')}</div>
   <div class="grid g2" style="margin-top:16px"><div class="card"><h3>US-Zinskurve <small>heute vs. vor 3 Monaten vs. vor 1 Jahr</small></h3><div id="mcurve" style="height:250px;position:relative"><p class="note">Lade …</p></div><div id="mspread" class="note"></div></div>
   <div class="card"><h3>Kupfer/Gold-Verhältnis <small>Konjunktur-Barometer · 1 Jahr</small></h3><div class="fig" id="mcg" style="min-height:240px"></div><p class="note">Steigt das Verhältnis, preist der Markt eher Wachstum ein; fällt es, eher Vorsicht.</p></div></div>
-  <div class="card" style="margin-top:16px"><h3>Wirtschaftstermine dieser Woche <span class="sp"></span><small id="mcals"></small><button class="btn gold sm" id="mj">Jarvis: Makro-Einordnung</button></h3><div id="mjout" class="md"></div><div id="mcal" class="scroll note">Lade …</div></div>`;
+  <div class="card" style="margin-top:16px"><h3>Wirtschaftstermine ±7 Tage <span class="sp"></span><small id="mcals"></small><button class="btn gold sm" id="mj">Jarvis: Makro-Einordnung</button></h3><div id="mjout" class="md"></div><div id="mcal" class="scroll note">Lade …</div></div>`;
   let data = {}; const offs = [];
   const at = (c, back) => c[Math.max(0, c.length - 1 - back)]?.c;
   (async () => {
@@ -251,7 +251,7 @@ V.makro = el => {
   J.calendar().then(c => {
     if (!c) { $('#mcal').textContent = 'Der Kalender entsteht beim ersten Lauf der GitHub-Aktion „Marktdaten für Jarvis“.'; return; }
     $('#mcals').textContent = (c.source || '') + ' · Stand ' + J.dt(Date.parse(c.updated));
-    const ev = (c.events || []).filter(e => e.impact === 'High' || e.impact === 'Medium');
+    const ev = (c.events || []).filter(e => (e.impact === 'High' || e.impact === 'Medium') && Math.abs(Date.parse(e.date) - Date.now()) < 7 * 864e5);
     $('#mcal').innerHTML = ev.length ? `<table><thead><tr><th>Tag</th><th>Zeit</th><th>Land</th><th>Ereignis</th><th class="r">Prognose</th><th class="r">Vorher</th></tr></thead><tbody>${ev.map(e => { const d = new Date(e.date); return `<tr style="${J.dayOf(d / 1000) === J.today() ? 'background:var(--raise)' : ''}"><td>${d.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'Europe/Berlin' })}</td><td>${d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' })}</td><td><span class="chip ${e.impact === 'High' ? 'dn' : 'warn'}">${esc(e.country)}</span></td><td style="white-space:normal;color:var(--text)">${esc(e.title)}</td><td class="r">${esc(e.forecast || '')}</td><td class="r">${esc(e.previous || '')}</td></tr>`; }).join('')}</tbody></table>` : 'Keine wichtigen Termine diese Woche.';
   });
   $('#mj').onclick = async () => {

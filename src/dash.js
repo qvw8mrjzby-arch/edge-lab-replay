@@ -169,6 +169,14 @@ const Dash = (() => {
         : '<p class="hint">Heute keine wichtigen Wirtschaftstermine. Ruhiger Tag für Backtesting.</p>';
     } catch { ev = '<p class="hint">Wirtschaftstermine sind gerade nicht erreichbar.</p>'; }
     const evb = box.querySelector('.dz-ev'); if (evb) evb.innerHTML = ev;
+    /* Top-Meldungen aus News Intelligence (eingeordnet nach Schärfe, Thema, Aktualität) */
+    try {
+      if (!window.NewsHub || !evb) return;
+      const r = await NewsHub.load(5 * 60000);
+      const top = r.items.filter((n) => n.t && Date.now() - n.t < 12 * 36e5).sort((a, b) => b.score - a.score).slice(0, 3);
+      if (!top.length) return;
+      evb.insertAdjacentHTML('beforeend', '<div class="dz-nh"><div class="dz-nh-h"><b>Top-Meldungen</b><a class="hint" href="#news" data-nh>Alle News →</a></div>' + top.map((n) => '<a class="dz-nh-i" href="#news" data-nh><i class="dz-nh-d ' + n.sev + '"></i><span>' + esc(n.title) + '</span><small>' + esc(n.src || '') + '</small></a>').join('') + '</div>');
+    } catch { }
   }
   setInterval(() => { document.querySelectorAll('.dz-today').forEach((b) => { if (b.offsetParent) today(b.parentElement); }); }, 60000);
 

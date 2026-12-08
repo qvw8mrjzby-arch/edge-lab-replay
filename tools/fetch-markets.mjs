@@ -70,6 +70,7 @@ writeFileSync(path.join(OUT, '_status.json'), JSON.stringify(status, null, 1));
 console.log('Märkte:', status.ok.length, 'ok,', status.failed.length, 'fehlgeschlagen', status.failed.join(' '), status.fred.length ? '| FRED: ' + status.fred.join(' ') : '');
 
 /* ---------- Nachrichten (RSS) ---------- */
+const gnews = (q, l) => 'https://news.google.com/rss/search?' + new URLSearchParams(l === 'de' ? { q, hl: 'de', gl: 'DE', ceid: 'DE:de' } : { q, hl: 'en-US', gl: 'US', ceid: 'US:en' });
 const FEEDS = [
   ['CNBC Top News', 'https://www.cnbc.com/id/100003114/device/rss/rss.html', 'markt'],
   ['CNBC Wirtschaft', 'https://www.cnbc.com/id/20910258/device/rss/rss.html', 'fed'],
@@ -82,33 +83,48 @@ const FEEDS = [
   ['tagesschau Wirtschaft', 'https://www.tagesschau.de/wirtschaft/index~rss2.xml', 'dax'],
   ['finanzen.net', 'https://www.finanzen.net/rss/news', 'dax'],
   ['Investing.com Rohstoffe', 'https://www.investing.com/rss/news_11.rss', 'rohstoff'],
-  ['OilPrice', 'https://oilprice.com/rss/main', 'rohstoff']
+  ['OilPrice', 'https://oilprice.com/rss/main', 'rohstoff'],
+  ['n-tv Wirtschaft', 'https://www.n-tv.de/wirtschaft/rss', 'dax'],
+  ['EZB', 'https://www.ecb.europa.eu/rss/press.html', 'fed'],
+  ['Google News', gnews('Börse OR Leitzins OR DAX OR Inflation when:1d', 'de'), 'markt'],
+  ['Google News', gnews('stock market OR treasury yields OR Fed OR CPI OR jobs report when:1d', 'en'), 'fed'],
+  ['Google News', gnews('oil prices OR OPEC OR Strait of Hormuz OR Red Sea shipping OR sanctions when:1d', 'en'), 'rohstoff']
 ];
-const dec = (s) => String(s || '').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).replace(/\s+/g, ' ').trim();
+const dec = (s) => String(s || '').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
 const tag = (x, t) => { const m = x.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)</${t}>`, 'i')); return m ? dec(m[1]) : ''; };
 const items = []; const seen = new Set();
 for (const [src, url, topic] of FEEDS) {
   try {
     const r = await fetch(url, { headers: { ...UA, Accept: 'application/rss+xml,application/xml,text/xml,*/*' } }); if (!r.ok) { console.log('RSS', src, r.status); continue; }
     const xml = await r.text();
-    const parts = xml.split(/<item[\s>]|<entry[\s>]/i).slice(1, 26);
+    const parts = xml.split(/<item[\s>]|<entry[\s>]/i).slice(1, src === 'Google News' ? 31 : 26);
     for (const p of parts) {
       const title = tag(p, 'title'); let link = tag(p, 'link'); if (!link) { const m = p.match(/<link[^>]+href="([^"]+)"/i); link = m ? m[1] : ''; }
       const date = tag(p, 'pubDate') || tag(p, 'updated') || tag(p, 'published') || tag(p, 'dc:date');
       const t = Date.parse(date) || 0; const text = (tag(p, 'description') || tag(p, 'summary')).slice(0, 400);
-      if (!title || !link || seen.has(title)) continue; seen.add(title);
+      let src2 = src, desc = null, ttl = title;
+      if (src === 'Google News') { const m = title.match(/^(.*)\s+-\s+([^-]{2,60})$/); if (m) { ttl = m[1]; src2 = m[2].trim(); } desc = ''; }
+      const key = ttl.toLowerCase().replace(/[^a-z0-9äöüß]+/g, ' ').trim().slice(0, 90);
+      if (!ttl || !link || seen.has(key)) continue; seen.add(key);
       if (t && Date.now() - t > 4 * 864e5) continue;
-      items.push({ title, url: link, t, src, topic, text });
+      items.push({ title: ttl, url: link, t, src: src2, topic, text: desc ?? text });
     }
   } catch (e) { console.log('RSS', src, 'Fehler', e.message); }
 }
 items.sort((a, b) => b.t - a.t);
-writeFileSync(path.join(ROOT, 'data', 'news.json'), JSON.stringify({ updated: new Date().toISOString(), items: items.slice(0, 160) }));
+writeFileSync(path.join(ROOT, 'data', 'news.json'), JSON.stringify({ updated: new Date().toISOString(), items: items.slice(0, 240) }));
 console.log('News:', items.length);
 
-/* ---------- Wirtschaftskalender ---------- */
+/* ---------- Wirtschaftskalender (diese + nächste Woche) ---------- */
 try {
-  const r = await fetch('https://nfs.faireconomy.media/ff_calendar_thisweek.json', { headers: UA });
-  if (r.ok) { const j = await r.json(); writeFileSync(path.join(ROOT, 'data', 'calendar.json'), JSON.stringify({ updated: new Date().toISOString(), source: 'Forex Factory', events: j.map((e) => ({ title: e.title, country: e.country, date: e.date, impact: e.impact, forecast: e.forecast, previous: e.previous })) })); console.log('Kalender:', j.length); }
-  else console.log('Kalender', r.status);
+  const evs = []; const seenE = new Set();
+  for (const wk of ['thisweek', 'nextweek']) {
+    try {
+      const r = await fetch(`https://nfs.faireconomy.media/ff_calendar_${wk}.json`, { headers: UA });
+      if (!r.ok) { console.log('Kalender', wk, r.status); continue; }
+      for (const e of await r.json()) { const k = e.title + e.country + e.date; if (seenE.has(k)) continue; seenE.add(k); evs.push({ title: e.title, country: e.country, date: e.date, impact: e.impact, forecast: e.forecast, previous: e.previous, actual: e.actual || '' }); }
+    } catch (e) { console.log('Kalender', wk, 'Fehler', e.message); }
+    await sleep(1500);
+  }
+  if (evs.length) { evs.sort((a, b) => Date.parse(a.date) - Date.parse(b.date)); writeFileSync(path.join(ROOT, 'data', 'calendar.json'), JSON.stringify({ updated: new Date().toISOString(), source: 'Forex Factory', events: evs })); console.log('Kalender:', evs.length); }
 } catch (e) { console.log('Kalender Fehler', e.message); }
