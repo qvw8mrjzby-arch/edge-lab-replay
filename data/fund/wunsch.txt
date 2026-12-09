@@ -1,0 +1,1 @@
+# Eigene Aktien für die Aktien-Analyse – ein Yahoo-Symbol pro Zeile (z. B. NVDA, SAP.DE, ASML.AS)

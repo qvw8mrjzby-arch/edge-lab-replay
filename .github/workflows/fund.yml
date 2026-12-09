@@ -1,0 +1,33 @@
+name: Fundamentaldaten (Aktien-Analyse) aktualisieren
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/fetch-fund.mjs', '.github/workflows/fund.yml', 'data/fund/wunsch.txt']
+  schedule:
+    - cron: '23 6 * * 2,5'
+permissions:
+  contents: write
+concurrency:
+  group: fund
+  cancel-in-progress: false
+jobs:
+  fund:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Fundamentaldaten laden
+        run: node tools/fetch-fund.mjs
+      - name: Speichern
+        run: |
+          git config user.name "kursdaten-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/fund 2>/dev/null || true
+          if git diff --cached --quiet; then echo "Keine Änderungen."; exit 0; fi
+          git commit -q -m "Fundamentaldaten aktualisiert"
+          for i in 1 2 3 4; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 7; done
+          exit 1
