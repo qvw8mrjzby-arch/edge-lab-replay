@@ -257,6 +257,10 @@
     }
 
     const NY = ll(40.71, -74.0);
+    /* Börsenplätze (echte Koordinaten, reguläre Handelszeiten Ortszeit; Feiertage nicht berücksichtigt) */
+    const EXCH = [['NYSE / Nasdaq', 40.707, -74.011, 'America/New_York', 570, 960], ['London (LSE)', 51.515, -0.099, 'Europe/London', 480, 990], ['Frankfurt (XETRA)', 50.115, 8.672, 'Europe/Berlin', 540, 1050], ['Tokio (TSE)', 35.682, 139.776, 'Asia/Tokyo', 540, 930], ['Hongkong (HKEX)', 22.284, 114.158, 'Asia/Hong_Kong', 570, 960], ['Sydney (ASX)', -33.865, 151.209, 'Australia/Sydney', 600, 960]].map(([n, la, lo, tz, a, b]) => ({ n, v: ll(la, lo), tz, a, b, open: false }));
+    const exchOpen = () => { const t = Date.now() / 1000; for (const x of EXCH) { const p = Core.localParts(t, x.tz), m = p.h * 60 + p.mi; x.open = p.wd > 0 && p.wd < 6 && m >= x.a && m < x.b; } };
+    exchOpen(); const exT = setInterval(exchOpen, 60000);
     const slerp = (a, b, t) => { const d = Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))); if (d < 1e-4) return a; const s = Math.sin(d), u = Math.sin((1 - t) * d) / s, w = Math.sin(t * d) / s; return [a[0] * u + b[0] * w, a[1] * u + b[1] * w, a[2] * u + b[2] * w]; };
 
     function frame(t) {
@@ -304,6 +308,12 @@
       });
       if (ny[2] > 0) { const p = scr(ny); ctx.strokeStyle = 'rgba(242,193,78,.8)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(p[0], p[1], 5 + Math.sin(t / 500) * 1.5, 0, 6.283); ctx.stroke(); }
 
+      // Börsenplätze: grün = geöffnet, grau = geschlossen
+      st.exHits = [];
+      for (const x of EXCH) { const v = rot(...x.v); if (v[2] < .05) continue; const p = scr(v); const s = 4.2;
+        if (x.open) { const gg = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], 13); gg.addColorStop(0, 'rgba(80,230,160,.55)'); gg.addColorStop(1, 'rgba(80,230,160,0)'); ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(p[0], p[1], 13, 0, 6.283); ctx.fill(); }
+        ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(Math.PI / 4); ctx.fillStyle = x.open ? '#50e6a0' : 'rgba(170,185,220,.55)'; ctx.strokeStyle = 'rgba(5,10,25,.8)'; ctx.lineWidth = 1; ctx.fillRect(-s / 2, -s / 2, s, s); ctx.strokeRect(-s / 2, -s / 2, s, s); ctx.restore();
+        st.exHits.push({ x: p[0], y: p[1], e: x }); }
       // Brennpunkte: Lichtsäulen + Puls
       const hits2 = []; const mx = Math.max(1, ...st.spots.map(s => s.n));
       for (const s of st.spots) {
@@ -343,6 +353,7 @@
       const p = pos(e);
       if (down) { const dx = p[0] - down.p[0], dy = p[1] - down.p[1]; if (Math.abs(dx) + Math.abs(dy) > 4) down.moved = true; const k = 1 / st.R; const nl = down.lon - dx * k; st.vlon = (nl - st.lon0) / Math.max(8, performance.now() - (down.lt || down.t)); down.lt = performance.now(); st.lon0 = nl; st.lat0 = J.clamp(down.lat + dy * k, -1.1, 1.1); st.last = performance.now(); return; }
       const h = pick(p[0], p[1]); const k = h?.key || null; if (k !== st.hover) { st.hover = k; cv.style.cursor = k ? 'pointer' : 'grab'; opt.onHover?.(h, p); } else if (h) opt.onHover?.(h, p);
+      if (!h) { const ex = (st.exHits || []).find(q => Math.hypot(q.x - p[0], q.y - p[1]) < 10); if (ex) { st.hover = 'ex:' + ex.e.n; opt.onExch?.(ex.e, p); } else if (String(st.hover || '').startsWith('ex:') || !st.hover) opt.onExch?.(null); }
     });
     const up = e => { if (!down) return; const p = pos(e); if (!down.moved) { const h = pick(p[0], p[1]); opt.onPick?.(h ? h.key : null); } else if (performance.now() - (down.lt || 0) > 80) st.vlon = 0; down = null; st.drag = false; st.last = performance.now(); };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
@@ -353,7 +364,7 @@
       select(key) { st.sel = key; if (!key) return; const s = st.spots.find(x => x.key === key) || LOC[key]; if (!s) return; let a1 = s.lon * Math.PI / 180; const a0 = st.lon0; a1 = a0 + ((((a1 - a0) % 6.2832) + 9.4248) % 6.2832 - 3.1416); st.anim = { t0: performance.now(), a0, a1, b0: st.lat0, b1: J.clamp(s.lat * Math.PI / 180 * .8, -1, 1) }; st.last = performance.now() + 4000; },
       zoom(d) { st.zoomT = J.clamp((st.zoomT || 1) + d, .7, 1.8); st.last = performance.now(); },
       toggleSpin() { st.auto = !st.auto; return st.auto; },
-      destroy() { st.run = false; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); document.removeEventListener('visibilitychange', onVis); cv.remove(); }
+      destroy() { st.run = false; clearInterval(exT); cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); document.removeEventListener('visibilitychange', onVis); cv.remove(); }
     };
   };
 
@@ -405,10 +416,11 @@
       </div>
     </div>`;
 
-    const stage = $('#nhStage', el), tip = $('#nhTip', el);
+    const stage = $('#nhStage', el), tip = $('#nhTip', el); let P_hover = false;
     const P = NH.planet(stage, {
       onPick: k => setLoc(k && k === S.loc ? null : k),
-      onHover: (s, p) => { if (!s) { tip.hidden = true; return; } tip.hidden = false; tip.innerHTML = `<b>${esc(s.name)}</b><span>${s.n} Meldung${s.n === 1 ? '' : 'en'} · ${s.krit} kritisch · ${s.beob} beobachten</span>${s.top ? `<em>${esc(s.top.title.slice(0, 110))}</em>` : ''}`; tip.style.left = Math.min(p[0] + 16, stage.clientWidth - 280) + 'px'; tip.style.top = Math.max(8, p[1] - 10) + 'px'; }
+      onExch: (x, p) => { if (!x) { if (!P_hover) tip.hidden = true; return; } const hh = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); tip.hidden = false; tip.innerHTML = `<b>${esc(x.n)}</b><span>${x.open ? '🟢 geöffnet' : '⚪ geschlossen'} · ${hh(x.a)}–${hh(x.b)} Ortszeit</span><em>Feiertage nicht berücksichtigt</em>`; tip.style.left = Math.min(p[0] + 16, stage.clientWidth - 280) + 'px'; tip.style.top = Math.max(8, p[1] - 10) + 'px'; },
+      onHover: (s, p) => { P_hover = !!s; if (!s) { tip.hidden = true; return; } tip.hidden = false; tip.innerHTML = `<b>${esc(s.name)}</b><span>${s.n} Meldung${s.n === 1 ? '' : 'en'} · ${s.krit} kritisch · ${s.beob} beobachten</span>${s.top ? `<em>${esc(s.top.title.slice(0, 110))}</em>` : ''}`; tip.style.left = Math.min(p[0] + 16, stage.clientWidth - 280) + 'px'; tip.style.top = Math.max(8, p[1] - 10) + 'px'; }
     });
     offs.push(() => P.destroy());
     $('#nhSpin', el).onclick = e => { const on = P.toggleSpin(); e.currentTarget.classList.toggle('off', !on); };

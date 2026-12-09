@@ -11396,6 +11396,8 @@ JV.tools = () => [
   { name: 'backtest', description: 'Führt einen Backtest mit echten Kursdaten aus. Strategien: ema, rsi, donch, vwap, bb, orb.', inputSchema: { type: 'object', properties: { strategie: { type: 'string', enum: Object.keys(TA.STRATS) }, symbol: { type: 'string' }, zeitrahmen: { type: 'string', enum: ['5m', '15m', '1h', '4h', '1T', '1W'] }, parameter: { type: 'object' } }, required: ['strategie', 'symbol'] }, execute: JV.backtest },
   { name: 'second_brain', description: 'Elianos Lebensbereiche aus seinem Second Brain (Brand, Content, Agency, Roblox, Jarvis, Nebeneinkommen, Training, Schule …) mit Stand, nächsten Schritten und Notizen.', inputSchema: { type: 'object', properties: {} }, execute: async () => ((J.S.brain && J.S.brain.areas) || []) },
   { name: 'markt_statistik', description: 'Echte Statistik aus 1-Minuten-Daten seit 2020 für NAS100, US500, US30, GER40 oder XAUUSD: heutige Key-Levels (Vortag, Overnight, Woche), Tagesspanne (ADR, Perzentile), historische Kursreaktion auf CPI/NFP/FOMC, aktivste Uhrzeiten, Wochentage.', inputSchema: { type: 'object', properties: { markt: { type: 'string', enum: ['NAS100', 'US500', 'US30', 'GER40', 'XAUUSD'] } } }, execute: async (a) => (window.EdgeStats ? EdgeStats.ctx(a?.markt || 'NAS100') : { fehler: 'nicht verfügbar' }) },
+  { name: 'positionierung_cot', description: 'CFTC Commitments of Traders (wöchentlich): Netto-Positionen von Hedgefonds/CTAs, Asset Managern, Banken bzw. Managed Money in Nasdaq-, S&P-, Dow-Futures, 10J-Anleihe, Euro, VIX, Gold, Öl – mit Wochenänderung und COT-Index (0–100 im 3-Jahres-Bereich).', inputSchema: { type: 'object', properties: {} }, execute: async () => { if (!window.EdgeStats) return { fehler: 'nicht verfügbar' }; const c = await EdgeStats.cot(); return { quelle: c.source, maerkte: c.markets.map(m => EdgeStats.cotStats(m, c)) }; } },
+  { name: 'news_eingeordnet', description: 'Die wichtigsten aktuellen Finanz-Schlagzeilen (stündlich aus RSS), automatisch eingeordnet: Schärfe, fundamentale Treiber, Ton, betroffene Märkte, Ort, Wichtigkeit 0–100.', inputSchema: { type: 'object', properties: { anzahl: { type: 'number' } } }, execute: async (a) => { if (!window.NewsHub) return { fehler: 'nicht verfügbar' }; const r = await NewsHub.load(5 * 60000); return r.items.slice().sort((x, y) => y.score - x.score).slice(0, Math.min(30, a?.anzahl || 15)).map(n => ({ titel: n.title, quelle: n.src, zeit: n.t ? new Date(n.t).toISOString() : null, schaerfe: n.sev, treiber: n.themes, ton: n.tone, maerkte: n.assets, ort: n.loc, wichtigkeit: n.score, url: n.url })); } },
   { name: 'quartalszahlen', description: 'Echte Quartalszahlen (Earnings) der Nasdaq-Schwergewichte: Umsatz, Gewinn, EPS vs. Erwartung, Kursreaktion von Aktie und Nasdaq 100, nächste Termine und Earnings-Kalender der nächsten 14 Tage.', inputSchema: { type: 'object', properties: {} }, execute: async () => (J.earnCtx ? J.earnCtx() : { fehler: 'nicht verfügbar' }) },
   { name: 'live_trades', description: 'Elianos Live-/Demo-Trades aus TradingView (getrennt vom Backtest): Kennzahlen, nach Symbol/Session/Uhrzeit, letzte Trades.', inputSchema: { type: 'object', properties: {} }, execute: async () => (J.liveCtx ? J.liveCtx() : { fehler: 'nicht verfügbar' }) },
   { name: 'risiko_status', description: 'Heutiger Risiko-Status aus Risk Command.', inputSchema: { type: 'object', properties: {} }, execute: async () => JV.riskToday() }
@@ -11554,11 +11556,15 @@ V.briefing = el => {
       st(0); const rows = await J.loadDaily(J.S.watch);
       const lines = J.S.watch.map(x => { const d = rows[x]; if (!d) return null; const c = d.candles, q = J.quote(d), pd = c[c.length - 2]; return `- ${J.name(x)}: letzter Kurs ${q.last.toFixed(2)}, 1T ${q.chp?.toFixed(2)}%, 1W ${J.chg(c, 5)?.toFixed(2)}%, 1M ${J.chg(c, 21)?.toFixed(2)}%; Vortag Hoch ${pd?.h.toFixed(2)} / Tief ${pd?.l.toFixed(2)} / Schluss ${pd?.c.toFixed(2)}; 20-Tage-Hoch ${Math.max(...c.slice(-20).map(b => b.h)).toFixed(2)}, -Tief ${Math.min(...c.slice(-20).map(b => b.l)).toFixed(2)} (letzte Kerze ${J.dt(q.t)})`; }).filter(Boolean);
       st(1); let news = [];
-      try { news = Jarvis.mcp ? await Jarvis.webSearch('Wichtigste Börsen- und Wirtschaftsnachrichten von heute: US-Indizes, Nasdaq, DAX, Fed, Zinsen, Krypto, Öl, Termine', ['stock market news today', 'Börse heute DAX Nasdaq', 'Fed rates news today']) : (await Jarvis.news('alle')).items; } catch (e) { st(1, 'Keine Nachrichten verfügbar.'); }
+      try { news = Jarvis.mcp ? await Jarvis.webSearch('Wichtigste Börsen- und Wirtschaftsnachrichten von heute: US-Indizes, Nasdaq, DAX, Fed, Zinsen, Krypto, Öl, Termine', ['stock market news today', 'Börse heute DAX Nasdaq', 'Fed rates news today']) : (window.NewsHub ? (await NewsHub.load(5 * 60000)).items.filter(n => !n.t || Date.now() - n.t < 30 * 36e5).sort((a, b) => b.score - a.score).map(n => ({ ...n, date: n.t ? J.dt(n.t) : '', text: `[${n.themes.map(t => t).join(',')}; ${n.sev}] ${n.text}` })) : (await Jarvis.news('alle')).items); } catch (e) { st(1, 'Keine Nachrichten verfügbar.'); }
+      // Echte Statistik & Positionierung (Markt-Statistik, CFTC)
+      let stat = '', cot = '';
+      try { if (window.EdgeStats) { for (const id of ['NAS100', 'GER40']) { const x = await EdgeStats.ctx(id); const r = x.reaktion_2j; stat += `${id}: ADR14 ${x.tagesspanne.adr14}, Median-Tagesspanne ${x.tagesspanne.p50}${x.levels ? '; Levels: ' + x.levels.liste.map(l => l.name + ' ' + l.preis).join(', ') + ' (Stand ' + x.levels.stand + ', letzter ' + x.levels.letzter + ')' : ''}; Reaktion 15 Min. (Median, 2 J.): CPI ±${r.CPI.median_15min_punkte}, NFP ±${r.NFP.median_15min_punkte}, FOMC ±${r.FOMC.median_15min_punkte} Punkte\n`; } } } catch { }
+      try { if (window.EdgeStats) { const c = await EdgeStats.cot(); cot = c.markets.filter(m => ['NQ', 'ES', 'GC', 'ZN'].includes(m.id)).map(m => { const a = EdgeStats.cotStats(m, c); return `${a.name} (Stand ${a.date}): ${a.main.name} netto ${a.main.net} (Woche ${a.main.chg > 0 ? '+' : ''}${a.main.chg}), COT-Index 3J ${Math.round(a.main.idx)}; ${a.second.name} netto ${a.second.net}, Index ${Math.round(a.second.idx)}`; }).join('\n'); } } catch { }
       const nctx = news.slice(0, 14).map((n, i) => `[${i + 1}] ${n.title} (${n.src || ''}, ${n.date || ''}) ${n.url}\n${(n.text || '').slice(0, 500)}`).join('\n');
       const cal = todays.map(e => `${new Date(e.date).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' })} Uhr · ${e.country} · ${e.title} · Wichtigkeit ${e.impact}${e.forecast ? ' · Prognose ' + e.forecast : ''}${e.previous ? ' · vorher ' + e.previous : ''}`).join('\n');
       st(2);
-      const prompt = `${Jarvis.persona()}\n\nErstelle Elianos Morning Briefing für heute. Nutze AUSSCHLIESSLICH die Daten unten. Struktur mit ### Überschriften:\n### Lage in drei Sätzen\n### Treiber & Nachrichten (mit Quellenlink [Titel](URL))\n### Termine heute (aus dem Kalender, Uhrzeiten deutsche Zeit)\n### Levels für heute (Vortageshoch/-tief und 20-Tage-Hoch/-Tief der wichtigsten Märkte)\n### Plan & Risiko (Wenn-dann-Szenarien)\n### Zwei Fragen an Eliano\nMaximal ca. 380 Wörter.\n\nKURSE:\n${lines.join('\n') || 'keine'}\n\nTERMINE HEUTE:\n${cal || 'keine im Kalender'}\n\nNACHRICHTEN:\n${nctx || 'keine'}`;
+      const prompt = `${Jarvis.persona()}\n\nErstelle Elianos Morning Briefing für heute. Nutze AUSSCHLIESSLICH die Daten unten. Struktur mit ### Überschriften:\n### Lage in drei Sätzen\n### Treiber & Nachrichten (mit Quellenlink [Titel](URL))\n### Termine heute (aus dem Kalender, Uhrzeiten deutsche Zeit)\n### Levels für heute (NAS100 und DAX aus STATISTIK: Vortag, Overnight, Woche – plus wie weit die Tagesspanne typischerweise reicht)\n### Positionierung (COT, eine kurze Einordnung)\n### Plan & Risiko (Wenn-dann-Szenarien; bei CPI/NFP/FOMC die typische Reaktion nennen)\n### Zwei Fragen an Eliano\nMaximal ca. 450 Wörter. Erfinde keine Zahlen.\n\nKURSE:\n${lines.join('\n') || 'keine'}\n\nTERMINE HEUTE:\n${cal || 'keine im Kalender'}\n\nSTATISTIK (aus 1-Minuten-Archiv):\n${stat || 'keine'}\n\nPOSITIONIERUNG (CFTC COT):\n${cot || 'keine'}\n\nNACHRICHTEN (nach Wichtigkeit sortiert):\n${nctx || 'keine'}`;
       $('#bout').innerHTML = '<div class="md" id="btext"></div>';
       const text = await Jarvis.think(prompt, { onText: ({ text }) => { const b = $('#btext'); if (b) b.innerHTML = J.md(text); } });
       const b = { t: Date.now(), text, sources: news.slice(0, 10).map(n => ({ title: n.title, url: n.url, src: n.src })) };
@@ -12320,6 +12326,10 @@ V.copilot = el => {
     }
 
     const NY = ll(40.71, -74.0);
+    /* Börsenplätze (echte Koordinaten, reguläre Handelszeiten Ortszeit; Feiertage nicht berücksichtigt) */
+    const EXCH = [['NYSE / Nasdaq', 40.707, -74.011, 'America/New_York', 570, 960], ['London (LSE)', 51.515, -0.099, 'Europe/London', 480, 990], ['Frankfurt (XETRA)', 50.115, 8.672, 'Europe/Berlin', 540, 1050], ['Tokio (TSE)', 35.682, 139.776, 'Asia/Tokyo', 540, 930], ['Hongkong (HKEX)', 22.284, 114.158, 'Asia/Hong_Kong', 570, 960], ['Sydney (ASX)', -33.865, 151.209, 'Australia/Sydney', 600, 960]].map(([n, la, lo, tz, a, b]) => ({ n, v: ll(la, lo), tz, a, b, open: false }));
+    const exchOpen = () => { const t = Date.now() / 1000; for (const x of EXCH) { const p = Core.localParts(t, x.tz), m = p.h * 60 + p.mi; x.open = p.wd > 0 && p.wd < 6 && m >= x.a && m < x.b; } };
+    exchOpen(); const exT = setInterval(exchOpen, 60000);
     const slerp = (a, b, t) => { const d = Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))); if (d < 1e-4) return a; const s = Math.sin(d), u = Math.sin((1 - t) * d) / s, w = Math.sin(t * d) / s; return [a[0] * u + b[0] * w, a[1] * u + b[1] * w, a[2] * u + b[2] * w]; };
 
     function frame(t) {
@@ -12367,6 +12377,12 @@ V.copilot = el => {
       });
       if (ny[2] > 0) { const p = scr(ny); ctx.strokeStyle = 'rgba(242,193,78,.8)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(p[0], p[1], 5 + Math.sin(t / 500) * 1.5, 0, 6.283); ctx.stroke(); }
 
+      // Börsenplätze: grün = geöffnet, grau = geschlossen
+      st.exHits = [];
+      for (const x of EXCH) { const v = rot(...x.v); if (v[2] < .05) continue; const p = scr(v); const s = 4.2;
+        if (x.open) { const gg = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], 13); gg.addColorStop(0, 'rgba(80,230,160,.55)'); gg.addColorStop(1, 'rgba(80,230,160,0)'); ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(p[0], p[1], 13, 0, 6.283); ctx.fill(); }
+        ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(Math.PI / 4); ctx.fillStyle = x.open ? '#50e6a0' : 'rgba(170,185,220,.55)'; ctx.strokeStyle = 'rgba(5,10,25,.8)'; ctx.lineWidth = 1; ctx.fillRect(-s / 2, -s / 2, s, s); ctx.strokeRect(-s / 2, -s / 2, s, s); ctx.restore();
+        st.exHits.push({ x: p[0], y: p[1], e: x }); }
       // Brennpunkte: Lichtsäulen + Puls
       const hits2 = []; const mx = Math.max(1, ...st.spots.map(s => s.n));
       for (const s of st.spots) {
@@ -12406,6 +12422,7 @@ V.copilot = el => {
       const p = pos(e);
       if (down) { const dx = p[0] - down.p[0], dy = p[1] - down.p[1]; if (Math.abs(dx) + Math.abs(dy) > 4) down.moved = true; const k = 1 / st.R; const nl = down.lon - dx * k; st.vlon = (nl - st.lon0) / Math.max(8, performance.now() - (down.lt || down.t)); down.lt = performance.now(); st.lon0 = nl; st.lat0 = J.clamp(down.lat + dy * k, -1.1, 1.1); st.last = performance.now(); return; }
       const h = pick(p[0], p[1]); const k = h?.key || null; if (k !== st.hover) { st.hover = k; cv.style.cursor = k ? 'pointer' : 'grab'; opt.onHover?.(h, p); } else if (h) opt.onHover?.(h, p);
+      if (!h) { const ex = (st.exHits || []).find(q => Math.hypot(q.x - p[0], q.y - p[1]) < 10); if (ex) { st.hover = 'ex:' + ex.e.n; opt.onExch?.(ex.e, p); } else if (String(st.hover || '').startsWith('ex:') || !st.hover) opt.onExch?.(null); }
     });
     const up = e => { if (!down) return; const p = pos(e); if (!down.moved) { const h = pick(p[0], p[1]); opt.onPick?.(h ? h.key : null); } else if (performance.now() - (down.lt || 0) > 80) st.vlon = 0; down = null; st.drag = false; st.last = performance.now(); };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
@@ -12416,7 +12433,7 @@ V.copilot = el => {
       select(key) { st.sel = key; if (!key) return; const s = st.spots.find(x => x.key === key) || LOC[key]; if (!s) return; let a1 = s.lon * Math.PI / 180; const a0 = st.lon0; a1 = a0 + ((((a1 - a0) % 6.2832) + 9.4248) % 6.2832 - 3.1416); st.anim = { t0: performance.now(), a0, a1, b0: st.lat0, b1: J.clamp(s.lat * Math.PI / 180 * .8, -1, 1) }; st.last = performance.now() + 4000; },
       zoom(d) { st.zoomT = J.clamp((st.zoomT || 1) + d, .7, 1.8); st.last = performance.now(); },
       toggleSpin() { st.auto = !st.auto; return st.auto; },
-      destroy() { st.run = false; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); document.removeEventListener('visibilitychange', onVis); cv.remove(); }
+      destroy() { st.run = false; clearInterval(exT); cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); document.removeEventListener('visibilitychange', onVis); cv.remove(); }
     };
   };
 
@@ -12468,10 +12485,11 @@ V.copilot = el => {
       </div>
     </div>`;
 
-    const stage = $('#nhStage', el), tip = $('#nhTip', el);
+    const stage = $('#nhStage', el), tip = $('#nhTip', el); let P_hover = false;
     const P = NH.planet(stage, {
       onPick: k => setLoc(k && k === S.loc ? null : k),
-      onHover: (s, p) => { if (!s) { tip.hidden = true; return; } tip.hidden = false; tip.innerHTML = `<b>${esc(s.name)}</b><span>${s.n} Meldung${s.n === 1 ? '' : 'en'} · ${s.krit} kritisch · ${s.beob} beobachten</span>${s.top ? `<em>${esc(s.top.title.slice(0, 110))}</em>` : ''}`; tip.style.left = Math.min(p[0] + 16, stage.clientWidth - 280) + 'px'; tip.style.top = Math.max(8, p[1] - 10) + 'px'; }
+      onExch: (x, p) => { if (!x) { if (!P_hover) tip.hidden = true; return; } const hh = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); tip.hidden = false; tip.innerHTML = `<b>${esc(x.n)}</b><span>${x.open ? '🟢 geöffnet' : '⚪ geschlossen'} · ${hh(x.a)}–${hh(x.b)} Ortszeit</span><em>Feiertage nicht berücksichtigt</em>`; tip.style.left = Math.min(p[0] + 16, stage.clientWidth - 280) + 'px'; tip.style.top = Math.max(8, p[1] - 10) + 'px'; },
+      onHover: (s, p) => { P_hover = !!s; if (!s) { tip.hidden = true; return; } tip.hidden = false; tip.innerHTML = `<b>${esc(s.name)}</b><span>${s.n} Meldung${s.n === 1 ? '' : 'en'} · ${s.krit} kritisch · ${s.beob} beobachten</span>${s.top ? `<em>${esc(s.top.title.slice(0, 110))}</em>` : ''}`; tip.style.left = Math.min(p[0] + 16, stage.clientWidth - 280) + 'px'; tip.style.top = Math.max(8, p[1] - 10) + 'px'; }
     });
     offs.push(() => P.destroy());
     $('#nhSpin', el).onclick = e => { const on = P.toggleSpin(); e.currentTarget.classList.toggle('off', !on); };
