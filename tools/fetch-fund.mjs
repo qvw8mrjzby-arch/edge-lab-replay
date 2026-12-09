@@ -92,3 +92,27 @@ for (const sym of ALL) {
 fs.writeFileSync(`${OUT}/index.json`, JSON.stringify({ built: new Date().toISOString(), list: index }));
 fs.writeFileSync(`${OUT}/_log.json`, JSON.stringify(log));
 console.log('fertig', index.length, 'Aktien,', log.length, 'Hinweise');
+
+// Wochen-Kandidaten: dieselbe Rechnung wie die Aktien-Analyse-Seite (src/aktie.js), hier ohne Browser.
+try {
+  const NF = {}; globalThis.window = globalThis;
+  globalThis.J = { V: {}, $: () => null, $$: () => [], esc: s => String(s ?? ''), clamp: (v, a, b) => Math.max(a, Math.min(b, v)), num: (n, d = 2) => n == null || !isFinite(n) ? '–' : (NF[d] || (NF[d] = new Intl.NumberFormat('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d }))).format(n) };
+  (0, eval)(fs.readFileSync('src/aktie.js', 'utf8'));
+  const { analyse, checks } = globalThis.AktienAnalyse; const top = [];
+  for (const [sym, name] of index) {
+    try {
+      const D = JSON.parse(fs.readFileSync(`${OUT}/${sym.replace(/[^A-Z0-9.\-]/gi, '_')}.json`, 'utf8'));
+      const K0 = analyse(D, { g: 0, wacc: 9, tg: 2.5 }); const g = Math.round(Math.max(0, Math.min(20, K0.revG?.v ?? K0.fcfG?.v ?? 6)));
+      const K = analyse(D, { g, wacc: 9, tg: 2.5 }), S = checks(K), sc = S.filter(s => s.score != null), n = sc.reduce((a, s) => a + s.n, 0);
+      if (n < 12) continue;
+      const score = Math.round(sc.reduce((a, s) => a + s.score * s.n, 0) / n), bew = S.find(s => s.id === 'bewertung');
+      const r = v => v == null || !isFinite(v) ? null : +v.toFixed(2);
+      top.push({ sym, name, score, bew: bew?.score ?? null, cats: Object.fromEntries(S.map(s => [s.id, s.score])), pe: r(K.pe), peHist: r(K.peHist), fcfY: r(K.fcfY), mos: r(K.mos), impl: r(K.impl), revG: r(K.revG?.v), p1: r(K.p1), fromHi: r(K.fromHi), price: D.price, cur: D.cur });
+    } catch (e) { log.push([sym, 'score', String(e).slice(0, 80)]); }
+  }
+  // „Gerade interessant“: starke Zahlen UND Bewertung mind. ok – sortiert nach Gesamt- und Bewertungs-Score
+  const pick = top.filter(t => t.score >= 65 && (t.bew ?? 0) >= 50).sort((a, b) => (b.score + b.bew) - (a.score + a.bew));
+  fs.writeFileSync(`${OUT}/top.json`, JSON.stringify({ built: new Date().toISOString(), regel: 'Gesamt-Score ≥ 65 und Bewertungs-Score ≥ 50 (Faustregeln der Aktien-Analyse)', kandidaten: pick.slice(0, 15), alle: top.sort((a, b) => b.score - a.score) }));
+  fs.writeFileSync(`${OUT}/_log.json`, JSON.stringify(log));
+  console.log('Kandidaten', pick.length, 'von', top.length);
+} catch (e) { console.log('top.json fehlgeschlagen', e.message); }

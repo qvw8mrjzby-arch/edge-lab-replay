@@ -217,6 +217,37 @@ const HB = [
       hbBox('achtung', '<p>Eine Challenge ist eine Gebühr für eine Prüfung auf einem Demokonto, keine Geldanlage. Kaufe nur, was du verlieren kannst, und erst, wenn deine Strategie im Backtest und im Journal über viele Trades positiv ist.</p>') }
   ] },
 
+  { id: 'aktien', titel: 'Aktien fundamental analysieren', kurz: 'Wachstum, Margen, Bilanz, Cashflow, Bewertung und DCF – Schritt für Schritt vor einer Kaufentscheidung.', abschnitte: [
+    { id: 'aktien-ablauf', titel: 'Der Ablauf in 6 Schritten', html:
+      '<ol><li><b>Geschäft verstehen:</b> Wie verdient die Firma Geld, wer sind die Kunden, warum kaufen sie dort? Kannst du das in zwei Sätzen erklären? Wenn nicht: Finger weg.</li>' +
+      '<li><b>Wachstum:</b> Steigen Umsatz, Gewinn je Aktie und Free Cashflow über mehrere Jahre – nicht nur in einem guten Jahr?</li>' +
+      '<li><b>Qualität:</b> Hohe und stabile Margen und eine hohe Kapitalrendite (ROIC) zeigen Preissetzungsmacht und einen Burggraben.</li>' +
+      '<li><b>Bilanz:</b> Kann die Firma eine Krise überstehen? Wenig Nettoschulden, genug Liquidität, Zinsen leicht gedeckt.</li>' +
+      '<li><b>Bewertung:</b> Ein gutes Unternehmen kann eine schlechte Aktie sein, wenn der Preis zu hoch ist. Vergleiche das KGV mit der eigenen Geschichte, schau auf die Free-Cashflow-Rendite und rechne einen DCF.</li>' +
+      '<li><b>These und Ausstieg:</b> Schreib auf, warum du kaufst – und was passieren muss, damit du wieder verkaufst.</li></ol>' },
+    { id: 'aktien-kennzahlen', titel: 'Die wichtigsten Kennzahlen', html:
+      '<ul><li><b>Umsatz- und Gewinnwachstum p. a. (CAGR):</b> durchschnittliches jährliches Wachstum über mehrere Jahre.</li>' +
+      '<li><b>Bruttomarge:</b> Bruttogewinn ÷ Umsatz. Hoch (über 40 %) heißt meist: Kunden zahlen für etwas Besonderes.</li>' +
+      '<li><b>Operative Marge (EBIT-Marge):</b> Was nach allen laufenden Kosten vom Umsatz übrig bleibt.</li>' +
+      '<li><b>ROE / ROIC:</b> Gewinn im Verhältnis zum Eigenkapital bzw. zum ganzen eingesetzten Kapital. Ein ROIC dauerhaft über 10–15 % ist ein starkes Qualitätszeichen. Achtung: Ein sehr hoher ROE kann auch von wenig Eigenkapital durch Aktienrückkäufe kommen.</li>' +
+      '<li><b>Free Cashflow (FCF):</b> Operativer Cashflow minus Investitionen – das Geld, das wirklich übrig bleibt. Gewinne, die nie zu Cash werden, sind ein Warnsignal.</li>' +
+      '<li><b>Nettoverschuldung / EBITDA:</b> In wie vielen Jahren die Schulden aus dem operativen Ergebnis bezahlt wären. Unter 2 gilt als solide.</li>' +
+      '<li><b>KGV, KUV, EV/EBIT:</b> Wie viel du pro 1 € Gewinn, Umsatz bzw. operativem Ergebnis zahlst. Immer mit der Branche und der eigenen Geschichte vergleichen.</li>' +
+      '<li><b>PEG:</b> KGV ÷ Gewinnwachstum in %. Unter 1–1,5 heißt: Wachstum ist im Preis noch nicht voll bezahlt.</li>' +
+      '<li><b>Verwässerung:</b> Steigt die Aktienzahl (z. B. durch Aktienvergütung), gehört dir jedes Jahr ein kleinerer Teil der Firma.</li></ul>' +
+      hbBox('praxis', '<p>Die Seite <a href="#aktie">Aktien-Analyse</a> berechnet all diese Punkte aus den echten Jahreszahlen (USA: offizielle 10-K-Berichte bei der SEC, sonst Yahoo Finance) und zeigt jeweils, welche Faustregel erfüllt ist.</p>') },
+    { id: 'aktien-dcf', titel: 'DCF und Rückwärts-DCF', html:
+      '<p>Ein <b>DCF (Discounted Cashflow)</b> schätzt den Wert einer Firma als Summe aller künftigen Free Cashflows, abgezinst auf heute. Drei Annahmen entscheiden fast alles: das <b>Wachstum</b> der nächsten Jahre, der <b>Abzinsungssatz</b> (deine Mindestrendite, oft 8–10 %) und das <b>ewige Wachstum</b> danach (meist 2–3 %).</p>' +
+      '<p>Weil kleine Änderungen der Annahmen den Wert stark verschieben, ist der <b>Rückwärts-DCF</b> oft nützlicher: Er rechnet aus, welches Wachstum der heutige Kurs schon voraussetzt. Liegt dieses Wachstum weit über dem, was die Firma je geschafft hat, ist viel Optimismus eingepreist.</p>' +
+      '<p>Die <b>Sicherheitsmarge</b> ist der Abstand zwischen fairem Wert und Kurs. Viele langfristige Anleger kaufen erst mit Puffer, weil jede Schätzung falsch sein kann.</p>' },
+    { id: 'aktien-fehler', titel: 'Typische Fehler', html:
+      '<ul><li><b>Nur auf das KGV schauen:</b> Ein niedriges KGV kann ein Schnäppchen sein – oder ein Geschäft, das schrumpft.</li>' +
+      '<li><b>Ein Jahr hochrechnen:</b> Sondereffekte (Verkauf einer Sparte, Steuereffekte) verzerren einzelne Jahre. Mehrjährige Durchschnitte nutzen.</li>' +
+      '<li><b>Branchen gleich behandeln:</b> Banken, Versicherungen und Versorger haben ganz andere Bilanzen als Software- oder Konsumfirmen.</li>' +
+      '<li><b>Gute Firma = gute Aktie:</b> Der Preis entscheidet über deine Rendite.</li>' +
+      '<li><b>Keine Positionsgröße planen:</b> Auch eine gute Analyse kann falsch sein. Keine Einzelaktie sollte dein Depot ruinieren können.</li></ul>' +
+      hbBox('achtung', '<p>Keine Anlageberatung. Faustregeln sind Orientierung – am Ende zählt, ob du das Geschäft verstehst und die Risiken tragen kannst.</p>') }
+  ] },
   { id: 'vwap', titel: 'VWAP', show: 'vwap', kurz: 'Volumengewichteter Durchschnittspreis, Standardabweichungs-Bänder, Anchored VWAP und Setups.', abschnitte: [
     { id: 'vwap-was', titel: 'Was ist der VWAP?', html:
       '<p>Der VWAP (Volume Weighted Average Price) ist der volumengewichtete Durchschnittspreis seit Beginn der Session. Er zeigt, zu welchem Preis im Schnitt gehandelt wurde – Preise mit viel Volumen zählen stärker.</p>' +

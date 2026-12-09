@@ -13,6 +13,7 @@
   const cagr = (a, b, n) => ok(a) && ok(b) && a > 0 && b > 0 && n > 0 ? (Math.pow(b / a, 1 / n) - 1) * 100 : null;
   const pc = (v, d = 1) => ok(v) ? num(v, d) + ' %' : '–';
   const big = (v, c = '') => { if (!ok(v)) return '–'; const a = Math.abs(v), s = v < 0 ? '−' : ''; const f = a >= 1e12 ? num(a / 1e12, 2) + ' Bio.' : a >= 1e9 ? num(a / 1e9, a >= 1e11 ? 0 : 1) + ' Mrd.' : a >= 1e6 ? num(a / 1e6, 0) + ' Mio.' : num(a, 0); return s + f + (c ? ' ' + c : ''); };
+  const p100 = (v, d = 1) => ok(v) ? pc(v * 100, d) : '–';
   const x = (v, d = 1) => ok(v) ? num(v, d) + '×' : '–';
 
   /* ---------- Kennzahlen ---------- */
@@ -75,22 +76,22 @@
         C('Umsatz-Jahre im Plus', K.revUpR, K.revUpR >= .75, K.revUpN || '–', 'mind. 3 von 4'),
       ]],
       ['qualitaet', 'Profitabilität', [
-        C('Bruttomarge', K.gm, K.gm > .4, pc(K.gm * 100), '> 40 % (Preissetzungsmacht)'),
-        C('Operative Marge (EBIT)', K.om, K.om > .15, pc(K.om * 100), '> 15 %'),
-        C('Marge vs. vor 3 Jahren', ok(K.om) && ok(K.om3) ? 1 : null, K.om >= K.om3 - .01, ok(K.om3) ? `${pc(K.om3 * 100)} → ${pc(K.om * 100)}` : '–', 'stabil oder steigend'),
-        C('Eigenkapitalrendite (ROE)', K.roe, K.roe > .15, pc(K.roe * 100), '> 15 %'),
-        C('Kapitalrendite (ROIC)', K.roic, K.roic > .1, pc(K.roic * 100), '> 10 % (über Kapitalkosten)'),
+        C('Bruttomarge', K.gm, K.gm > .4, p100(K.gm), '> 40 % (Preissetzungsmacht)'),
+        C('Operative Marge (EBIT)', K.om, K.om > .15, p100(K.om), '> 15 %'),
+        C('Marge vs. vor 3 Jahren', ok(K.om) && ok(K.om3) ? 1 : null, K.om >= K.om3 - .01, ok(K.om3) ? `${p100(K.om3)} → ${p100(K.om)}` : '–', 'stabil oder steigend'),
+        C('Eigenkapitalrendite (ROE)', K.roe, K.roe > .15, p100(K.roe), '> 15 %'),
+        C('Kapitalrendite (ROIC)', K.roic, K.roic > .1, p100(K.roic), '> 10 % (über Kapitalkosten)'),
       ]],
       ['bilanz', 'Bilanz', [
         C('Nettoverschuldung / EBITDA', ok(K.netDebt) && K.netDebt <= 0 ? 0 : K.ndEbitda, (ok(K.netDebt) && K.netDebt <= 0) || K.ndEbitda < 2, ok(K.netDebt) && K.netDebt <= 0 ? 'Netto-Cash' : x(K.ndEbitda), '< 2×'),
         C('Liquidität (Current Ratio)', K.cr, K.cr > 1, x(K.cr, 2), '> 1'),
         C('Zinsdeckung (EBIT / Zinsen)', K.cov, K.cov > 5, x(K.cov), '> 5×'),
-        C('Eigenkapitalquote', K.eqr, K.eqr > .3, pc(K.eqr * 100), '> 30 %'),
+        C('Eigenkapitalquote', K.eqr, K.eqr > .3, p100(K.eqr), '> 30 %'),
       ]],
       ['cash', 'Cashflow', [
         C('Free Cashflow positiv (5 J.)', K.fcfAllPos, K.fcfAllPos, K.fcfAllPos == null ? '–' : K.fcfAllPos ? 'jedes Jahr' : 'nicht jedes Jahr', 'jedes Jahr'),
-        C('FCF-Marge', K.fm, K.fm > .1, pc(K.fm * 100), '> 10 %'),
-        C('Gewinn wird zu Cash', K.fcfConv, K.fcfConv > .8, pc(K.fcfConv * 100, 0), 'FCF > 80 % vom Gewinn'),
+        C('FCF-Marge', K.fm, K.fm > .1, p100(K.fm), '> 10 %'),
+        C('Gewinn wird zu Cash', K.fcfConv, K.fcfConv > .8, p100(K.fcfConv, 0), 'FCF > 80 % vom Gewinn'),
       ]],
       ['bewertung', 'Bewertung', [
         C('KGV vs. eigener Schnitt', ok(K.pe) && ok(K.peHist) ? 1 : null, K.pe <= K.peHist * 1.1, ok(K.pe) ? `${x(K.pe)} vs. ${x(K.peHist)}` : '–', 'nicht teurer als sonst'),
@@ -114,7 +115,7 @@
     return `<svg viewBox="0 0 ${W} ${H}" class="ak-bars"><line x1="10" x2="${W - 10}" y1="${sc(0)}" y2="${sc(0)}" class="z"/>${R.map((r, i) => keys.map(([k, , col], j) => ok(r[k]) ? `<rect x="${14 + i * gw + j * (bw + 2)}" y="${Math.min(sc(r[k]), sc(0))}" width="${bw}" height="${Math.max(1, Math.abs(sc(r[k]) - sc(0)))}" rx="2" fill="${col}"><title>${r.d.slice(0, 4)} ${keys[j][1]}: ${big(r[k], cur)}</title></rect>` : '').join('') + `<text x="${14 + i * gw + keys.length * (bw + 2) / 2}" y="${H - 8}">${r.d.slice(2, 4)}</text>`).join('')}</svg>
       <div class="ak-leg">${keys.map(([, n, c]) => `<span><i style="background:${c}"></i>${n}</span>`).join('')}</div>`;
   };
-  const line = (px) => { if (px.length < 3) return ''; const W = 520, H = 120, v = px.map(p => p[1]), mx = Math.max(...v), mn = Math.min(...v); const P = px.map((p, i) => `${(i / (px.length - 1) * (W - 10) + 5).toFixed(1)},${(H - 8 - (p[1] - mn) / (mx - mn || 1) * (H - 16)).toFixed(1)}`).join(' '); const up = v[v.length - 1] >= v[0]; return `<svg viewBox="0 0 ${W} ${H}" class="ak-line"><polyline points="${P}" fill="none" stroke="${up ? 'var(--bull)' : 'var(--bear)'}" stroke-width="2"/></svg>`; };
+  const line = (px) => { if (px.length < 3) return ''; const W = 520, H = 120, v = px.map(p => p[1]), mx = Math.max(...v), mn = Math.min(...v); const P = px.map((p, i) => `${(i / (px.length - 1) * (W - 10) + 5).toFixed(1)},${(H - 8 - (p[1] - mn) / (mx - mn || 1) * (H - 16)).toFixed(1)}`).join(' '); const up = v[v.length - 1] >= v[0]; return `<svg viewBox="0 0 ${W} ${H}" class="ak-line" preserveAspectRatio="none"><polyline points="${P}" fill="none" stroke="${up ? 'var(--bull)' : 'var(--bear)'}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`; };
   const ring = (s, big) => { if (s == null) return `<div class="ak-ring na">–</div>`; const c = 2 * Math.PI * 22, col = s >= 67 ? 'var(--bull)' : s >= 40 ? 'var(--warn)' : 'var(--bear)'; return `<svg class="ak-ring${big ? ' big' : ''}" viewBox="0 0 54 54"><circle cx="27" cy="27" r="22" class="t"/><circle cx="27" cy="27" r="22" stroke="${col}" stroke-dasharray="${c * s / 100} ${c}" transform="rotate(-90 27 27)"/><text x="27" y="31">${s}</text></svg>`; };
 
   const QUAL = [['verstehe', 'Ich verstehe, wie das Unternehmen Geld verdient'], ['moat', 'Klarer Burggraben (Marke, Netzwerk, Wechselkosten, Kostenvorteil, Patente)'], ['markt', 'Der Markt wächst langfristig'], ['mgmt', 'Management glaubwürdig, hält selbst Aktien, gute Kapitalverteilung'], ['konk', 'Konkurrenz kann das Geschäft nicht leicht kopieren'], ['risiko', 'Größte Risiken bekannt (Kunden, Regulierung, Schulden, Zyklik)'], ['kat', 'Ich kenne die nächsten Termine (Quartalszahlen, Produkt, Zinsen)'], ['plan', 'Ich weiß, wann ich verkaufe (These falsch, Ziel erreicht, Positionsgröße)']];
