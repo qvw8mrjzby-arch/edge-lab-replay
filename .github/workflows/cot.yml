@@ -1,0 +1,35 @@
+name: COT-Daten (CFTC) aktualisieren
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/fetch-cot.mjs', '.github/workflows/cot.yml']
+  schedule:
+    - cron: '47 20 * * 5'
+    - cron: '47 10 * * 6'
+    - cron: '47 12 * * 1'
+permissions:
+  contents: write
+concurrency:
+  group: cot
+  cancel-in-progress: false
+jobs:
+  cot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: COT laden
+        run: node tools/fetch-cot.mjs
+      - name: Speichern
+        run: |
+          git config user.name "kursdaten-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/cot.json 2>/dev/null || true
+          if git diff --cached --quiet; then echo "Keine Änderungen."; exit 0; fi
+          git commit -q -m "COT-Daten aktualisiert"
+          for i in 1 2 3 4; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 7; done
+          exit 1

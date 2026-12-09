@@ -329,7 +329,9 @@
       }
       orbit(true); moon(t, true);
     }
-    function loop() { if (raf || !st.run) return; const f = t => { raf = 0; if (!st.run || !st.vis || document.hidden) return; frame(t); raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); }
+    // höchstens ~60 Bilder/s (auf 120/144-Hz-Monitoren nicht doppelt rechnen), Stromsparmodus ~30 Bilder/s
+    let lastF = 0; const minDt = lowPower ? 31 : 15.5;
+    function loop() { if (raf || !st.run) return; const f = t => { raf = 0; if (!st.run || !st.vis || document.hidden) return; if (t - lastF >= minDt || st.drag) { lastF = t; frame(t); } raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); }
     loop();
 
     // Bedienung: ziehen, Schwung, antippen, Zoom
