@@ -5,7 +5,7 @@ import fs from 'node:fs';
 const OUT = 'data/fund'; fs.mkdirSync(OUT, { recursive: true });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const UA = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36', Accept: 'application/json,text/plain,*/*' };
-const SEC_UA = { 'User-Agent': 'EdgeLabReplay kursdaten-bot 41898282+github-actions[bot]@users.noreply.github.com', Accept: 'application/json' };
+const SEC_UA = { 'User-Agent': 'EdgeLabReplay github.com/qvw8mrjzby-arch/edge-lab-replay kursdaten-bot@users.noreply.github.com', Accept: 'application/json', 'Accept-Encoding': 'gzip, deflate' };
 
 // Aktien-Universum: USA (große Werte aus S&P 500 / Nasdaq 100) und DAX 40. Eigene Wünsche: data/fund/wunsch.txt (ein Symbol pro Zeile).
 const US = ['AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL', 'META', 'AVGO', 'TSLA', 'BRK-B', 'JPM', 'V', 'MA', 'LLY', 'UNH', 'JNJ', 'PG', 'XOM', 'CVX', 'HD', 'COST', 'WMT', 'NFLX', 'AMD', 'PLTR', 'ORCL', 'CRM', 'ADBE', 'INTC', 'QCOM', 'TXN', 'MU', 'AMAT', 'LRCX', 'KLAC', 'ASML', 'TSM', 'CSCO', 'IBM', 'NOW', 'INTU', 'UBER', 'ABNB', 'SHOP', 'PYPL', 'XYZ', 'COIN', 'HOOD', 'SNOW', 'CRWD', 'PANW', 'NET', 'DDOG', 'ZS', 'MDB', 'ARM', 'SMCI', 'DELL', 'ANET', 'MRVL', 'KO', 'PEP', 'MCD', 'SBUX', 'NKE', 'DIS', 'CMCSA', 'T', 'VZ', 'BAC', 'WFC', 'GS', 'MS', 'C', 'AXP', 'BLK', 'SCHW', 'PFE', 'MRK', 'ABBV', 'TMO', 'ABT', 'DHR', 'BMY', 'AMGN', 'GILD', 'ISRG', 'VRTX', 'REGN', 'NVO', 'CAT', 'DE', 'BA', 'GE', 'HON', 'LMT', 'RTX', 'UPS', 'UNP', 'MMM', 'F', 'GM', 'RIVN', 'LULU', 'CMG', 'BKNG', 'MELI', 'SPOT', 'O', 'NEE', 'DUK', 'SO', 'LIN', 'APD', 'SHW', 'MO', 'PM', 'TGT', 'LOW', 'ADP', 'ACN', 'MSTR', 'RDDT', 'APP', 'CELH', 'ENPH', 'FSLR', 'OXY', 'COP', 'SLB', 'BABA', 'PDD', 'JD', 'NIO'];
@@ -14,7 +14,7 @@ let WISH = []; try { WISH = fs.readFileSync(`${OUT}/wunsch.txt`, 'utf8').split('
 const ALL = [...new Set([...US, ...DE, ...WISH])];
 
 // Yahoo-Felder (annual…) → kurze Namen
-const F = { TotalRevenue: 'rev', GrossProfit: 'gp', OperatingIncome: 'ebit', EBITDA: 'ebitda', NetIncome: 'ni', DilutedEPS: 'eps', DilutedAverageShares: 'sh', OperatingCashFlow: 'ocf', CapitalExpenditure: 'capex', FreeCashFlow: 'fcf', ResearchAndDevelopment: 'rd', InterestExpense: 'int', TotalAssets: 'ta', StockholdersEquity: 'eq', TotalDebt: 'debt', CashCashEquivalentsAndShortTermInvestments: 'cash', CurrentAssets: 'ca', CurrentLiabilities: 'cl', CashDividendsPaid: 'div', RepurchaseOfCapitalStock: 'buy', TaxRateForCalcs: 'tax', InvestedCapital: 'ic', Goodwill: 'gw' };
+const F = { TotalRevenue: 'rev', GrossProfit: 'gp', OperatingIncome: 'ebit', EBITDA: 'ebitda', NetIncome: 'ni', DilutedEPS: 'eps', DilutedAverageShares: 'sh', OperatingCashFlow: 'ocf', CapitalExpenditure: 'capex', FreeCashFlow: 'fcf', ResearchAndDevelopment: 'rd', InterestExpense: 'int', TotalAssets: 'ta', StockholdersEquity: 'eq', TotalDebt: 'debt', CashCashEquivalentsAndShortTermInvestments: 'cash', CurrentAssets: 'ca', CurrentLiabilities: 'cl', CashDividendsPaid: 'div', RepurchaseOfCapitalStock: 'buy', TaxRateForCalcs: 'tax', InvestedCapital: 'ic', Goodwill: 'gw', OperatingRevenue: 'rev2', CostOfRevenue: 'cogs', BasicEPS: 'eps2', BasicAverageShares: 'sh2', OrdinarySharesNumber: 'sh3', NormalizedEBITDA: 'ebitda2', ReconciledDepreciation: 'da', TotalRevenueAsReported: 'rev3' };
 async function yfund(sym) {
   const keys = Object.keys(F), years = {}; let cur = null, got = [];
   for (let part = 0; part < keys.length; part += 8) {
@@ -41,13 +41,19 @@ async function yfund(sym) {
   }
   if (sym === 'AAPL') log.push(['AAPL', 'yf-typen', got.join(',')]);
   const rows = Object.values(years).sort((a, b) => a.d.localeCompare(b.d));
+  for (const r of rows) { // fehlende Grundwerte aus gleichwertigen gemeldeten Posten
+    r.rev ??= r.rev2 ?? r.rev3 ?? (r.gp != null && r.cogs != null ? r.gp + r.cogs : undefined);
+    r.sh ??= r.sh2 ?? r.sh3; r.eps ??= r.eps2 ?? (r.ni != null && r.sh ? r.ni / r.sh : undefined);
+    r.ebitda ??= r.ebitda2 ?? (r.ebit != null && r.da != null ? r.ebit + r.da : undefined);
+    for (const k of ['rev2', 'rev3', 'cogs', 'eps2', 'sh2', 'sh3', 'ebitda2', 'da']) delete r[k]; for (const k in r) if (r[k] === undefined) delete r[k];
+  }
   return rows.length ? { rows, cur, src: 'Yahoo Finance' } : null;
 }
 // Zwei Quellen nach Geschäftsjahr zusammenführen: Grundlage a, Lücken aus b
 const merge = (a, b) => { if (!a) return b; if (!b) return a; const m = {}; for (const r of a.rows) m[r.d.slice(0, 7)] = { ...r }; for (const r of b.rows) { const k = Object.keys(m).find(x => Math.abs(Date.parse(x + '-01') - Date.parse(r.d.slice(0, 7) + '-01')) < 75 * 864e5); if (k) { for (const [f, v] of Object.entries(r)) if (m[k][f] == null) m[k][f] = v; } else m[r.d.slice(0, 7)] = { ...r }; } return { rows: Object.values(m).sort((x, y) => x.d.localeCompare(y.d)), cur: a.cur || b.cur, src: a.src + ' + ' + b.src, name: a.name || b.name }; };
 // SEC-Fallback (USA)
 let CIK = null;
-async function secMap() { if (CIK) return CIK; CIK = {}; try { const r = await fetch('https://www.sec.gov/files/company_tickers.json', { headers: SEC_UA }); const j = await r.json(); for (const v of Object.values(j)) CIK[v.ticker.toUpperCase()] = String(v.cik_str).padStart(10, '0'); } catch (e) { log.push(['sec', 'map', String(e).slice(0, 80)]); } return CIK; }
+async function secMap() { if (CIK) return CIK; CIK = {}; try { const r = await fetch('https://www.sec.gov/files/company_tickers.json', { headers: SEC_UA }); const tx = await r.text(); if (!tx.startsWith('{')) { log.push(['sec', 'map', r.status, tx.slice(0, 160)]); return CIK; } const j = JSON.parse(tx); for (const v of Object.values(j)) CIK[v.ticker.toUpperCase()] = String(v.cik_str).padStart(10, '0'); } catch (e) { log.push(['sec', 'map', String(e).slice(0, 80)]); } return CIK; }
 const SECF = { rev: ['Revenues', 'RevenueFromContractWithCustomerExcludingAssessedTax', 'SalesRevenueNet'], gp: ['GrossProfit'], ebit: ['OperatingIncomeLoss'], ni: ['NetIncomeLoss'], eps: ['EarningsPerShareDiluted'], sh: ['WeightedAverageNumberOfDilutedSharesOutstanding'], ocf: ['NetCashProvidedByUsedInOperatingActivities'], capex: ['PaymentsToAcquirePropertyPlantAndEquipment'], rd: ['ResearchAndDevelopmentExpense'], ta: ['Assets'], eq: ['StockholdersEquity'], cash: ['CashAndCashEquivalentsAtCarryingValue'], ca: ['AssetsCurrent'], cl: ['LiabilitiesCurrent'], div: ['PaymentsOfDividends', 'PaymentsOfDividendsCommonStock'], buy: ['PaymentsForRepurchaseOfCommonStock'], ltd: ['LongTermDebt', 'LongTermDebtNoncurrent'], da: ['DepreciationDepletionAndAmortization', 'DepreciationAndAmortization'], int: ['InterestExpense'] };
 async function sec(sym) {
   const m = await secMap(); const cik = m[sym.replace('-', '.')] || m[sym]; if (!cik) return null;
