@@ -77,7 +77,7 @@
     const offs = [];
     el.innerHTML = `<div class="page-hd"><div><h1>Markt-Statistik</h1><p class="mut">Dein Edge aus echten 1-Minuten-Daten seit 2020 – Levels, News-Reaktionen, Tageszeiten, Saison</p></div></div>
       <div class="card es-bar"><div class="seg" id="esI">${INST.map(([k, n]) => `<button data-i="${k}" class="${k === S.id ? 'on' : ''}">${n}</button>`).join('')}</div><span class="sp"></span>
-      <div class="seg" id="esT">${[['heute', 'Heute'], ['news', 'News-Reaktion'], ['zeit', 'Tageszeiten'], ['saison', 'Saison']].map(([k, n]) => `<button data-t="${k}" class="${k === S.tab ? 'on' : ''}">${n}</button>`).join('')}</div></div>
+      <div class="seg" id="esT">${[['heute', 'Heute'], ['news', 'News-Reaktion'], ['zeit', 'Tageszeiten'], ['saison', 'Saison'], ['cot', 'Positionierung']].map(([k, n]) => `<button data-t="${k}" class="${k === S.tab ? 'on' : ''}">${n}</button>`).join('')}</div></div>
       <div id="esB" style="margin-top:16px"></div><p class="note" id="esSrc" style="margin-top:12px"></p>`;
     const save = () => { J.S.settings.edgeId = S.id; J.S.settings.edgeTab = S.tab; try { J.store.save('settings'); } catch { } };
     $$('#esI button', el).forEach(b => b.onclick = () => { S.id = b.dataset.i; $$('#esI button', el).forEach(x => x.classList.toggle('on', x === b)); save(); render(); });
@@ -86,6 +86,7 @@
 
     const render = async () => {
       clearInterval(tick); const B = $('#esB', el); B.innerHTML = '<div class="card"><p class="note"><span class="spin"></span> Lade Statistik …</p></div>';
+      if (S.tab === 'cot') { $('#esSrc', el).textContent = ''; return cotTab(B); }
       let d; try { d = await NH.get(S.id); } catch (e) { B.innerHTML = `<div class="card empty"><b>Statistik noch nicht da</b><span>Sie entsteht mit der GitHub-Aktion „Kursdaten-Archiv aktualisieren“ (alle 3 Std.).</span></div>`; return; }
       $('#esSrc', el).textContent = `Quelle: ${d.src} · ${num(d.days, 0)} Handelstage · berechnet ${J.dt(Date.parse(d.built))}. Vergangene Statistik ist keine Garantie für die Zukunft.`;
       if (S.tab === 'heute') await heute(B, d); else if (S.tab === 'news') news(B, d); else if (S.tab === 'zeit') zeit(B, d); else saison(B, d);
@@ -210,8 +211,49 @@
         <div class="card" style="margin-top:16px"><h3>Diesen Monat (${M[curM]}) in der Vergangenheit</h3><div class="es-kpis"><div><b class="${J.cls(avg(col[curM]))}">${col[curM].length ? num(avg(col[curM]), 2) + ' %' : '–'}</b><span>Ø Rendite</span></div><div><b>${col[curM].length ? num(col[curM].filter(v => v > 0).length / col[curM].length * 100, 0) + ' %' : '–'}</b><span>Jahre im Plus</span></div><div><b>${col[curM].length ? num(Math.min(...col[curM]), 1) + ' / ' + num(Math.max(...col[curM]), 1) + ' %' : '–'}</b><span>schlechtester / bester</span></div></div></div>`;
     };
 
+    /* ---------- Positionierung (COT) ---------- */
+    const cotTab = async B => {
+      let c; try { c = await NH.cot(); } catch { B.innerHTML = '<div class="card empty"><b>COT-Daten fehlen</b><span>Sie entstehen mit der GitHub-Aktion „COT-Daten (CFTC) aktualisieren“ (freitags).</span></div>'; return; }
+      const rel = { NAS100: 'NQ', US500: 'ES', US30: 'YM', XAUUSD: 'GC', GER40: '6E' }[S.id];
+      S.cot = S.cot && c.markets.some(m => m.id === S.cot) ? S.cot : rel;
+      const A = c.markets.map(m => NH.cotStats(m, c));
+      const k = n => (n > 0 ? '+' : '') + num(n, 0);
+      B.innerHTML = `<div class="es-cotg">${A.map(a => `<button class="card es-cot ${a.id === S.cot ? 'on' : ''}" data-c="${a.id}"><div class="es-cot-h"><b>${esc(a.name)}</b><small>${J.date(a.date)}</small></div>
+          <div class="es-cot-n"><span>${esc(a.main.name)}</span><b class="${J.cls(a.main.net)}">${k(a.main.net)}</b><small class="${J.cls(a.main.chg)}">${k(a.main.chg)} zur Vorwoche</small></div>
+          <div class="es-ci"><i style="left:${a.main.idx}%"></i></div><div class="es-cil"><span>3-J.-Tief</span><span class="${a.main.idx >= 90 || a.main.idx <= 10 ? 'warn' : ''}">COT-Index ${num(a.main.idx, 0)}${a.main.idx >= 90 ? ' · extrem long' : a.main.idx <= 10 ? ' · extrem short' : ''}</span><span>3-J.-Hoch</span></div>
+          <div class="es-cot-s">${esc(a.second.name)}: <b class="${J.cls(a.second.net)}">${k(a.second.net)}</b> · Index ${num(a.second.idx, 0)}</div></button>`).join('')}</div>
+        <div class="card" style="margin-top:16px"><h3 id="esCotT"></h3><div id="esCotC"></div><div class="row note" id="esCotL"></div>
+        <p class="note">Netto = Long − Short in Kontrakten (Futures). Stand jeweils Dienstag, von der CFTC am Freitag veröffentlicht. <b>COT-Index</b> = wo die Netto-Position im Bereich der letzten 3 Jahre liegt (0 = tiefster, 100 = höchster Wert). Extreme zeigen überfüllte Positionierung – eher Hintergrund für Umkehr-Risiko als Timing-Signal. Hedgefonds &amp; CTAs folgen meist dem Trend, Asset Manager halten langfristig, Banken/Dealer sind oft die Gegenseite.</p></div>
+        <p class="note">Quelle: ${esc(c.source)} · geladen ${J.dt(Date.parse(c.updated))}</p>`;
+      $$('.es-cot', B).forEach(b => b.onclick = () => { S.cot = b.dataset.c; cotTab(B); });
+      const m = c.markets.find(x => x.id === S.cot) || c.markets[0]; const G = c.groups[m.kind];
+      $('#esCotT', B).innerHTML = `${esc(m.name)} – Netto-Positionen der Gruppen <span class="sp"></span><small>${m.rows.length} Wochen</small>`;
+      const COLS = ['#f2c14e', '#0a84ff', '#8b6cff', '#9aa3b5'];
+      const W = 960, H = 300, pl = 70, pr = 60, pt = 10, pb = 24, R = m.rows, n = R.length;
+      const nets = G.map(g => R.map(r => r.g[g.id][0] - r.g[g.id][1]));
+      const all = nets.flat(), lo = Math.min(0, ...all), hi = Math.max(0, ...all), sp = hi - lo || 1;
+      const X = i => pl + i / Math.max(1, n - 1) * (W - pl - pr), Y = v => pt + (hi - v) / sp * (H - pt - pb);
+      const PX = { NQ: 'NQ=F', ES: 'ES=F', YM: 'YM=F', GC: 'GC=F', CL: 'CL=F', '6E': 'EURUSD=X', ZN: '^TNX', VX: '^VIX' }[m.id];
+      let price = '';
+      try { const ds = PX && await J.load(PX, '1T'); if (ds) { const pts = R.map((r, i) => { const t = Date.parse(r.d + 'T21:00:00Z'); let best = null; for (const b of ds.candles) { if (b.t <= t) best = b; else break; } return best ? [i, best.c] : null; }).filter(Boolean); if (pts.length > 10) { const pv = pts.map(p => p[1]), a = Math.min(...pv), b = Math.max(...pv), YP = v => pt + (b - v) / (b - a || 1) * (H - pt - pb); price = `<polyline points="${pts.map(([i, v]) => X(i) + ',' + YP(v)).join(' ')}" class="es-px"/><text x="${W - pr + 6}" y="${YP(b) + 4}" class="es-tx">${J.price(b)}</text><text x="${W - pr + 6}" y="${YP(a) + 4}" class="es-tx">${J.price(a)}</text>`; } } } catch { }
+      const yr = []; R.forEach((r, i) => { if (i && r.d.slice(0, 4) !== R[i - 1].d.slice(0, 4)) yr.push(i); });
+      $('#esCotC', B).innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="es-svg">${[hi, (hi + lo) / 2, lo].map(v => `<text x="${pl - 8}" y="${Y(v) + 4}" text-anchor="end" class="es-tx">${num(v / 1000, 0)}k</text><line x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}" class="es-gl"/>`).join('')}<line x1="${pl}" x2="${W - pr}" y1="${Y(0)}" y2="${Y(0)}" class="es-gl z"/>
+        ${yr.map(i => `<line x1="${X(i)}" x2="${X(i)}" y1="${pt}" y2="${H - pb}" class="es-gl"/><text x="${X(i) + 4}" y="${H - 6}" class="es-tx">${R[i].d.slice(0, 4)}</text>`).join('')}
+        ${price}${nets.map((v, gi) => `<polyline points="${v.map((x, i) => X(i) + ',' + Y(x)).join(' ')}" stroke="${COLS[gi]}" stroke-width="${gi ? 1.6 : 2.6}"/>`).join('')}</svg>`;
+      $('#esCotL', B).innerHTML = G.map((g, i) => `<span><i class="es-key" style="background:${COLS[i]}"></i>${esc(g.name)}</span>`).join('') + (price ? `<span><i class="es-key" style="background:var(--mut)"></i>Kurs ${esc(PX)} (rechte Achse)</span>` : '');
+    };
+
     render();
     return () => offs.forEach(f => { try { f(); } catch { } });
+  };
+
+  /* ---------- COT-Hilfen (auch für News Intelligence) ---------- */
+  let cotP = null;
+  NH.cot = () => cotP || (cotP = J.getJSON('cot.json', 1).catch(e => { cotP = null; throw e; }));
+  NH.cotStats = (m, c) => {
+    const G = c.groups[m.kind], R = m.rows.slice(-156), last = R[R.length - 1], prev = R[R.length - 2];
+    const st = g => { const net = R.map(r => r.g[g.id][0] - r.g[g.id][1]); const v = net[net.length - 1], lo = Math.min(...net), hi = Math.max(...net); return { id: g.id, name: g.name, net: v, chg: prev ? v - (prev.g[g.id][0] - prev.g[g.id][1]) : 0, idx: hi > lo ? (v - lo) / (hi - lo) * 100 : 50, oiPct: last.oi ? v / last.oi * 100 : null }; };
+    return { id: m.id, name: m.name, rel: m.rel, date: last.d, main: st(G[0]), second: st(G[1]) };
   };
 
   /* Für Jarvis: kompakte Zusammenfassung (echte Zahlen) */

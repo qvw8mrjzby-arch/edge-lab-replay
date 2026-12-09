@@ -397,6 +397,7 @@
         <aside class="nh-side">
           <div class="card nh-card"><h3>Nächste Termine <span class="sp"></span><small id="nhCalS"></small></h3><div id="nhCal"><p class="note"><span class="spin"></span> Lade …</p></div></div>
           <div class="card nh-card"><h3>Fundamentale Lage <span class="sp"></span><small>aus den Schlagzeilen</small></h3><div id="nhBias"></div><p class="note nh-foot">Wie die Schlagzeilen auf den Kurs wirken dürften (Ton × Wichtigkeit; Krisen-News zählen für Gold/Öl als stützend). Automatische Schlagwort-Auswertung – keine Prognose, kein Handelssignal.</p></div>
+          <div class="card nh-card"><h3>Positionierung <span class="sp"></span><small id="nhCotS">CFTC · COT</small></h3><div id="nhCot"><p class="note"><span class="spin"></span> Lade …</p></div></div>
           <div class="card nh-card"><h3>Markt-Puls <span class="sp"></span><small>Tagesveränderung</small></h3><div id="nhPulse"><p class="note"><span class="spin"></span> Lade Kurse …</p></div></div>
           <div class="card nh-card"><h3>Themen-Radar <span class="sp"></span><small>Treiber der Meldungen</small></h3><div id="nhTh"></div></div>
           <div class="card nh-card nh-jv"><h3>Jarvis <span class="sp"></span><button class="btn gold sm" id="nhAna">Meldungen einordnen</button></h3><div id="nhJv" class="md"><p class="mut">Jarvis bewertet die wichtigsten Meldungen einzeln (Stimmung, Märkte, Fazit) und schreibt dir ein fundamentales Briefing.</p></div><div class="row" style="margin-top:10px"><button class="btn sm" id="nhBrief">Fundamental-Briefing</button></div>${J.brainHint()}</div>
@@ -520,7 +521,7 @@
       ev.splice(9);
       $('#nhCalS', el).textContent = (c.source || '') + ' · ' + J.dt(Date.parse(c.updated));
       const cd = ms => { if (ms <= 0) return 'läuft'; const m = Math.floor(ms / 6e4), h = Math.floor(m / 60), d = Math.floor(h / 24); return d ? `in ${d} T. ${h % 24} Std.` : h ? `in ${h} Std. ${m % 60} Min.` : `in ${m} Min.`; };
-      const nextHigh = ev.find(e => e.impact === 'High');
+      const nextHigh = ev.find(e => e.impact === 'High' && (e.country === 'USD' || e.country === 'EUR'));
       const warn = nextHigh && Date.parse(nextHigh.date) - now < 45 * 6e4 && Date.parse(nextHigh.date) - now > -15 * 6e4;
       $('#nhCal', el).innerHTML = (warn ? `<div class="nh-warn">⚠ <b>${esc(nextHigh.country)} ${esc(nextHigh.title)}</b> ${cd(Date.parse(nextHigh.date) - now)} – hohe Volatilität möglich, Spreads/Slippage beachten.</div>` : '') + (ev.length ? ev.map(e => { const t = Date.parse(e.date); const d = new Date(t);
         return `<div class="nh-ev ${e.impact === 'High' ? 'hi' : ''}"><div class="nh-evt"><b>${d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' })}</b><small>${d.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'Europe/Berlin' })}</small></div><div class="nh-evm"><span title="${esc([e.title, ...e.more].join(' · '))}">${FLAG[e.country] || ''} ${esc(e.title)}${e.more.length ? ` <em class="nh-more-n">+${e.more.length}</em>` : ''}</span><small>${e.actual ? `Ist <b>${esc(e.actual)}</b> · ` : ''}${e.forecast ? 'Prognose ' + esc(e.forecast) + ' · ' : ''}${e.previous ? 'Vorher ' + esc(e.previous) : ''}</small></div><span class="nh-cd" data-t="${t}">${cd(t - now)}</span></div>${histLine(e)}`; }).join('') : '<p class="note">Keine wichtigen Termine in den nächsten Tagen.</p>');
@@ -570,6 +571,14 @@
       try { const t = await Jarvis.think(`${Jarvis.persona ? Jarvis.persona() : ''}\n\nSchreibe ein kurzes fundamentales Briefing auf Deutsch für einen Daytrader (NAS100/US500, DAX, Gold). Gliederung: ### Großwetterlage (2–3 Sätze), ### Die 3 wichtigsten Treiber heute, ### Termine, die Volatilität bringen, ### Bias je Markt (vorsichtig, mit Unsicherheit), ### Mein Plan-Hinweis (z. B. vor High-Impact-News flat). Nutze NUR diese Daten, erfinde keine Zahlen:\n\nKurse (Tagesveränderung):\n${pulse || '–'}\n\nTon der Schlagzeilen je Markt:\n${bias}\n\nWichtigste Meldungen:\n${a.map(n => `- ${n.title} (${n.src}; Treiber ${n.themes.map(x => TH[x].name).join(', ') || '–'})`).join('\n')}\n\nHigh-Impact-Termine:\n${ev || '–'}`, { onText: ({ text }) => out.innerHTML = J.md(text) }); out.innerHTML = J.md(t); }
       catch (e) { out.innerHTML = `<p class="note">${esc(Jarvis.err(e))}</p>`; }
     };
+
+    /* Positionierung der großen Spieler (CFTC Commitments of Traders, wöchentlich) */
+    if (window.EdgeStats) EdgeStats.cot().then(c => {
+      const A = ['NQ', 'ES', 'GC', 'CL', 'ZN'].map(id => c.markets.find(m => m.id === id)).filter(Boolean).map(m => EdgeStats.cotStats(m, c));
+      $('#nhCotS', el).textContent = 'CFTC · Stand ' + J.date(A[0]?.date);
+      $('#nhCot', el).innerHTML = A.map(a => `<a class="nh-cot" href="#edge" data-cot="${a.id}"><span><b>${esc(a.name.replace(/ \(.*\)/, ''))}</b><small>${esc(a.main.name)} netto ${a.main.net > 0 ? '+' : ''}${num(a.main.net, 0)}</small></span><span class="nh-cib"><i style="left:${a.main.idx}%"></i></span><em class="${a.main.idx >= 90 || a.main.idx <= 10 ? 'x' : ''}">${num(a.main.idx, 0)}</em></a>`).join('') + '<p class="note nh-foot">COT-Index 0–100: Lage der Netto-Position im 3-Jahres-Bereich. Über 90 / unter 10 = extrem (überfüllt).</p>';
+      $$('#nhCot [data-cot]', el).forEach(a => a.onclick = () => { J.S.settings.edgeTab = 'cot'; try { J.store.save('settings'); } catch { } });
+    }).catch(() => { $('#nhCot', el).innerHTML = '<p class="note">COT-Daten noch nicht da.</p>'; });
 
     /* Laden */
     const loadNews = async () => {

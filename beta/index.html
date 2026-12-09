@@ -2349,7 +2349,7 @@ html.mode-anim, html.mode-anim * { transition: background-color .35s ease, borde
 /* Raster */
 .jt .nh-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,370px);gap:16px;align-items:start}
 .jt .nh-main{display:flex;flex-direction:column;gap:12px;min-width:0}
-.jt .nh-side{display:flex;flex-direction:column;gap:16px;position:sticky;top:12px}
+.jt .nh-side{display:flex;flex-direction:column;gap:16px}
 .jt .nh-card h3{display:flex;align-items:center;gap:8px;margin:0 0 12px}
 .jt .nh-card h3 small{font-weight:500;color:var(--mut);font-size:11.5px}
 .jt .nh-foot{margin:10px 0 0;font-size:11px}
@@ -2466,6 +2466,14 @@ html.mode-anim, html.mode-anim * { transition: background-color .35s ease, borde
 .jt .nh-hist{display:block;margin:-4px 0 6px 62px;font-size:11px;color:var(--acc);text-decoration:none}
 .jt .nh-hist:hover{text-decoration:underline}
 .jt .nh-more-n{font-style:normal;font-size:10.5px;font-weight:600;color:var(--mut);padding:1px 6px;border-radius:99px;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.jt .nh-cot{display:grid;grid-template-columns:minmax(0,1fr) 90px 28px;gap:10px;align-items:center;padding:7px 8px;margin:0 -8px;border-radius:9px;text-decoration:none;color:var(--ink)}
+.jt .nh-cot:hover{background:color-mix(in srgb,var(--acc) 7%,transparent)}
+.jt .nh-cot span:first-child{display:flex;flex-direction:column;min-width:0}
+.jt .nh-cot b{font-size:13px}.jt .nh-cot small{font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jt .nh-cib{position:relative;height:6px;border-radius:9px;background:linear-gradient(90deg,color-mix(in srgb,var(--dn) 55%,transparent),color-mix(in srgb,var(--ink) 10%,transparent),color-mix(in srgb,var(--up) 55%,transparent))}
+.jt .nh-cib i{position:absolute;top:50%;width:10px;height:10px;border-radius:50%;background:var(--panel2);border:2px solid var(--ink);transform:translate(-50%,-50%)}
+.jt .nh-cot em{font-style:normal;font-weight:700;font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
+.jt .nh-cot em.x{color:var(--warn)}
 
 /* ===== Markt-Statistik (src/edge.js) ===== */
 .jt .es-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -2530,6 +2538,24 @@ html.mode-anim, html.mode-anim * { transition: background-color .35s ease, borde
 .jt .es-yr{font-weight:700}
 .jt .es-sum td,.jt .es-sum th{border-top:1px solid var(--line)}
 @media (max-width:700px){.jt .es-kpis{grid-template-columns:1fr 1fr}.jt .es-di{min-width:0;font-size:10.5px}.jt .es-lv{font-size:11.5px}}
+
+/* Positionierung (COT) */
+.jt .es-cotg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.jt .es-cot{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:var(--rr);padding:14px 16px;transition:border-color .15s,box-shadow .2s}
+.jt .es-cot:hover{border-color:color-mix(in srgb,var(--acc) 40%,var(--line))}
+.jt .es-cot.on{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 16%,transparent)}
+.jt .es-cot-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.jt .es-cot-h b{font-size:14px}.jt .es-cot-h small{color:var(--mut);font-size:11px}
+.jt .es-cot-n{display:flex;flex-direction:column;gap:1px}
+.jt .es-cot-n span{font-size:11.5px;color:var(--mut)}
+.jt .es-cot-n b{font:700 21px/1.15 var(--f-ui);font-variant-numeric:tabular-nums}
+.jt .es-cot-n small{font-size:11.5px;font-variant-numeric:tabular-nums}
+.jt .es-ci{position:relative;height:8px;border-radius:9px;background:linear-gradient(90deg,color-mix(in srgb,var(--dn) 55%,transparent),color-mix(in srgb,var(--ink) 10%,transparent) 50%,color-mix(in srgb,var(--up) 55%,transparent))}
+.jt .es-ci i{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;background:var(--panel2);border:2.5px solid var(--ink);transform:translate(-50%,-50%)}
+.jt .es-cil{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mut)}
+.jt .es-cil .warn{color:var(--warn);font-weight:700}
+.jt .es-cot-s{font-size:12px;color:var(--mut)}
+.jt .es-svg .es-px{stroke:color-mix(in srgb,var(--mut) 70%,transparent);stroke-width:1.3;stroke-dasharray:4 3}
 </style>
 </head>
 <body>
@@ -12356,7 +12382,9 @@ V.copilot = el => {
       }
       orbit(true); moon(t, true);
     }
-    function loop() { if (raf || !st.run) return; const f = t => { raf = 0; if (!st.run || !st.vis || document.hidden) return; frame(t); raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); }
+    // höchstens ~60 Bilder/s (auf 120/144-Hz-Monitoren nicht doppelt rechnen), Stromsparmodus ~30 Bilder/s
+    let lastF = 0; const minDt = lowPower ? 31 : 15.5;
+    function loop() { if (raf || !st.run) return; const f = t => { raf = 0; if (!st.run || !st.vis || document.hidden) return; if (t - lastF >= minDt || st.drag) { lastF = t; frame(t); } raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); }
     loop();
 
     // Bedienung: ziehen, Schwung, antippen, Zoom
@@ -12422,6 +12450,7 @@ V.copilot = el => {
         <aside class="nh-side">
           <div class="card nh-card"><h3>Nächste Termine <span class="sp"></span><small id="nhCalS"></small></h3><div id="nhCal"><p class="note"><span class="spin"></span> Lade …</p></div></div>
           <div class="card nh-card"><h3>Fundamentale Lage <span class="sp"></span><small>aus den Schlagzeilen</small></h3><div id="nhBias"></div><p class="note nh-foot">Wie die Schlagzeilen auf den Kurs wirken dürften (Ton × Wichtigkeit; Krisen-News zählen für Gold/Öl als stützend). Automatische Schlagwort-Auswertung – keine Prognose, kein Handelssignal.</p></div>
+          <div class="card nh-card"><h3>Positionierung <span class="sp"></span><small id="nhCotS">CFTC · COT</small></h3><div id="nhCot"><p class="note"><span class="spin"></span> Lade …</p></div></div>
           <div class="card nh-card"><h3>Markt-Puls <span class="sp"></span><small>Tagesveränderung</small></h3><div id="nhPulse"><p class="note"><span class="spin"></span> Lade Kurse …</p></div></div>
           <div class="card nh-card"><h3>Themen-Radar <span class="sp"></span><small>Treiber der Meldungen</small></h3><div id="nhTh"></div></div>
           <div class="card nh-card nh-jv"><h3>Jarvis <span class="sp"></span><button class="btn gold sm" id="nhAna">Meldungen einordnen</button></h3><div id="nhJv" class="md"><p class="mut">Jarvis bewertet die wichtigsten Meldungen einzeln (Stimmung, Märkte, Fazit) und schreibt dir ein fundamentales Briefing.</p></div><div class="row" style="margin-top:10px"><button class="btn sm" id="nhBrief">Fundamental-Briefing</button></div>${J.brainHint()}</div>
@@ -12545,7 +12574,7 @@ V.copilot = el => {
       ev.splice(9);
       $('#nhCalS', el).textContent = (c.source || '') + ' · ' + J.dt(Date.parse(c.updated));
       const cd = ms => { if (ms <= 0) return 'läuft'; const m = Math.floor(ms / 6e4), h = Math.floor(m / 60), d = Math.floor(h / 24); return d ? `in ${d} T. ${h % 24} Std.` : h ? `in ${h} Std. ${m % 60} Min.` : `in ${m} Min.`; };
-      const nextHigh = ev.find(e => e.impact === 'High');
+      const nextHigh = ev.find(e => e.impact === 'High' && (e.country === 'USD' || e.country === 'EUR'));
       const warn = nextHigh && Date.parse(nextHigh.date) - now < 45 * 6e4 && Date.parse(nextHigh.date) - now > -15 * 6e4;
       $('#nhCal', el).innerHTML = (warn ? `<div class="nh-warn">⚠ <b>${esc(nextHigh.country)} ${esc(nextHigh.title)}</b> ${cd(Date.parse(nextHigh.date) - now)} – hohe Volatilität möglich, Spreads/Slippage beachten.</div>` : '') + (ev.length ? ev.map(e => { const t = Date.parse(e.date); const d = new Date(t);
         return `<div class="nh-ev ${e.impact === 'High' ? 'hi' : ''}"><div class="nh-evt"><b>${d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' })}</b><small>${d.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'Europe/Berlin' })}</small></div><div class="nh-evm"><span title="${esc([e.title, ...e.more].join(' · '))}">${FLAG[e.country] || ''} ${esc(e.title)}${e.more.length ? ` <em class="nh-more-n">+${e.more.length}</em>` : ''}</span><small>${e.actual ? `Ist <b>${esc(e.actual)}</b> · ` : ''}${e.forecast ? 'Prognose ' + esc(e.forecast) + ' · ' : ''}${e.previous ? 'Vorher ' + esc(e.previous) : ''}</small></div><span class="nh-cd" data-t="${t}">${cd(t - now)}</span></div>${histLine(e)}`; }).join('') : '<p class="note">Keine wichtigen Termine in den nächsten Tagen.</p>');
@@ -12595,6 +12624,14 @@ V.copilot = el => {
       try { const t = await Jarvis.think(`${Jarvis.persona ? Jarvis.persona() : ''}\n\nSchreibe ein kurzes fundamentales Briefing auf Deutsch für einen Daytrader (NAS100/US500, DAX, Gold). Gliederung: ### Großwetterlage (2–3 Sätze), ### Die 3 wichtigsten Treiber heute, ### Termine, die Volatilität bringen, ### Bias je Markt (vorsichtig, mit Unsicherheit), ### Mein Plan-Hinweis (z. B. vor High-Impact-News flat). Nutze NUR diese Daten, erfinde keine Zahlen:\n\nKurse (Tagesveränderung):\n${pulse || '–'}\n\nTon der Schlagzeilen je Markt:\n${bias}\n\nWichtigste Meldungen:\n${a.map(n => `- ${n.title} (${n.src}; Treiber ${n.themes.map(x => TH[x].name).join(', ') || '–'})`).join('\n')}\n\nHigh-Impact-Termine:\n${ev || '–'}`, { onText: ({ text }) => out.innerHTML = J.md(text) }); out.innerHTML = J.md(t); }
       catch (e) { out.innerHTML = `<p class="note">${esc(Jarvis.err(e))}</p>`; }
     };
+
+    /* Positionierung der großen Spieler (CFTC Commitments of Traders, wöchentlich) */
+    if (window.EdgeStats) EdgeStats.cot().then(c => {
+      const A = ['NQ', 'ES', 'GC', 'CL', 'ZN'].map(id => c.markets.find(m => m.id === id)).filter(Boolean).map(m => EdgeStats.cotStats(m, c));
+      $('#nhCotS', el).textContent = 'CFTC · Stand ' + J.date(A[0]?.date);
+      $('#nhCot', el).innerHTML = A.map(a => `<a class="nh-cot" href="#edge" data-cot="${a.id}"><span><b>${esc(a.name.replace(/ \(.*\)/, ''))}</b><small>${esc(a.main.name)} netto ${a.main.net > 0 ? '+' : ''}${num(a.main.net, 0)}</small></span><span class="nh-cib"><i style="left:${a.main.idx}%"></i></span><em class="${a.main.idx >= 90 || a.main.idx <= 10 ? 'x' : ''}">${num(a.main.idx, 0)}</em></a>`).join('') + '<p class="note nh-foot">COT-Index 0–100: Lage der Netto-Position im 3-Jahres-Bereich. Über 90 / unter 10 = extrem (überfüllt).</p>';
+      $$('#nhCot [data-cot]', el).forEach(a => a.onclick = () => { J.S.settings.edgeTab = 'cot'; try { J.store.save('settings'); } catch { } });
+    }).catch(() => { $('#nhCot', el).innerHTML = '<p class="note">COT-Daten noch nicht da.</p>'; });
 
     /* Laden */
     const loadNews = async () => {
@@ -12692,7 +12729,7 @@ V.copilot = el => {
     const offs = [];
     el.innerHTML = `<div class="page-hd"><div><h1>Markt-Statistik</h1><p class="mut">Dein Edge aus echten 1-Minuten-Daten seit 2020 – Levels, News-Reaktionen, Tageszeiten, Saison</p></div></div>
       <div class="card es-bar"><div class="seg" id="esI">${INST.map(([k, n]) => `<button data-i="${k}" class="${k === S.id ? 'on' : ''}">${n}</button>`).join('')}</div><span class="sp"></span>
-      <div class="seg" id="esT">${[['heute', 'Heute'], ['news', 'News-Reaktion'], ['zeit', 'Tageszeiten'], ['saison', 'Saison']].map(([k, n]) => `<button data-t="${k}" class="${k === S.tab ? 'on' : ''}">${n}</button>`).join('')}</div></div>
+      <div class="seg" id="esT">${[['heute', 'Heute'], ['news', 'News-Reaktion'], ['zeit', 'Tageszeiten'], ['saison', 'Saison'], ['cot', 'Positionierung']].map(([k, n]) => `<button data-t="${k}" class="${k === S.tab ? 'on' : ''}">${n}</button>`).join('')}</div></div>
       <div id="esB" style="margin-top:16px"></div><p class="note" id="esSrc" style="margin-top:12px"></p>`;
     const save = () => { J.S.settings.edgeId = S.id; J.S.settings.edgeTab = S.tab; try { J.store.save('settings'); } catch { } };
     $$('#esI button', el).forEach(b => b.onclick = () => { S.id = b.dataset.i; $$('#esI button', el).forEach(x => x.classList.toggle('on', x === b)); save(); render(); });
@@ -12701,6 +12738,7 @@ V.copilot = el => {
 
     const render = async () => {
       clearInterval(tick); const B = $('#esB', el); B.innerHTML = '<div class="card"><p class="note"><span class="spin"></span> Lade Statistik …</p></div>';
+      if (S.tab === 'cot') { $('#esSrc', el).textContent = ''; return cotTab(B); }
       let d; try { d = await NH.get(S.id); } catch (e) { B.innerHTML = `<div class="card empty"><b>Statistik noch nicht da</b><span>Sie entsteht mit der GitHub-Aktion „Kursdaten-Archiv aktualisieren“ (alle 3 Std.).</span></div>`; return; }
       $('#esSrc', el).textContent = `Quelle: ${d.src} · ${num(d.days, 0)} Handelstage · berechnet ${J.dt(Date.parse(d.built))}. Vergangene Statistik ist keine Garantie für die Zukunft.`;
       if (S.tab === 'heute') await heute(B, d); else if (S.tab === 'news') news(B, d); else if (S.tab === 'zeit') zeit(B, d); else saison(B, d);
@@ -12825,8 +12863,49 @@ V.copilot = el => {
         <div class="card" style="margin-top:16px"><h3>Diesen Monat (${M[curM]}) in der Vergangenheit</h3><div class="es-kpis"><div><b class="${J.cls(avg(col[curM]))}">${col[curM].length ? num(avg(col[curM]), 2) + ' %' : '–'}</b><span>Ø Rendite</span></div><div><b>${col[curM].length ? num(col[curM].filter(v => v > 0).length / col[curM].length * 100, 0) + ' %' : '–'}</b><span>Jahre im Plus</span></div><div><b>${col[curM].length ? num(Math.min(...col[curM]), 1) + ' / ' + num(Math.max(...col[curM]), 1) + ' %' : '–'}</b><span>schlechtester / bester</span></div></div></div>`;
     };
 
+    /* ---------- Positionierung (COT) ---------- */
+    const cotTab = async B => {
+      let c; try { c = await NH.cot(); } catch { B.innerHTML = '<div class="card empty"><b>COT-Daten fehlen</b><span>Sie entstehen mit der GitHub-Aktion „COT-Daten (CFTC) aktualisieren“ (freitags).</span></div>'; return; }
+      const rel = { NAS100: 'NQ', US500: 'ES', US30: 'YM', XAUUSD: 'GC', GER40: '6E' }[S.id];
+      S.cot = S.cot && c.markets.some(m => m.id === S.cot) ? S.cot : rel;
+      const A = c.markets.map(m => NH.cotStats(m, c));
+      const k = n => (n > 0 ? '+' : '') + num(n, 0);
+      B.innerHTML = `<div class="es-cotg">${A.map(a => `<button class="card es-cot ${a.id === S.cot ? 'on' : ''}" data-c="${a.id}"><div class="es-cot-h"><b>${esc(a.name)}</b><small>${J.date(a.date)}</small></div>
+          <div class="es-cot-n"><span>${esc(a.main.name)}</span><b class="${J.cls(a.main.net)}">${k(a.main.net)}</b><small class="${J.cls(a.main.chg)}">${k(a.main.chg)} zur Vorwoche</small></div>
+          <div class="es-ci"><i style="left:${a.main.idx}%"></i></div><div class="es-cil"><span>3-J.-Tief</span><span class="${a.main.idx >= 90 || a.main.idx <= 10 ? 'warn' : ''}">COT-Index ${num(a.main.idx, 0)}${a.main.idx >= 90 ? ' · extrem long' : a.main.idx <= 10 ? ' · extrem short' : ''}</span><span>3-J.-Hoch</span></div>
+          <div class="es-cot-s">${esc(a.second.name)}: <b class="${J.cls(a.second.net)}">${k(a.second.net)}</b> · Index ${num(a.second.idx, 0)}</div></button>`).join('')}</div>
+        <div class="card" style="margin-top:16px"><h3 id="esCotT"></h3><div id="esCotC"></div><div class="row note" id="esCotL"></div>
+        <p class="note">Netto = Long − Short in Kontrakten (Futures). Stand jeweils Dienstag, von der CFTC am Freitag veröffentlicht. <b>COT-Index</b> = wo die Netto-Position im Bereich der letzten 3 Jahre liegt (0 = tiefster, 100 = höchster Wert). Extreme zeigen überfüllte Positionierung – eher Hintergrund für Umkehr-Risiko als Timing-Signal. Hedgefonds &amp; CTAs folgen meist dem Trend, Asset Manager halten langfristig, Banken/Dealer sind oft die Gegenseite.</p></div>
+        <p class="note">Quelle: ${esc(c.source)} · geladen ${J.dt(Date.parse(c.updated))}</p>`;
+      $$('.es-cot', B).forEach(b => b.onclick = () => { S.cot = b.dataset.c; cotTab(B); });
+      const m = c.markets.find(x => x.id === S.cot) || c.markets[0]; const G = c.groups[m.kind];
+      $('#esCotT', B).innerHTML = `${esc(m.name)} – Netto-Positionen der Gruppen <span class="sp"></span><small>${m.rows.length} Wochen</small>`;
+      const COLS = ['#f2c14e', '#0a84ff', '#8b6cff', '#9aa3b5'];
+      const W = 960, H = 300, pl = 70, pr = 60, pt = 10, pb = 24, R = m.rows, n = R.length;
+      const nets = G.map(g => R.map(r => r.g[g.id][0] - r.g[g.id][1]));
+      const all = nets.flat(), lo = Math.min(0, ...all), hi = Math.max(0, ...all), sp = hi - lo || 1;
+      const X = i => pl + i / Math.max(1, n - 1) * (W - pl - pr), Y = v => pt + (hi - v) / sp * (H - pt - pb);
+      const PX = { NQ: 'NQ=F', ES: 'ES=F', YM: 'YM=F', GC: 'GC=F', CL: 'CL=F', '6E': 'EURUSD=X', ZN: '^TNX', VX: '^VIX' }[m.id];
+      let price = '';
+      try { const ds = PX && await J.load(PX, '1T'); if (ds) { const pts = R.map((r, i) => { const t = Date.parse(r.d + 'T21:00:00Z'); let best = null; for (const b of ds.candles) { if (b.t <= t) best = b; else break; } return best ? [i, best.c] : null; }).filter(Boolean); if (pts.length > 10) { const pv = pts.map(p => p[1]), a = Math.min(...pv), b = Math.max(...pv), YP = v => pt + (b - v) / (b - a || 1) * (H - pt - pb); price = `<polyline points="${pts.map(([i, v]) => X(i) + ',' + YP(v)).join(' ')}" class="es-px"/><text x="${W - pr + 6}" y="${YP(b) + 4}" class="es-tx">${J.price(b)}</text><text x="${W - pr + 6}" y="${YP(a) + 4}" class="es-tx">${J.price(a)}</text>`; } } } catch { }
+      const yr = []; R.forEach((r, i) => { if (i && r.d.slice(0, 4) !== R[i - 1].d.slice(0, 4)) yr.push(i); });
+      $('#esCotC', B).innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="es-svg">${[hi, (hi + lo) / 2, lo].map(v => `<text x="${pl - 8}" y="${Y(v) + 4}" text-anchor="end" class="es-tx">${num(v / 1000, 0)}k</text><line x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}" class="es-gl"/>`).join('')}<line x1="${pl}" x2="${W - pr}" y1="${Y(0)}" y2="${Y(0)}" class="es-gl z"/>
+        ${yr.map(i => `<line x1="${X(i)}" x2="${X(i)}" y1="${pt}" y2="${H - pb}" class="es-gl"/><text x="${X(i) + 4}" y="${H - 6}" class="es-tx">${R[i].d.slice(0, 4)}</text>`).join('')}
+        ${price}${nets.map((v, gi) => `<polyline points="${v.map((x, i) => X(i) + ',' + Y(x)).join(' ')}" stroke="${COLS[gi]}" stroke-width="${gi ? 1.6 : 2.6}"/>`).join('')}</svg>`;
+      $('#esCotL', B).innerHTML = G.map((g, i) => `<span><i class="es-key" style="background:${COLS[i]}"></i>${esc(g.name)}</span>`).join('') + (price ? `<span><i class="es-key" style="background:var(--mut)"></i>Kurs ${esc(PX)} (rechte Achse)</span>` : '');
+    };
+
     render();
     return () => offs.forEach(f => { try { f(); } catch { } });
+  };
+
+  /* ---------- COT-Hilfen (auch für News Intelligence) ---------- */
+  let cotP = null;
+  NH.cot = () => cotP || (cotP = J.getJSON('cot.json', 1).catch(e => { cotP = null; throw e; }));
+  NH.cotStats = (m, c) => {
+    const G = c.groups[m.kind], R = m.rows.slice(-156), last = R[R.length - 1], prev = R[R.length - 2];
+    const st = g => { const net = R.map(r => r.g[g.id][0] - r.g[g.id][1]); const v = net[net.length - 1], lo = Math.min(...net), hi = Math.max(...net); return { id: g.id, name: g.name, net: v, chg: prev ? v - (prev.g[g.id][0] - prev.g[g.id][1]) : 0, idx: hi > lo ? (v - lo) / (hi - lo) * 100 : 50, oiPct: last.oi ? v / last.oi * 100 : null }; };
+    return { id: m.id, name: m.name, rel: m.rel, date: last.d, main: st(G[0]), second: st(G[1]) };
   };
 
   /* Für Jarvis: kompakte Zusammenfassung (echte Zahlen) */

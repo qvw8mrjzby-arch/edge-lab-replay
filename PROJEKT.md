@@ -131,3 +131,5 @@ Bereiche: Übersicht · Charts · Journal · Backtests · Statistik · Analyse �
 - Reaktion: p0 = Schluss der Minute vor Veröffentlichung, Bewegung nach 1/5/15/30/60/120 Min.; Termine aus src/econ.js. Nur Live-Bereich, Replay unberührt.
 - Jarvis-Werkzeug `markt_statistik` (EdgeStats.ctx) + automatischer Kontext bei passenden Fragen. News Intelligence: Termine gruppiert (gleiche Zeit/Land), Medium nur USD/EUR, Zeile mit NAS100-Reaktion bei CPI/NFP/FOMC.
 - fetch-data.mjs: laufender Monat wird bei jedem Lauf inkrementell nachgeladen (ab Vortag der letzten Kerze, angehängt); daten.yml jetzt stündlich werktags, alle 6 Std. am Wochenende.
+- COT (09.12.2026, Cache v28): `tools/fetch-cot.mjs` + `.github/workflows/cot.yml` (Fr 20:47, Sa, Mo UTC) → `data/cot.json` (CFTC SODA-API: TFF gpe5-46if für NQ/ES/YM/ZN/6E/VX, Disaggregated 72hh-3qpy für GC/CL; 170 Wochen). Markt-Statistik-Tab „Positionierung“ (Netto je Gruppe, Wochenänderung, COT-Index 3 J., Verlauf + Kurs), News-Seitenleiste „Positionierung“. `EdgeStats.cot()/cotStats()`.
+- Archiv-Fix: fetch-data lädt den laufenden Monat mit `-to now` (Zukunftsdatum lieferte den laufenden Tag nur bis ca. 11 UTC).

@@ -62,3 +62,21 @@
 .jt .es-yr{font-weight:700}
 .jt .es-sum td,.jt .es-sum th{border-top:1px solid var(--line)}
 @media (max-width:700px){.jt .es-kpis{grid-template-columns:1fr 1fr}.jt .es-di{min-width:0;font-size:10.5px}.jt .es-lv{font-size:11.5px}}
+
+/* Positionierung (COT) */
+.jt .es-cotg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.jt .es-cot{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:var(--rr);padding:14px 16px;transition:border-color .15s,box-shadow .2s}
+.jt .es-cot:hover{border-color:color-mix(in srgb,var(--acc) 40%,var(--line))}
+.jt .es-cot.on{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 16%,transparent)}
+.jt .es-cot-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.jt .es-cot-h b{font-size:14px}.jt .es-cot-h small{color:var(--mut);font-size:11px}
+.jt .es-cot-n{display:flex;flex-direction:column;gap:1px}
+.jt .es-cot-n span{font-size:11.5px;color:var(--mut)}
+.jt .es-cot-n b{font:700 21px/1.15 var(--f-ui);font-variant-numeric:tabular-nums}
+.jt .es-cot-n small{font-size:11.5px;font-variant-numeric:tabular-nums}
+.jt .es-ci{position:relative;height:8px;border-radius:9px;background:linear-gradient(90deg,color-mix(in srgb,var(--dn) 55%,transparent),color-mix(in srgb,var(--ink) 10%,transparent) 50%,color-mix(in srgb,var(--up) 55%,transparent))}
+.jt .es-ci i{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;background:var(--panel2);border:2.5px solid var(--ink);transform:translate(-50%,-50%)}
+.jt .es-cil{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mut)}
+.jt .es-cil .warn{color:var(--warn);font-weight:700}
+.jt .es-cot-s{font-size:12px;color:var(--mut)}
+.jt .es-svg .es-px{stroke:color-mix(in srgb,var(--mut) 70%,transparent);stroke-width:1.3;stroke-dasharray:4 3}

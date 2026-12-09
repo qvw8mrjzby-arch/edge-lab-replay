@@ -57,7 +57,7 @@
 /* Raster */
 .jt .nh-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,370px);gap:16px;align-items:start}
 .jt .nh-main{display:flex;flex-direction:column;gap:12px;min-width:0}
-.jt .nh-side{display:flex;flex-direction:column;gap:16px;position:sticky;top:12px}
+.jt .nh-side{display:flex;flex-direction:column;gap:16px}
 .jt .nh-card h3{display:flex;align-items:center;gap:8px;margin:0 0 12px}
 .jt .nh-card h3 small{font-weight:500;color:var(--mut);font-size:11.5px}
 .jt .nh-foot{margin:10px 0 0;font-size:11px}
@@ -174,3 +174,11 @@
 .jt .nh-hist{display:block;margin:-4px 0 6px 62px;font-size:11px;color:var(--acc);text-decoration:none}
 .jt .nh-hist:hover{text-decoration:underline}
 .jt .nh-more-n{font-style:normal;font-size:10.5px;font-weight:600;color:var(--mut);padding:1px 6px;border-radius:99px;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.jt .nh-cot{display:grid;grid-template-columns:minmax(0,1fr) 90px 28px;gap:10px;align-items:center;padding:7px 8px;margin:0 -8px;border-radius:9px;text-decoration:none;color:var(--ink)}
+.jt .nh-cot:hover{background:color-mix(in srgb,var(--acc) 7%,transparent)}
+.jt .nh-cot span:first-child{display:flex;flex-direction:column;min-width:0}
+.jt .nh-cot b{font-size:13px}.jt .nh-cot small{font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jt .nh-cib{position:relative;height:6px;border-radius:9px;background:linear-gradient(90deg,color-mix(in srgb,var(--dn) 55%,transparent),color-mix(in srgb,var(--ink) 10%,transparent),color-mix(in srgb,var(--up) 55%,transparent))}
+.jt .nh-cib i{position:absolute;top:50%;width:10px;height:10px;border-radius:50%;background:var(--panel2);border:2px solid var(--ink);transform:translate(-50%,-50%)}
+.jt .nh-cot em{font-style:normal;font-weight:700;font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
+.jt .nh-cot em.x{color:var(--warn)}
