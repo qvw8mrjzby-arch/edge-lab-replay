@@ -141,3 +141,7 @@ Bereiche: Übersicht · Charts · Journal · Backtests · Statistik · Analyse �
 - 09.12.2026 (Cache v34): News-Termine: High nur große Währungen (sonst nur nächste 12 Std.), große Quartalszahlen (≥ 100 Mrd. $, 7 Tage) unter den Terminen.
 - 09.12.2026 (Cache v35): Neue Backtest-Session: „Tage“ = alle / News-Tage / nur CPI / NFP / FOMC (nur Archiv, Termine aus econ.js); bei Startzeit „Zufällig“ Start 45 Min. vor dem Termin (startTime 'ev:HH:MM'). Archiv-Quelle heißt jetzt „stündlich aktualisiert“, Tageskerzen zeigen Datum + Stand statt Fantasie-Uhrzeit.
 - 09.12.2026 (Cache v36): Weltkugel-Fix: Landpunkte wurden bei Bildschirm-Skalierung ≠ 100 % doppelt skaliert (zweite, verschobene Kugel). Planet sitzt jetzt neben der Text-Tafel (opt.overlay), ohne Bögen/Mond, feinere Brennpunkte, max. 4 Beschriftungen, dezentere Länderfarben. .nojekyll: Dateien mit _ (data/markets/_NDX.json …) werden von GitHub Pages ausgeliefert (vorher 404 → Umweg über raw).
+
+## 09.12.2026 – Prop-Firmen (v37)
+- Neue Seite `#props` (src/props.js/.css): echte Angebote (Topstep, Apex, Take Profit Trader, FTMO), Stand 09.12.2026 mit Quelle je Zeile; Preise ohne verlässlichen Listenpreis = „siehe Website“.
+- Monte-Carlo-Bestehenschance je Firma nach deren Regeln (Trailing EOD/intraday/statisch, Tageslimit, Mindesttage, Konsistenz, 2 Phasen) mit Journal-Werten; Kosten pro Pass; Button legt Konto im Funded-Tracker an.

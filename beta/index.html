@@ -2583,6 +2583,44 @@ html.mode-anim, html.mode-anim * { transition: background-color .35s ease, borde
 .jt .dedge-r i{flex:none;width:8px;height:8px;border-radius:50%;margin-top:5px;background:var(--up)}
 .jt .dedge-r.warn{background:color-mix(in srgb,var(--warn) 10%,transparent)}.jt .dedge-r.warn i{background:var(--warn)}
 .jt .dedge-r.bad{background:color-mix(in srgb,var(--dn) 10%,transparent)}.jt .dedge-r.bad i{background:var(--dn)}
+
+/* ===== Prop-Firmen ===== */
+.jt .pf-sim{margin-bottom:16px;background:linear-gradient(135deg,rgba(120,140,255,.07),rgba(47,207,159,.04) 60%,transparent)}
+.jt .pf-sim h3{margin:0 0 4px}
+.jt .pf-in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:12px;align-items:end;margin-top:12px}
+.jt .pf-in .btn{min-height:40px}
+.jt .pf-best{margin-top:14px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;padding:12px 14px;border-radius:12px;border:1px solid rgba(47,207,159,.28);background:rgba(47,207,159,.07)}
+.jt .pf-best span{font-size:12px;color:var(--mut);width:100%}
+.jt .pf-best b{font-size:16px}
+.jt .pf-best em{font-style:normal;color:var(--bull);font-weight:600}
+.jt .pf-bar{margin:4px 0 14px;gap:10px;align-items:center}
+.jt .pf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.jt .pf-card{display:flex;flex-direction:column;gap:12px;transition:transform .18s ease,border-color .18s ease}
+.jt .pf-card:hover{transform:translateY(-2px);border-color:var(--line2)}
+.jt .pf-top{display:flex;gap:14px;align-items:center}
+.jt .pf-ring{width:62px;height:62px;flex:none}
+.jt .pf-ring circle{fill:none;stroke-width:5;stroke-linecap:round;transition:stroke-dasharray .6s ease}
+.jt .pf-ring circle.t{stroke:var(--line)}
+.jt .pf-ring text{fill:var(--ink);font-size:12.5px;font-weight:700;text-anchor:middle;font-variant-numeric:tabular-nums}
+.jt .pf-nm{display:flex;flex-direction:column;gap:2px;min-width:0}
+.jt .pf-nm small{color:var(--mut);font-size:11.5px;letter-spacing:.02em;text-transform:uppercase}
+.jt .pf-nm b{font-size:16.5px;line-height:1.2}
+.jt .pf-nm span{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.jt .pf-nm i{font-style:normal;color:var(--mut);font-weight:500;font-size:12.5px}
+.jt .pf-dl{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin:0;border-radius:11px;overflow:hidden;background:var(--line)}
+.jt .pf-dl>div{background:var(--card,var(--side));padding:9px 10px;min-width:0}
+.jt .pf-dl dt{font-size:11px;color:var(--mut);margin-bottom:2px}
+.jt .pf-dl dd{margin:0;font-weight:650;font-size:13.5px;font-variant-numeric:tabular-nums}
+.jt .pf-dl dd small{display:block;font-weight:500;font-size:11px;color:var(--mut)}
+.jt .pf-why{display:flex;flex-wrap:wrap;gap:6px}
+.jt .pf-why span{font-size:12px;padding:4px 9px;border-radius:999px;background:var(--hover);color:var(--mut)}
+.jt .pf-why b{color:var(--ink);font-weight:600}
+.jt .pf-card>.note{margin:0}
+.jt .pf-ft{margin-top:auto;align-items:center}
+.jt .pf-ft a{color:var(--mut);text-decoration:none}
+.jt .pf-ft a:hover{color:var(--ink)}
+.jt .pf-disc{margin-top:16px;max-width:900px}
+@media (max-width:760px){.jt .pf-in{grid-template-columns:1fr 1fr}.jt .pf-in .btn{grid-column:1/-1}.jt .pf-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -2609,6 +2647,7 @@ html.mode-anim, html.mode-anim * { transition: background-color .35s ease, borde
       <span class="nav-h">Handel</span>
       <a href="#desk" data-view="desk" class="nav-x" title="Handels-Desk"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 14l4-4 2.5 2.5 5-6"/><path d="M11.5 6.5h2.5V9"/><path d="M2.5 17.5h15"/></svg><span>Handels-Desk</span></a>
       <a href="#funded" data-view="funded" class="nav-x" title="Funded-Tracker"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><circle cx="10" cy="10" r="4"/><circle cx="10" cy="10" r="1.2"/></svg><span>Funded-Tracker</span></a>
+      <a href="#props" data-view="props" class="nav-x" title="Prop-Firmen"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8l7-4 7 4"/><path d="M4.5 8v7M8.2 8v7M11.8 8v7M15.5 8v7"/><path d="M3 16.5h14"/></svg><span>Prop-Firmen</span></a>
       <a href="#demo" data-view="demo" class="nav-x" title="Live-Trades"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 16.5l4-5 3 2.5 4.5-6"/><path d="M12 8h2.5v2.5"/><rect x="2.5" y="2.5" width="15" height="15" rx="3"/></svg><span>Live-Trades</span></a>
       <a href="#livestats" data-view="livestats" class="nav-x" title="Live-Statistik"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17h14"/><rect x="4.5" y="10" width="2.6" height="5"/><rect x="8.7" y="6" width="2.6" height="9"/><rect x="12.9" y="3" width="2.6" height="12"/><circle cx="16.5" cy="4" r="1.5"/></svg><span>Live-Statistik</span></a>
       <a href="#journal" data-view="journal" title="Journal"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="2.5" width="13" height="15" rx="1.5"/><path d="M7 7h6M7 10.5h6M7 14h4"/></svg><span>Journal</span></a>
@@ -2911,6 +2950,7 @@ html.mode-anim, html.mode-anim * { transition: background-color .35s ease, borde
   <section class="view page" id="view-makro" hidden aria-label="Makroökonomie"><div class="jt" id="jt-makro"></div></section>
   <section class="view page" id="view-desk" hidden aria-label="Handels-Desk"><div class="jt" id="jt-desk"></div></section>
   <section class="view page" id="view-funded" hidden aria-label="Funded-Tracker"><div class="jt" id="jt-funded"></div></section>
+  <section class="view page" id="view-props" hidden aria-label="Prop-Firmen"><div class="jt" id="jt-props"></div></section>
   <section class="view page" id="view-earnings" hidden aria-label="Quartalszahlen"><div class="jt" id="jt-earnings"></div></section>
   <section class="view page" id="view-edge" hidden aria-label="Markt-Statistik"><div class="jt" id="jt-edge"></div></section>
   <section class="view page" id="view-demo" hidden aria-label="Live-Trades"><div class="jt" id="jt-demo"></div></section>
@@ -3261,6 +3301,7 @@ html.mode-anim, html.mode-anim * { transition: background-color .35s ease, borde
   <a href="#edge" class="mm-jt"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17h14"/><rect x="4" y="10" width="2.6" height="5" rx=".8"/><rect x="8.7" y="6" width="2.6" height="9" rx=".8"/><rect x="13.4" y="3" width="2.6" height="12" rx=".8"/></svg><span><b>Markt-Statistik</b><small>Levels, News-Reaktion, Tageszeiten</small></span></a>
   <a href="#desk" class="mm-jt"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 14l4-4 2.5 2.5 5-6"/><path d="M11.5 6.5h2.5V9"/><path d="M2.5 17.5h15"/></svg><span><b>Handels-Desk</b><small>Positionsrechner & Paper-Trading</small></span></a>
   <a href="#funded" class="mm-jt"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><circle cx="10" cy="10" r="4"/><circle cx="10" cy="10" r="1.2"/></svg><span><b>Funded-Tracker</b><small>Prop-Konten & Payouts</small></span></a>
+  <a href="#props" class="mm-jt"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8l7-4 7 4"/><path d="M4.5 8v7M8.2 8v7M11.8 8v7M15.5 8v7"/><path d="M3 16.5h14"/></svg><span><b>Prop-Firmen</b><small>Angebote & Bestehens-Chance</small></span></a>
   <a href="#demo" class="mm-jt"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 16.5l4-5 3 2.5 4.5-6"/><path d="M12 8h2.5v2.5"/><rect x="2.5" y="2.5" width="15" height="15" rx="3"/></svg><span><b>Live-Trades</b><small>TradingView-Trades importieren</small></span></a>
   <a href="#livestats" class="mm-jt"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17h14"/><rect x="4.5" y="10" width="2.6" height="5"/><rect x="8.7" y="6" width="2.6" height="9"/><rect x="12.9" y="3" width="2.6" height="12"/><circle cx="16.5" cy="4" r="1.5"/></svg><span><b>Live-Statistik</b><small>Deine Live-Trades ausgewertet</small></span></a>
   <a href="#risk" class="mm-jt"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5l8 14.5H2z"/><path d="M10 8.5v3.5M10 14.5v.4"/></svg><span><b>Risk Command</b><small>Ampel, Limits, Ruin-Simulator</small></span></a>
@@ -10633,6 +10674,7 @@ J.addXP = () => { /* Fortschritt läuft über deinen Pass (XP aus Journal & Sess
   settings: { name: 'Eliano', cur: '$', sym: 'ar:NAS100', tf: '1T', speak: false, voice: '', rate: 1, ind: null, lines: {} },
   funded: [], notes: [], positions: [], brain: { areas: [] },
   demo: { trades: [], start: 100000, pv: {}, tz: 'local' },
+  propSim: {},
   risk: { maxDayLoss: 0, maxTrades: 0, maxRiskPct: 1, maxLossStreak: 3, rules: '' },
   watch: ['ar:NAS100', 'ar:US500', 'ar:US30', 'ar:GER40', 'ar:XAUUSD', 'BTCUSDT', 'ETHUSDT', '^VIX', '^TNX', 'DX-Y.NYB', 'CL=F', 'EURUSD=X']
 };
@@ -13042,6 +13084,107 @@ V.copilot = el => {
   NH.kindOf = title => /CPI/i.test(title) ? 'CPI' : /Non-Farm|NFP/i.test(title) ? 'NFP' : /Federal Funds Rate|FOMC Statement/i.test(title) ? 'FOMC' : null;
 }
 
+/* Prop-Firmen (Dez 2026) — Vergleich echter Angebote + Bestehens-Chance aus deinen eigenen Zahlen.
+   Regeln/Preise am 09.12.2026 recherchiert (offizielle Seiten bzw. Vergleichsseiten, Quelle je Zeile).
+   Preise schwanken durch Aktionen ständig – null = kein verlässlicher Listenpreis gefunden. Nichts davon ist erfunden. */
+'use strict';
+{
+  const { $, $$, esc } = J;
+  const STAND = '09.12.2026';
+  // dd: 'eod' = trailing am Tagesende (stoppt beim Startkapital), 'intra' = trailing intraday, 'static' = fest
+  // dailyFail: true = Tageslimit-Bruch beendet die Challenge, false = nur Handelsstopp für den Tag
+  const PLANS = [
+    { id: 'ts50', firm: 'Topstep', plan: 'Trading Combine 50K', mkt: 'Futures', size: 50000, price: 49, cur: '$', bill: 'mtl.', target: 3000, dd: 2000, ddType: 'eod', daily: 0, minDays: 2, cons: 50, split: 90, act: 149, note: 'Bester Tag < 50 % des Gewinnziels. 5 Mini / 50 Micro.', src: 'https://www.topstep.com/climbhigher/', srcL: 'topstep.com' },
+    { id: 'ts150', firm: 'Topstep', plan: 'Trading Combine 150K', mkt: 'Futures', size: 150000, price: 149, cur: '$', bill: 'mtl.', target: 9000, dd: 4500, ddType: 'eod', daily: 0, minDays: 2, cons: 50, split: 90, act: 149, note: 'Preis je nach Aktionsseite unterschiedlich. 15 Mini / 150 Micro.', src: 'https://www.topstep.com/climbhigher/', srcL: 'topstep.com' },
+    { id: 'ap50e', firm: 'Apex Trader Funding', plan: '50K EOD (Apex 4.0)', mkt: 'Futures', size: 50000, price: null, cur: '$', bill: 'einmalig', target: 3000, dd: 2000, ddType: 'eod', daily: 1000, dailyFail: false, minDays: 1, cons: null, split: 100, act: 139, note: 'Seit März 2026 neue Regeln (Apex 4.0). Preis fast immer mit Rabattcode – siehe Website.', src: 'https://apextraderfunding.com/', srcL: 'apextraderfunding.com · pipback.com' },
+    { id: 'ap50i', firm: 'Apex Trader Funding', plan: '50K Intraday Trail', mkt: 'Futures', size: 50000, price: null, cur: '$', bill: 'einmalig', target: 3000, dd: 2000, ddType: 'intra', daily: 0, minDays: 1, cons: null, split: 100, act: null, note: 'Drawdown zieht intraday mit (auch unrealisierte Gewinne).', src: 'https://apextraderfunding.com/', srcL: 'apextraderfunding.com · damnpropfirms.com' },
+    { id: 'tpt50', firm: 'Take Profit Trader', plan: 'Test 50K', mkt: 'Futures', size: 50000, price: 170, cur: '$', bill: 'mtl.', target: 3000, dd: 2000, ddType: 'eod', daily: 0, minDays: 5, cons: 50, split: 80, act: null, note: 'Im PRO-Konto Drawdown intraday, PRO+ 90 % Anteil.', src: 'https://takeprofittrader.com/', srcL: 'takeprofittrader.com · tradingfinder.com' },
+    { id: 'ft50', firm: 'FTMO', plan: '2-Step 50K', mkt: 'CFD', size: 50000, price: 345, cur: '€', bill: 'einmalig', target: 5000, target2: 2500, dd: 5000, ddType: 'static', daily: 2500, dailyFail: true, minDays: 4, cons: null, split: 90, act: null, note: 'Gebühr wird mit der ersten Auszahlung erstattet. Phase 2: 5 %.', src: 'https://ftmo.com/en/2-step-challenge/', srcL: 'ftmo.com' },
+    { id: 'ft100', firm: 'FTMO', plan: '2-Step 100K', mkt: 'CFD', size: 100000, price: 540, cur: '€', bill: 'einmalig', target: 10000, target2: 5000, dd: 10000, ddType: 'static', daily: 5000, dailyFail: true, minDays: 4, cons: null, split: 90, act: null, note: 'Tageslimit 5 % vom Startkapital, Gesamtverlust 10 % fest.', src: 'https://ftmo.com/en/2-step-challenge/', srcL: 'ftmo.com' },
+    { id: 'ft1s', firm: 'FTMO', plan: '1-Step 100K', mkt: 'CFD', size: 100000, price: null, cur: '€', bill: 'einmalig', target: 10000, dd: 10000, ddType: 'eod', daily: 3000, dailyFail: true, minDays: 0, cons: 50, split: 90, act: null, note: 'Seit Feb. 2026. Max-Verlust trailing am Tagesende, Tageslimit 3 %.', src: 'https://ftmo.com/', srcL: 'ftmo.com · propfirmsfinder.com' },
+  ];
+  const DDN = { eod: 'Trailing (Tagesende)', intra: 'Trailing (intraday)', static: 'Statisch' };
+  const money = (v, c = '$') => v == null ? '–' : c + Math.round(v).toLocaleString('de-DE');
+
+  /* Monte-Carlo: Trades als Bernoulli in R, Risiko in $ pro Trade. Gibt Quote, Ø Tage, Ausfallgrund zurück. */
+  const sim = (p, o, runs = 3000) => {
+    const risk = p.dd * o.riskPct / 100, win = o.wr / 100, maxDays = 60;
+    let pass = 0, days = 0, why = { dd: 0, day: 0, time: 0 };
+    const phase = (target) => {
+      let bal = 0, peak = 0, eodPeak = 0, d = 0, best = 0;
+      while (d < maxDays) {
+        d++; let dayP = 0;
+        for (let k = 0; k < o.tpd; k++) {
+          const r = Math.random() < win ? o.rr : -1; bal += r * risk; dayP += r * risk;
+          if (p.ddType === 'intra') peak = Math.max(peak, bal);
+          const floor = p.ddType === 'static' ? -p.dd : Math.min((p.ddType === 'intra' ? peak : eodPeak) - p.dd, 0);
+          if (bal <= floor) return { ok: false, d, w: 'dd' };
+          if (p.daily && dayP <= -p.daily) { if (p.dailyFail) return { ok: false, d, w: 'day' }; break; }
+          if (bal >= target) break;
+        }
+        eodPeak = Math.max(eodPeak, bal); best = Math.max(best, dayP);
+        if (bal >= target && d >= Math.max(1, p.minDays) && (!p.cons || best <= bal * p.cons / 100)) return { ok: true, d };
+      }
+      return { ok: false, d, w: 'time' };
+    };
+    for (let i = 0; i < runs; i++) {
+      let r = phase(p.target), dd = r.d;
+      if (r.ok && p.target2) { const r2 = phase(p.target2); dd += r2.d; r = r2; }
+      if (r.ok) { pass++; days += dd; } else why[r.w]++;
+    }
+    const fails = runs - pass || 1;
+    return { q: pass / runs * 100, days: pass ? days / pass : null, why: { dd: why.dd / fails * 100, day: why.day / fails * 100, time: why.time / fails * 100 } };
+  };
+  const costPerPass = (p, s) => {
+    if (p.price == null || !s.q) return null;
+    const months = p.bill === 'mtl.' ? Math.max(1, Math.ceil((s.days || 21) / 21)) : 1;
+    return p.price * months / (s.q / 100) + (p.act || 0);
+  };
+
+  J.V.props = el => {
+    const js = TA.journalStats(J.journal());
+    const real = js.n >= 10 && js.winRate != null && js.avgWin && js.avgLoss;
+    const st = J.S.propSim = J.S.propSim || {};
+    const o = { wr: st.wr ?? (real ? +js.winRate.toFixed(0) : 45), rr: st.rr ?? (real ? +Math.abs(js.avgWin / js.avgLoss).toFixed(2) : 2), riskPct: st.riskPct ?? 12.5, tpd: st.tpd ?? 2 };
+    let filt = st.filt || 'Alle', sort = st.sort || 'q', res = {};
+
+    const run = () => { res = {}; for (const p of PLANS) res[p.id] = sim(p, o); };
+    const ring = q => { const c = 2 * Math.PI * 22, col = q >= 50 ? 'var(--bull)' : q >= 25 ? 'var(--warn)' : 'var(--bear)'; return `<svg class="pf-ring" viewBox="0 0 54 54"><circle cx="27" cy="27" r="22" class="t"/><circle cx="27" cy="27" r="22" stroke="${col}" stroke-dasharray="${c * q / 100} ${c}" transform="rotate(-90 27 27)"/><text x="27" y="31">${Math.round(q)}%</text></svg>`; };
+
+    const render = () => {
+      const L = PLANS.filter(p => filt === 'Alle' || p.mkt === filt).map(p => ({ p, s: res[p.id], c: costPerPass(p, res[p.id]) }));
+      L.sort((a, b) => sort === 'q' ? b.s.q - a.s.q : sort === 'cost' ? (a.c ?? 1e9) - (b.c ?? 1e9) : (a.p.price ?? 1e9) - (b.p.price ?? 1e9));
+      const best = L.filter(x => x.c != null).sort((a, b) => a.c - b.c)[0];
+      el.innerHTML = `<div class="page-hd"><div><h1>Prop-Firmen</h1><p class="mut">Echte Angebote im Vergleich – und wie wahrscheinlich <b>du</b> sie mit deinen Zahlen bestehst</p></div><span class="chip">Stand ${STAND}</span></div>
+      <div class="card glass pf-sim"><div class="pf-simhd"><div><h3>Deine Trading-Zahlen</h3><p class="note">${real ? `Startwerte aus deinen ${js.n} Journal-Trades.` : 'Beispielwerte – ab 10 Journal-Trades nimmt die Seite deine echten Werte.'} Jede Firma wird 3.000-mal mit ihren eigenen Regeln simuliert (max. 60 Handelstage).</p></div></div>
+        <div class="form pf-in"><label class="f">Trefferquote %<input id="pw" inputmode="decimal" value="${o.wr}"></label><label class="f">Gewinn : Verlust (R)<input id="pr" inputmode="decimal" value="${o.rr}"></label><label class="f">Risiko/Trade (% vom Drawdown)<input id="pk" inputmode="decimal" value="${o.riskPct}"></label><label class="f">Trades pro Tag<input id="pt" inputmode="numeric" value="${o.tpd}"></label><button class="btn pri" id="pgo">Neu berechnen</button></div>
+        ${best ? `<div class="pf-best"><span>Günstigster Weg zum Funded-Konto mit deinen Zahlen</span><b>${esc(best.p.firm)} · ${esc(best.p.plan)}</b><em>≈ ${money(best.c, best.p.cur)} erwartete Kosten bis bestanden</em></div>` : ''}</div>
+      <div class="row pf-bar"><div class="seg">${['Alle', 'Futures', 'CFD'].map(f => `<button class="${f === filt ? 'on' : ''}" data-f="${f}">${f}</button>`).join('')}</div><div class="sp"></div><span class="note">Sortieren</span><div class="seg">${[['q', 'Chance'], ['cost', 'Kosten/Pass'], ['price', 'Preis']].map(([k, n]) => `<button class="${k === sort ? 'on' : ''}" data-s="${k}">${n}</button>`).join('')}</div></div>
+      <div class="pf-grid">${L.map(({ p, s, c }) => `<div class="card pf-card"><div class="pf-top">${ring(s.q)}<div class="pf-nm"><small>${esc(p.firm)} · ${p.mkt}</small><b>${esc(p.plan)}</b><span>${p.price != null ? `${money(p.price, p.cur)} <i>${p.bill}</i>` : '<i>Preis: siehe Website (Aktionen)</i>'}</span></div></div>
+        <dl class="pf-dl"><div><dt>Gewinnziel</dt><dd>${money(p.target)}${p.target2 ? ` + ${money(p.target2)}` : ''}</dd></div><div><dt>Max. Verlust</dt><dd>${money(p.dd)}<small>${DDN[p.ddType]}</small></dd></div><div><dt>Tageslimit</dt><dd>${p.daily ? money(p.daily) + `<small>${p.dailyFail ? 'Bruch = raus' : 'nur Tagesstopp'}</small>` : 'keins'}</dd></div><div><dt>Mind. Tage</dt><dd>${p.minDays || '–'}</dd></div><div><dt>Konsistenz</dt><dd>${p.cons ? p.cons + ' %' : '–'}</dd></div><div><dt>Gewinnanteil</dt><dd>${p.split} %${p.act ? `<small>Aktivierung ${money(p.act)}</small>` : ''}</dd></div></dl>
+        <div class="pf-why">${s.q < 99 ? `<span>Scheitert meist an: <b>${s.why.dd >= s.why.day && s.why.dd >= s.why.time ? 'Max. Verlust' : s.why.day >= s.why.time ? 'Tageslimit' : 'Zeit (60 Tage)'}</b></span>` : ''}${s.days ? `<span>Ø ${s.days.toFixed(0)} Tage bis bestanden</span>` : ''}${c != null ? `<span>≈ ${money(c, p.cur)} pro Pass</span>` : ''}<span>Risiko/Trade ${money(p.dd * o.riskPct / 100)}</span></div>
+        <p class="note">${esc(p.note)}</p>
+        <div class="row nw pf-ft"><a class="note" href="${p.src}" target="_blank" rel="noopener">Quelle: ${esc(p.srcL)} ↗</a><div class="sp"></div><button class="btn sm" data-add="${p.id}">${J.icon ? J.icon('plus') : ''}Im Tracker anlegen</button></div></div>`).join('')}</div>
+      <p class="note pf-disc">Regeln und Preise am ${STAND} recherchiert. Prop-Firmen ändern Preise und Regeln oft (Rabattcodes, neue Versionen) – vor dem Kauf immer auf der offiziellen Seite prüfen. Die Simulation nimmt unabhängige Trades mit festem Risiko an; sie ist eine Schätzung, keine Garantie und keine Finanzberatung.</p>`;
+      $$('[data-f]', el).forEach(b => b.onclick = () => { filt = st.filt = b.dataset.f; J.store.save('propSim'); render(); });
+      $$('[data-s]', el).forEach(b => b.onclick = () => { sort = st.sort = b.dataset.s; J.store.save('propSim'); render(); });
+      $('#pgo', el).onclick = () => {
+        const n = (id, lo, hi) => { const v = parseFloat(String($(id, el).value).replace(',', '.')); return isFinite(v) ? J.clamp(v, lo, hi) : null; };
+        o.wr = n('#pw', 1, 99) ?? o.wr; o.rr = n('#pr', .1, 20) ?? o.rr; o.riskPct = n('#pk', 1, 100) ?? o.riskPct; o.tpd = Math.round(n('#pt', 1, 20) ?? o.tpd);
+        Object.assign(st, { wr: o.wr, rr: o.rr, riskPct: o.riskPct, tpd: o.tpd }); J.store.save('propSim'); run(); render();
+      };
+      $$('[data-add]', el).forEach(b => b.onclick = () => {
+        const p = PLANS.find(x => x.id === b.dataset.add);
+        J.S.funded = J.S.funded || [];
+        J.S.funded.push({ id: J.uid(), name: `${p.firm.split(' ')[0]} ${p.plan}`, firm: p.firm, phase: 'Challenge', size: p.size, target: p.target, maxDD: p.dd, ddType: p.ddType === 'static' ? 'static' : 'trailing', dayLimit: p.daily || 0, payoutMin: 0, split: p.split, entries: [], payouts: [] });
+        J.store.save('funded'); J.toast('Konto im Funded-Tracker angelegt'); location.hash = '#funded';
+      });
+    };
+    run(); render();
+  };
+  window.PropFirms = { PLANS, sim, STAND };
+}
+
 /* Demo-Trades — deine echten Demo-/Paper-Trades (z. B. TradingView Paper Trading) importieren, eintragen und auswerten.
    Daten: J.S.demo (über App.settings.jt synchronisiert). Getrennt von Journal/Backtests, damit Backtest-Statistik und Pass sauber bleiben. */
 'use strict';
@@ -14020,7 +14163,7 @@ V.copilot = el => {
   const spark = (vals, col) => { const m = Math.max(1, ...vals); return `<div class="bs-bars">${vals.map(v => `<i style="height:${Math.max(6, v / m * 100)}%;background:${col}"></i>`).join('')}</div>`; };
   const weeks = (times, n = 8) => { const now = Date.now() / 1000, out = new Array(n).fill(0); for (const t of times) { if (!t) continue; const k = Math.floor((now - t) / 604800); if (k >= 0 && k < n) out[n - 1 - k]++; } return out; };
   const AREAS = () => J.NAV_ALL;
-  J.NAV_ALL = [['Markt', [['markt', 'Marktüberblick'], ['briefing', 'Morning Briefing'], ['explorer', 'Markt-Explorer'], ['charts', 'Charts & Replay'], ['news', 'News Intelligence'], ['makro', 'Makroökonomie'], ['earnings', 'Quartalszahlen'], ['edge', 'Markt-Statistik']]], ['Handel', [['desk', 'Handels-Desk'], ['funded', 'Funded-Tracker'], ['demo', 'Live-Trades'], ['livestats', 'Live-Statistik'], ['journal', 'Journal'], ['stats', 'Statistik'], ['risk', 'Risk Command']]], ['Research', [['backtests', 'Backtests'], ['analyse', 'Analyse'], ['strategien', 'Strategien'], ['quant', 'Quant Lab'], ['regime', 'Marktregime'], ['research', 'Research Desk'], ['copilot', 'Intelligence Copilot']]], ['Wissen & Fortschritt', [['start', 'Dashboard'], ['handbuch', 'Handbuch'], ['tradingview', 'TradingView'], ['pass', 'Pass'], ['shop', 'Shop']]]];
+  J.NAV_ALL = [['Markt', [['markt', 'Marktüberblick'], ['briefing', 'Morning Briefing'], ['explorer', 'Markt-Explorer'], ['charts', 'Charts & Replay'], ['news', 'News Intelligence'], ['makro', 'Makroökonomie'], ['earnings', 'Quartalszahlen'], ['edge', 'Markt-Statistik']]], ['Handel', [['desk', 'Handels-Desk'], ['funded', 'Funded-Tracker'], ['props', 'Prop-Firmen'], ['demo', 'Live-Trades'], ['livestats', 'Live-Statistik'], ['journal', 'Journal'], ['stats', 'Statistik'], ['risk', 'Risk Command']]], ['Research', [['backtests', 'Backtests'], ['analyse', 'Analyse'], ['strategien', 'Strategien'], ['quant', 'Quant Lab'], ['regime', 'Marktregime'], ['research', 'Research Desk'], ['copilot', 'Intelligence Copilot']]], ['Wissen & Fortschritt', [['start', 'Dashboard'], ['handbuch', 'Handbuch'], ['tradingview', 'TradingView'], ['pass', 'Pass'], ['shop', 'Shop']]]];
   const panel = (which, area) => {
     const p = el()?.querySelector('#bsPanel'); if (!p) return;
     if (!which || (p.dataset.k === which && which !== 'area' && !p.hidden)) { p.hidden = true; p.dataset.k = ''; return; }
@@ -14303,7 +14446,7 @@ function closeModal(sel) {
 }
 function getPath(o, p) { return p.split('.').reduce((a, k) => (a == null ? a : a[k]), o); }
 function setPath(o, p, v) { const ks = p.split('.'); let a = o; for (let i = 0; i < ks.length - 1; i++) a = a[ks[i]]; a[ks[ks.length - 1]] = v; }
-const JT_VIEWS = ['markt', 'briefing', 'explorer', 'news', 'makro', 'desk', 'funded', 'demo', 'livestats', 'earnings', 'edge', 'risk', 'quant', 'regime', 'research', 'copilot'];
+const JT_VIEWS = ['markt', 'briefing', 'explorer', 'news', 'makro', 'desk', 'funded', 'props', 'demo', 'livestats', 'earnings', 'edge', 'risk', 'quant', 'regime', 'research', 'copilot'];
 const VIEWS = ['start', 'charts', 'journal', 'backtests', 'stats', 'analyse', 'strategien', 'pass', 'shop', 'handbuch', 'tradingview'].concat(JT_VIEWS);
 const MORE_VIEWS = ['strategien', 'pass', 'shop', 'handbuch', 'tradingview'].concat(JT_VIEWS);
 

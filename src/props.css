@@ -1,0 +1,38 @@
+
+/* ===== Prop-Firmen ===== */
+.jt .pf-sim{margin-bottom:16px;background:linear-gradient(135deg,rgba(120,140,255,.07),rgba(47,207,159,.04) 60%,transparent)}
+.jt .pf-sim h3{margin:0 0 4px}
+.jt .pf-in{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:12px;align-items:end;margin-top:12px}
+.jt .pf-in .btn{min-height:40px}
+.jt .pf-best{margin-top:14px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;padding:12px 14px;border-radius:12px;border:1px solid rgba(47,207,159,.28);background:rgba(47,207,159,.07)}
+.jt .pf-best span{font-size:12px;color:var(--mut);width:100%}
+.jt .pf-best b{font-size:16px}
+.jt .pf-best em{font-style:normal;color:var(--bull);font-weight:600}
+.jt .pf-bar{margin:4px 0 14px;gap:10px;align-items:center}
+.jt .pf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.jt .pf-card{display:flex;flex-direction:column;gap:12px;transition:transform .18s ease,border-color .18s ease}
+.jt .pf-card:hover{transform:translateY(-2px);border-color:var(--line2)}
+.jt .pf-top{display:flex;gap:14px;align-items:center}
+.jt .pf-ring{width:62px;height:62px;flex:none}
+.jt .pf-ring circle{fill:none;stroke-width:5;stroke-linecap:round;transition:stroke-dasharray .6s ease}
+.jt .pf-ring circle.t{stroke:var(--line)}
+.jt .pf-ring text{fill:var(--ink);font-size:12.5px;font-weight:700;text-anchor:middle;font-variant-numeric:tabular-nums}
+.jt .pf-nm{display:flex;flex-direction:column;gap:2px;min-width:0}
+.jt .pf-nm small{color:var(--mut);font-size:11.5px;letter-spacing:.02em;text-transform:uppercase}
+.jt .pf-nm b{font-size:16.5px;line-height:1.2}
+.jt .pf-nm span{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.jt .pf-nm i{font-style:normal;color:var(--mut);font-weight:500;font-size:12.5px}
+.jt .pf-dl{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin:0;border-radius:11px;overflow:hidden;background:var(--line)}
+.jt .pf-dl>div{background:var(--card,var(--side));padding:9px 10px;min-width:0}
+.jt .pf-dl dt{font-size:11px;color:var(--mut);margin-bottom:2px}
+.jt .pf-dl dd{margin:0;font-weight:650;font-size:13.5px;font-variant-numeric:tabular-nums}
+.jt .pf-dl dd small{display:block;font-weight:500;font-size:11px;color:var(--mut)}
+.jt .pf-why{display:flex;flex-wrap:wrap;gap:6px}
+.jt .pf-why span{font-size:12px;padding:4px 9px;border-radius:999px;background:var(--hover);color:var(--mut)}
+.jt .pf-why b{color:var(--ink);font-weight:600}
+.jt .pf-card>.note{margin:0}
+.jt .pf-ft{margin-top:auto;align-items:center}
+.jt .pf-ft a{color:var(--mut);text-decoration:none}
+.jt .pf-ft a:hover{color:var(--ink)}
+.jt .pf-disc{margin-top:16px;max-width:900px}
+@media (max-width:760px){.jt .pf-in{grid-template-columns:1fr 1fr}.jt .pf-in .btn{grid-column:1/-1}.jt .pf-grid{grid-template-columns:1fr}}
