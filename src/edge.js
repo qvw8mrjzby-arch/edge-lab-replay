@@ -77,7 +77,7 @@
     const offs = [];
     el.innerHTML = `<div class="page-hd"><div><h1>Markt-Statistik</h1><p class="mut">Dein Edge aus echten 1-Minuten-Daten seit 2020 – Levels, News-Reaktionen, Tageszeiten, Saison</p></div></div>
       <div class="card es-bar"><div class="seg" id="esI">${INST.map(([k, n]) => `<button data-i="${k}" class="${k === S.id ? 'on' : ''}">${n}</button>`).join('')}</div><span class="sp"></span>
-      <div class="seg" id="esT">${[['heute', 'Heute'], ['news', 'News-Reaktion'], ['zeit', 'Tageszeiten'], ['saison', 'Saison'], ['cot', 'Positionierung']].map(([k, n]) => `<button data-t="${k}" class="${k === S.tab ? 'on' : ''}">${n}</button>`).join('')}</div></div>
+      <div class="seg" id="esT">${[['heute', 'Heute'], ['news', 'News-Reaktion'], ['zeit', 'Tageszeiten'], ['saison', 'Saison'], ['korr', 'Korrelation'], ['cot', 'Positionierung']].map(([k, n]) => `<button data-t="${k}" class="${k === S.tab ? 'on' : ''}">${n}</button>`).join('')}</div></div>
       <div id="esB" style="margin-top:16px"></div><p class="note" id="esSrc" style="margin-top:12px"></p>`;
     const save = () => { J.S.settings.edgeId = S.id; J.S.settings.edgeTab = S.tab; try { J.store.save('settings'); } catch { } };
     $$('#esI button', el).forEach(b => b.onclick = () => { S.id = b.dataset.i; $$('#esI button', el).forEach(x => x.classList.toggle('on', x === b)); save(); render(); });
@@ -87,6 +87,7 @@
     const render = async () => {
       clearInterval(tick); const B = $('#esB', el); B.innerHTML = '<div class="card"><p class="note"><span class="spin"></span> Lade Statistik …</p></div>';
       if (S.tab === 'cot') { $('#esSrc', el).textContent = ''; return cotTab(B); }
+      if (S.tab === 'korr') { $('#esSrc', el).textContent = 'Quelle: Tageskerzen aus deinen Marktdaten (Yahoo Finance, stündlich) und dem Archiv. Korrelation der täglichen Renditen (Pearson).'; return korr(B); }
       let d; try { d = await NH.get(S.id); } catch (e) { B.innerHTML = `<div class="card empty"><b>Statistik noch nicht da</b><span>Sie entsteht mit der GitHub-Aktion „Kursdaten-Archiv aktualisieren“ (alle 3 Std.).</span></div>`; return; }
       $('#esSrc', el).textContent = `Quelle: ${d.src} · ${num(d.days, 0)} Handelstage · berechnet ${J.dt(Date.parse(d.built))}. Vergangene Statistik ist keine Garantie für die Zukunft.`;
       if (S.tab === 'heute') await heute(B, d); else if (S.tab === 'news') news(B, d); else if (S.tab === 'zeit') zeit(B, d); else saison(B, d);
@@ -110,13 +111,14 @@
       // Leiter
       if (!lv) $('#esLad', el).innerHTML = '<p class="note">Keine 5-Minuten-Daten.</p>';
       else {
-        const all = [...lv.levels.map(x => x.v), lv.last], hi = Math.max(...all), lo = Math.min(...all), sp = hi - lo || 1, H = 420;
-        const y = v => 14 + (hi - v) / sp * (H - 28);
+        // gleichmäßige Abstände (sauber lesbar); die echten Abstände stehen als Zahl daneben
+        const H = (lv.levels.length + 1) * 25 + 12; const order = [...lv.levels, { v: lv.last }].map(x => x.v).sort((a, b) => b - a);
+        const y = v => 14 + order.indexOf(v) * 25;
         const adr = d.rng.adr14;
         const items = [...lv.levels, { name: 'Letzter Kurs', v: lv.last, k: 'now' }].sort((a, b) => b.v - a.v).map(x => ({ ...x, y: y(x.v) }));
-        for (let i = 1; i < items.length; i++) if (items[i].y - items[i - 1].y < 19) items[i].y = items[i - 1].y + 19; // Beschriftungen nicht überlappen
-        const H2 = Math.max(H, (items[items.length - 1]?.y || 0) + 16);
-        $('#esLad', el).innerHTML = `<div class="es-lad" style="height:${H2}px"><div class="es-axis"></div>${items.map(x => { const dist = x.v - lv.last; if (x.k === 'now') return `<div class="es-lv now" style="top:${x.y}px"><span class="es-ln" style="top:${y(x.v) - x.y}px"></span><b>Letzter Kurs</b><span class="es-pr">${P(S.id, x.v)}</span><span class="es-di">${bTime(lv.lastT)}</span></div>`; return `<div class="es-lv ${x.k} ${x.v > lv.last ? 'ab' : 'be'}" style="top:${x.y}px"><span class="es-ln" style="top:${y(x.v) - x.y}px"></span><b>${esc(x.name)}</b><span class="es-pr">${P(S.id, x.v)}</span><span class="es-di ${dist > 0 ? 'up' : 'dn'}">${dist > 0 ? '+' : ''}${P(S.id, dist)}${adr ? ` · ${num(Math.abs(dist) / adr * 100, 0)} % ADR` : ''}</span></div>`; }).join('')}</div>
+        items.forEach((x, i) => { x.y = 14 + i * 25; });
+        const H2 = H;
+        $('#esLad', el).innerHTML = `<div class="es-lad" style="height:${H2}px"><div class="es-axis"></div>${items.map(x => { const dist = x.v - lv.last; if (x.k === 'now') return `<div class="es-lv now" style="top:${x.y}px"><span class="es-ln"></span><b>Letzter Kurs</b><span class="es-pr">${P(S.id, x.v)}</span><span class="es-di">${bTime(lv.lastT)}</span></div>`; return `<div class="es-lv ${x.k} ${x.v > lv.last ? 'ab' : 'be'}" style="top:${x.y}px"><span class="es-ln"></span><b>${esc(x.name)}</b><span class="es-pr">${P(S.id, x.v)}</span><span class="es-di ${dist > 0 ? 'up' : 'dn'}">${dist > 0 ? '+' : ''}${P(S.id, dist)}${adr ? ` · ${num(Math.abs(dist) / adr * 100, 0)} % ADR` : ''}</span></div>`; }).join('')}</div>
           ${Date.now() / 1000 - lv.lastT > 4 * 3600 ? `<p class="note">⏱ Letzte Kerze ${bTime(lv.lastT)} – das Archiv (Dukascopy) wird stündlich nachgeladen; Levels ab dann aktuell.</p>` : ''}
           <p class="note">Vortag = letzter vollständiger Session-Tag (${S.id === 'GER40' ? 'Mitternacht bis Mitternacht' : '18:00–17:00 New York'}), RTH = ${hhmm(RTH[S.id][0])}–${hhmm(RTH[S.id][1])} ${S.id === 'GER40' ? 'Berlin' : 'New York'}, Overnight = Session-Start bis RTH. Abstand in % der durchschnittlichen Tagesspanne (ADR 14).</p>`;
       }
@@ -127,7 +129,18 @@
       $('#esRng', el).innerHTML = `<div class="es-kpis"><div><b>${P(S.id, cur)}</b><span>heute bisher</span></div><div><b>${P(S.id, r.adr14)}</b><span>ADR 14 Tage</span></div><div><b>${P(S.id, r.p50)}</b><span>Median 250 T.</span></div></div>
         <div class="es-rg"><i class="q" style="left:${r.p25 / r.p90 * 100}%"></i><i class="q" style="left:${r.p50 / r.p90 * 100}%"></i><i class="q" style="left:${r.p75 / r.p90 * 100}%"></i>${pos != null ? `<b style="width:${pos}%"></b>` : ''}</div>
         <div class="es-rgl"><span>0</span><span>P25 ${P(S.id, r.p25)}</span><span>P50</span><span>P75 ${P(S.id, r.p75)}</span><span>P90 ${P(S.id, r.p90)}</span></div>
+        <div id="esExp"></div>
         ${cur != null ? `<p class="es-say">Heute schon <b>${num(cur / r.adr14 * 100, 0)} %</b> der üblichen Spanne (ADR 14) gelaufen – ${rank}. ${cur > r.adr14 ? 'Ausgedehnte Tage laufen oft aus – Ziele eher konservativ.' : 'Es ist statistisch noch Raum für Bewegung.'}</p>` : ''}`;
+      // Erwartete Tagesbewegung: implizit aus dem VIX (nur S&P 500, dafür ist der VIX berechnet) + realisierte Volatilität 20 Tage
+      (async () => {
+        try {
+          const a1 = await J.getJSON(`agg/${S.id}-1d.json`, 1); const c = a1.c.slice(-21); const rets = c.slice(1).map((b, i) => Math.log(b[4] / c[i][4]));
+          const m = avg(rets), sd = Math.sqrt(avg(rets.map(r => (r - m) ** 2))), px = lv?.last || c[c.length - 1][4];
+          let h = `<div class="es-exp"><span>Realisierte Vola 20 T.</span><b>±${P(S.id, px * sd)}</b><small>${num(sd * Math.sqrt(252) * 100, 1)} % p. a. · 1 Std.-Abw. Schluss zu Schluss</small></div>`;
+          if (S.id === 'US500') { const v = (await J.load('^VIX', '1T')).candles; const vix = v[v.length - 1].c; h += `<div class="es-exp"><span>Implizit aus VIX ${num(vix, 2)}</span><b>±${P(S.id, px * vix / 100 / Math.sqrt(252))}</b><small>erwartete Tagesbewegung (≈ 68 %), vom Optionsmarkt eingepreist</small></div>`; }
+          const e = $('#esExp', el); if (e) e.innerHTML = h;
+        } catch { }
+      })();
       // Jetzt
       const t = d.tod[slot];
       const nextSlots = Array.from({ length: 8 }, (_, i) => (slot + i) % 96);
@@ -209,6 +222,29 @@
         <tr class="es-sum"><th>grün</th>${col.map(a => `<td>${a.length ? num(a.filter(v => v > 0).length / a.length * 100, 0) + ' %' : ''}</td>`).join('')}<td></td></tr></tbody></table></div>
         <p class="note">* laufendes Jahr, laufender Monat ist noch nicht abgeschlossen und fließt nicht in Ø/grün ein. ${years.length} Jahre sind eine kleine Stichprobe – Saisonalität ist ein Hintergrund-Faktor, kein Signal.</p></div>
         <div class="card" style="margin-top:16px"><h3>Diesen Monat (${M[curM]}) in der Vergangenheit</h3><div class="es-kpis"><div><b class="${J.cls(avg(col[curM]))}">${col[curM].length ? num(avg(col[curM]), 2) + ' %' : '–'}</b><span>Ø Rendite</span></div><div><b>${col[curM].length ? num(col[curM].filter(v => v > 0).length / col[curM].length * 100, 0) + ' %' : '–'}</b><span>Jahre im Plus</span></div><div><b>${col[curM].length ? num(Math.min(...col[curM]), 1) + ' / ' + num(Math.max(...col[curM]), 1) + ' %' : '–'}</b><span>schlechtester / bester</span></div></div></div>`;
+    };
+
+    /* ---------- Korrelation (Intermarket) ---------- */
+    const KS = [['^NDX', 'Nasdaq 100'], ['^GSPC', 'S&P 500'], ['^GDAXI', 'DAX'], ['^RUT', 'Russell 2000'], ['GC=F', 'Gold'], ['CL=F', 'Öl'], ['DX-Y.NYB', 'Dollar'], ['EURUSD=X', 'EUR/USD'], ['^TNX', 'US 10J-Rendite'], ['^VIX', 'VIX'], ['BTC-USD', 'Bitcoin']];
+    const korr = async B => {
+      B.innerHTML = '<div class="card"><p class="note"><span class="spin"></span> Lade Kurse …</p></div>';
+      const D = await J.loadDaily(KS.map(k => k[0]));
+      const win = S.kwin || 60;
+      // Tagesrenditen nach Datum ausrichten (Zinsen/VIX: Veränderung statt Rendite)
+      const ser = {}; for (const [s] of KS) { const c = D[s]?.candles; if (!c) continue; const m = new Map(); for (let i = 1; i < c.length; i++) { const k = new Date(c[i].t).toISOString().slice(0, 10); m.set(k, s === '^TNX' ? c[i].c - c[i - 1].c : Math.log(c[i].c / c[i - 1].c)); } ser[s] = m; }
+      const ok = KS.filter(([s]) => ser[s]);
+      const corr = (a, b, n) => { const A = ser[a], Bm = ser[b]; const keys = [...A.keys()].filter(k => Bm.has(k)).sort().slice(-n); if (keys.length < n * .6) return null; const x = keys.map(k => A.get(k)), y = keys.map(k => Bm.get(k)); const mx = avg(x), my = avg(y); let sxy = 0, sx = 0, sy = 0; for (let i = 0; i < x.length; i++) { sxy += (x[i] - mx) * (y[i] - my); sx += (x[i] - mx) ** 2; sy += (y[i] - my) ** 2; } return sx && sy ? sxy / Math.sqrt(sx * sy) : null; };
+      const M = ok.map(([a]) => ok.map(([b]) => a === b ? 1 : corr(a, b, win)));
+      const M2 = ok.map(([a]) => ok.map(([b]) => a === b ? 1 : corr(a, b, 250)));
+      const cell = (v, v2) => v == null ? '<td class="es-hm"></td>' : `<td class="es-hm" style="--a:${Math.abs(v)};--c:${v >= 0 ? 'var(--up)' : 'var(--dn)'}" title="${win} Tage: ${num(v, 2)} · 1 Jahr: ${v2 == null ? '–' : num(v2, 2)}">${num(v, 2)}</td>`;
+      // auffällige Verschiebungen: Fenster vs. 1 Jahr
+      const shifts = []; ok.forEach(([a, na], i) => ok.forEach(([b, nb], j) => { if (j <= i) return; const v = M[i][j], w = M2[i][j]; if (v != null && w != null && Math.abs(v - w) >= .35) shifts.push({ na, nb, v, w }); }));
+      shifts.sort((x, y) => Math.abs(y.v - y.w) - Math.abs(x.v - x.w));
+      B.innerHTML = `<div class="card"><h3>Wie die Märkte zusammenhängen <span class="sp"></span><div class="seg" id="esKw">${[[20, '20 Tage'], [60, '60 Tage'], [250, '1 Jahr']].map(([k, n]) => `<button data-w="${k}" class="${k === win ? 'on' : ''}">${n}</button>`).join('')}</div></h3>
+        <div class="scroll"><table class="es-hmt es-kt"><thead><tr><th></th>${ok.map(([, n]) => `<th><span>${esc(n)}</span></th>`).join('')}</tr></thead><tbody>${ok.map(([, n], i) => `<tr><th>${esc(n)}</th>${M[i].map((v, j) => i === j ? '<td class="es-hm es-diag">1</td>' : cell(v, M2[i][j])).join('')}</tr>`).join('')}</tbody></table></div>
+        <p class="note">+1 = bewegen sich gleich, −1 = entgegengesetzt, 0 = kein Zusammenhang. Beim VIX und der 10J-Rendite zählt die Veränderung. Wechselt ein Zusammenhang stark, ändert sich oft das Marktregime (z. B. Aktien und Anleihen-Renditen).</p></div>
+        <div class="card" style="margin-top:16px"><h3>Auffällige Verschiebungen <span class="sp"></span><small>${win} Tage vs. 1 Jahr</small></h3>${shifts.length ? shifts.slice(0, 6).map(x => `<div class="es-shift"><b>${esc(x.na)} ↔ ${esc(x.nb)}</b><span>1 Jahr <b class="${J.cls(x.w)}">${num(x.w, 2)}</b> → jetzt <b class="${J.cls(x.v)}">${num(x.v, 2)}</b></span></div>`).join('') : '<p class="note">Keine großen Änderungen – die Zusammenhänge sind stabil.</p>'}</div>`;
+      $$('#esKw button', B).forEach(b => b.onclick = () => { S.kwin = +b.dataset.w; korr(B); });
     };
 
     /* ---------- Positionierung (COT) ---------- */
