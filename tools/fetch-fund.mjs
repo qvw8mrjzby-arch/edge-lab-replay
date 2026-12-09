@@ -16,31 +16,39 @@ const ALL = [...new Set([...US, ...DE, ...WISH])];
 // Yahoo-Felder (annual…) → kurze Namen
 const F = { TotalRevenue: 'rev', GrossProfit: 'gp', OperatingIncome: 'ebit', EBITDA: 'ebitda', NetIncome: 'ni', DilutedEPS: 'eps', DilutedAverageShares: 'sh', OperatingCashFlow: 'ocf', CapitalExpenditure: 'capex', FreeCashFlow: 'fcf', ResearchAndDevelopment: 'rd', InterestExpense: 'int', TotalAssets: 'ta', StockholdersEquity: 'eq', TotalDebt: 'debt', CashCashEquivalentsAndShortTermInvestments: 'cash', CurrentAssets: 'ca', CurrentLiabilities: 'cl', CashDividendsPaid: 'div', RepurchaseOfCapitalStock: 'buy', TaxRateForCalcs: 'tax', InvestedCapital: 'ic', Goodwill: 'gw' };
 async function yfund(sym) {
-  const types = Object.keys(F).map(k => 'annual' + k).join(',');
-  for (const host of ['query1', 'query2']) {
-    for (let a = 0; a < 2; a++) {
-      try {
-        const r = await fetch(`https://${host}.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/${encodeURIComponent(sym)}?type=${types}&period1=1262304000&period2=${Math.floor(Date.now() / 1000)}&merge=false`, { headers: UA });
-        if (r.status === 429) { await sleep(4000); continue; }
-        if (!r.ok) { log.push([sym, 'yf', r.status]); break; }
-        const j = await r.json(); const res = j?.timeseries?.result || [];
-        const years = {}; let cur = null;
-        for (const s of res) {
-          const t = s?.meta?.type?.[0]; if (!t) continue; const k = F[t.replace(/^annual/, '')]; if (!k) continue;
-          for (const v of s[t] || []) { if (!v?.asOfDate || v.reportedValue?.raw == null) continue; const y = v.asOfDate; (years[y] = years[y] || { d: y })[k] = v.reportedValue.raw; cur = cur || v.currencyCode; }
-        }
-        const rows = Object.values(years).sort((a, b) => a.d.localeCompare(b.d));
-        if (rows.length) return { rows, cur, src: 'Yahoo Finance (Geschäftsberichte, Jahreswerte)' };
-        break;
-      } catch (e) { log.push([sym, 'yf-err', String(e).slice(0, 80)]); await sleep(1500); }
+  const keys = Object.keys(F), years = {}; let cur = null, got = [];
+  for (let part = 0; part < keys.length; part += 8) {
+    const types = keys.slice(part, part + 8).map(k => 'annual' + k).join(',');
+    let done = false;
+    for (const host of ['query1', 'query2']) {
+      if (done) break;
+      for (let a = 0; a < 2 && !done; a++) {
+        try {
+          const r = await fetch(`https://${host}.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/${encodeURIComponent(sym)}?type=${types}&period1=1262304000&period2=${Math.floor(Date.now() / 1000)}&merge=false`, { headers: UA });
+          if (r.status === 429) { await sleep(4000); continue; }
+          if (!r.ok) { log.push([sym, 'yf', r.status]); break; }
+          const j = await r.json();
+          for (const s of j?.timeseries?.result || []) {
+            const t = s?.meta?.type?.[0]; if (!t) continue; const k = F[t.replace(/^annual/, '')]; if (!k) continue;
+            const arr = s[t] || []; if (arr.length) got.push(k);
+            for (const v of arr) { const val = v?.reportedValue?.raw ?? v?.reportedValue; if (!v?.asOfDate || val == null || typeof val !== 'number') continue; (years[v.asOfDate] = years[v.asOfDate] || { d: v.asOfDate })[k] = val; cur = cur || v.currencyCode; }
+          }
+          done = true;
+        } catch (e) { log.push([sym, 'yf-err', String(e).slice(0, 80)]); await sleep(1500); }
+      }
     }
+    await sleep(200);
   }
-  return null;
+  if (sym === 'AAPL') log.push(['AAPL', 'yf-typen', got.join(',')]);
+  const rows = Object.values(years).sort((a, b) => a.d.localeCompare(b.d));
+  return rows.length ? { rows, cur, src: 'Yahoo Finance' } : null;
 }
+// Zwei Quellen nach Geschäftsjahr zusammenführen: Grundlage a, Lücken aus b
+const merge = (a, b) => { if (!a) return b; if (!b) return a; const m = {}; for (const r of a.rows) m[r.d.slice(0, 7)] = { ...r }; for (const r of b.rows) { const k = Object.keys(m).find(x => Math.abs(Date.parse(x + '-01') - Date.parse(r.d.slice(0, 7) + '-01')) < 75 * 864e5); if (k) { for (const [f, v] of Object.entries(r)) if (m[k][f] == null) m[k][f] = v; } else m[r.d.slice(0, 7)] = { ...r }; } return { rows: Object.values(m).sort((x, y) => x.d.localeCompare(y.d)), cur: a.cur || b.cur, src: a.src + ' + ' + b.src, name: a.name || b.name }; };
 // SEC-Fallback (USA)
 let CIK = null;
 async function secMap() { if (CIK) return CIK; CIK = {}; try { const r = await fetch('https://www.sec.gov/files/company_tickers.json', { headers: SEC_UA }); const j = await r.json(); for (const v of Object.values(j)) CIK[v.ticker.toUpperCase()] = String(v.cik_str).padStart(10, '0'); } catch (e) { log.push(['sec', 'map', String(e).slice(0, 80)]); } return CIK; }
-const SECF = { rev: ['Revenues', 'RevenueFromContractWithCustomerExcludingAssessedTax', 'SalesRevenueNet'], gp: ['GrossProfit'], ebit: ['OperatingIncomeLoss'], ni: ['NetIncomeLoss'], eps: ['EarningsPerShareDiluted'], sh: ['WeightedAverageNumberOfDilutedSharesOutstanding'], ocf: ['NetCashProvidedByUsedInOperatingActivities'], capex: ['PaymentsToAcquirePropertyPlantAndEquipment'], rd: ['ResearchAndDevelopmentExpense'], ta: ['Assets'], eq: ['StockholdersEquity'], cash: ['CashAndCashEquivalentsAtCarryingValue'], ca: ['AssetsCurrent'], cl: ['LiabilitiesCurrent'], div: ['PaymentsOfDividends', 'PaymentsOfDividendsCommonStock'], buy: ['PaymentsForRepurchaseOfCommonStock'], ltd: ['LongTermDebt', 'LongTermDebtNoncurrent'] };
+const SECF = { rev: ['Revenues', 'RevenueFromContractWithCustomerExcludingAssessedTax', 'SalesRevenueNet'], gp: ['GrossProfit'], ebit: ['OperatingIncomeLoss'], ni: ['NetIncomeLoss'], eps: ['EarningsPerShareDiluted'], sh: ['WeightedAverageNumberOfDilutedSharesOutstanding'], ocf: ['NetCashProvidedByUsedInOperatingActivities'], capex: ['PaymentsToAcquirePropertyPlantAndEquipment'], rd: ['ResearchAndDevelopmentExpense'], ta: ['Assets'], eq: ['StockholdersEquity'], cash: ['CashAndCashEquivalentsAtCarryingValue'], ca: ['AssetsCurrent'], cl: ['LiabilitiesCurrent'], div: ['PaymentsOfDividends', 'PaymentsOfDividendsCommonStock'], buy: ['PaymentsForRepurchaseOfCommonStock'], ltd: ['LongTermDebt', 'LongTermDebtNoncurrent'], da: ['DepreciationDepletionAndAmortization', 'DepreciationAndAmortization'], int: ['InterestExpense'] };
 async function sec(sym) {
   const m = await secMap(); const cik = m[sym.replace('-', '.')] || m[sym]; if (!cik) return null;
   try {
@@ -49,11 +57,10 @@ async function sec(sym) {
     for (const [k, tags] of Object.entries(SECF)) for (const tag of tags) {
       const u = g[tag]?.units; if (!u) continue; const arr = u.USD || u['USD/shares'] || u.shares; if (!arr) continue;
       for (const v of arr) { if (v.form !== '10-K' || v.fp !== 'FY' || !v.end || (v.start && (Date.parse(v.end) - Date.parse(v.start)) < 300 * 864e5)) continue; const y = v.end; const row = (years[y] = years[y] || { d: y }); if (row[k] == null) row[k] = v.val; }
-      if (Object.values(years).some(r => r[k] != null)) break;
     }
-    const rows = Object.values(years).filter(r => r.rev != null || r.ni != null).sort((a, b) => a.d.localeCompare(b.d)).slice(-12);
-    for (const r of rows) { if (r.fcf == null && r.ocf != null && r.capex != null) r.fcf = r.ocf - r.capex; if (r.capex != null) r.capex = -Math.abs(r.capex); if (r.debt == null && r.ltd != null) r.debt = r.ltd; delete r.ltd; }
-    return rows.length ? { rows, cur, src: 'SEC EDGAR (10-K-Berichte)', name: j.entityName } : null;
+    const rows = Object.values(years).filter(r => r.rev != null || r.ni != null).sort((a, b) => a.d.localeCompare(b.d)).slice(-11);
+    for (const r of rows) { if (r.fcf == null && r.ocf != null && r.capex != null) r.fcf = r.ocf - r.capex; if (r.capex != null) r.capex = -Math.abs(r.capex); if (r.debt == null && r.ltd != null) r.debt = r.ltd; delete r.ltd; if (r.ebitda == null && r.ebit != null && r.da != null) r.ebitda = r.ebit + r.da; delete r.da; }
+    return rows.length ? { rows, cur, src: 'SEC EDGAR (10-K)', name: j.entityName } : null;
   } catch (e) { log.push([sym, 'sec-err', String(e).slice(0, 80)]); return null; }
 }
 async function chart(sym) {
@@ -72,8 +79,10 @@ async function chart(sym) {
 const log = []; const index = [];
 for (const sym of ALL) {
   const c = await chart(sym); await sleep(250);
-  let f = await yfund(sym); await sleep(350);
-  if ((!f || f.rows.length < 3) && !sym.includes('.')) { const s = await sec(sym); await sleep(150); if (s && (!f || s.rows.length > f.rows.length)) f = s; }
+  const yf = await yfund(sym); await sleep(300);
+  // USA: SEC-10-K zuerst (lange Historie, offizielle Meldung), Yahoo füllt Lücken. Sonst nur Yahoo.
+  const sc = sym.includes('.') ? null : await sec(sym); if (sc) await sleep(150);
+  let f = merge(sc, yf); if (f && sc && yf && sc.cur && yf.cur && sc.cur !== yf.cur) f = yf;
   if (!c && !f) { log.push([sym, 'leer']); continue; }
   const out = { sym, name: c?.name || f?.name || sym, ex: c?.ex || null, cur: c?.cur || f?.cur || null, fcur: f?.cur || null, price: c?.price ?? null, at: c?.t ?? null, hi52: c?.hi52 ?? null, lo52: c?.lo52 ?? null, px: c?.px || [], dv: c?.dv || [], y: f?.rows || [], src: f?.src || null, built: new Date().toISOString() };
   fs.writeFileSync(`${OUT}/${sym.replace(/[^A-Z0-9.\-]/gi, '_')}.json`, JSON.stringify(out));
