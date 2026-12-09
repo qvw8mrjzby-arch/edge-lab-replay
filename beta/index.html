@@ -5105,6 +5105,11 @@ class Chart {
       }
       ctx.restore();
       warn = Econ.warning(now, blind);
+      /* Replay: wie der Markt bei den vorherigen Terminen dieser Art reagierte – nur Termine VOR der Replay-Zeit (kein Lookahead) */
+      if (warn && !blind && A.instKey === 'ARCHIV' && window.EdgeStats) {
+        const nx = Econ.next(now), h = nx && EdgeStats.histBefore(A.symbol, nx.list[0].kind, now);
+        if (h) warn = { ...warn, text: warn.text + ' · ' + h };
+      }
     }
     const txt = warn ? warn.text : '';
     if (txt !== this._ew) { this._ew = txt; this.econEl.textContent = txt; this.econEl.hidden = !txt; }
@@ -13002,6 +13007,18 @@ V.copilot = el => {
     const G = c.groups[m.kind], R = m.rows.slice(-156), last = R[R.length - 1], prev = R[R.length - 2];
     const st = g => { const net = R.map(r => r.g[g.id][0] - r.g[g.id][1]); const v = net[net.length - 1], lo = Math.min(...net), hi = Math.max(...net); return { id: g.id, name: g.name, net: v, chg: prev ? v - (prev.g[g.id][0] - prev.g[g.id][1]) : 0, idx: hi > lo ? (v - lo) / (hi - lo) * 100 : 50, oiPct: last.oi ? v / last.oi * 100 : null }; };
     return { id: m.id, name: m.name, rel: m.rel, date: last.d, main: st(G[0]), second: st(G[1]) };
+  };
+
+  /* Für das Replay: Reaktion bei den letzten 12 Terminen dieser Art VOR dem Zeitpunkt t (synchron, lädt im Hintergrund nach) */
+  const SYNC = {}, HB = {};
+  NH.histBefore = (id, kind, t) => {
+    if (!SYNC[id]) { SYNC[id] = 'lade'; NH.get(id).then(d => { SYNC[id] = d; }).catch(() => { SYNC[id] = null; }); return null; }
+    const d = SYNC[id]; if (!d || d === 'lade') return null;
+    const key = id + kind + Math.floor(t / 86400); if (key in HB) return HB[key];
+    const i15 = d.hz.indexOf(15), E = d.ev.filter(e => e.k === kind && e.t < t - 3 * 3600).slice(-12);
+    if (E.length < 4) return (HB[key] = null);
+    const m15 = med(E.map(e => e.mv[i15] == null ? null : Math.abs(e.mv[i15]))), mx = med(E.map(e => Math.max(e.up, -e.dn)));
+    return (HB[key] = `zuletzt (${E.length}×): ±${num(m15, 0)} Pkt in 15 Min., max. ±${num(mx, 0)} in 1 Std.`);
   };
 
   /* Für Jarvis: kompakte Zusammenfassung (echte Zahlen) */

@@ -361,6 +361,11 @@ class Chart {
       }
       ctx.restore();
       warn = Econ.warning(now, blind);
+      /* Replay: wie der Markt bei den vorherigen Terminen dieser Art reagierte – nur Termine VOR der Replay-Zeit (kein Lookahead) */
+      if (warn && !blind && A.instKey === 'ARCHIV' && window.EdgeStats) {
+        const nx = Econ.next(now), h = nx && EdgeStats.histBefore(A.symbol, nx.list[0].kind, now);
+        if (h) warn = { ...warn, text: warn.text + ' · ' + h };
+      }
     }
     const txt = warn ? warn.text : '';
     if (txt !== this._ew) { this._ew = txt; this.econEl.textContent = txt; this.econEl.hidden = !txt; }

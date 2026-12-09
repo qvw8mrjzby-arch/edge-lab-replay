@@ -292,6 +292,18 @@
     return { id: m.id, name: m.name, rel: m.rel, date: last.d, main: st(G[0]), second: st(G[1]) };
   };
 
+  /* Für das Replay: Reaktion bei den letzten 12 Terminen dieser Art VOR dem Zeitpunkt t (synchron, lädt im Hintergrund nach) */
+  const SYNC = {}, HB = {};
+  NH.histBefore = (id, kind, t) => {
+    if (!SYNC[id]) { SYNC[id] = 'lade'; NH.get(id).then(d => { SYNC[id] = d; }).catch(() => { SYNC[id] = null; }); return null; }
+    const d = SYNC[id]; if (!d || d === 'lade') return null;
+    const key = id + kind + Math.floor(t / 86400); if (key in HB) return HB[key];
+    const i15 = d.hz.indexOf(15), E = d.ev.filter(e => e.k === kind && e.t < t - 3 * 3600).slice(-12);
+    if (E.length < 4) return (HB[key] = null);
+    const m15 = med(E.map(e => e.mv[i15] == null ? null : Math.abs(e.mv[i15]))), mx = med(E.map(e => Math.max(e.up, -e.dn)));
+    return (HB[key] = `zuletzt (${E.length}×): ±${num(m15, 0)} Pkt in 15 Min., max. ±${num(mx, 0)} in 1 Std.`);
+  };
+
   /* Für Jarvis: kompakte Zusammenfassung (echte Zahlen) */
   NH.ctx = async (id = 'NAS100') => {
     const d = await NH.get(id); const out = { markt: id, quelle: d.src, tagesspanne: d.rng, wochentage: d.wd.map((w, i) => w && { tag: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][i], tage: w[0], spanne: w[1], rendite_pct: w[2], gruen_pct: w[3] }).filter(Boolean), reaktion_2j: {} };
