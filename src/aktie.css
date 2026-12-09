@@ -1,0 +1,58 @@
+
+/* ===== Aktien-Analyse ===== */
+.jt .ak-search{margin-bottom:14px}
+.jt .ak-search input{flex:1;font-size:15px}
+.jt .ak-quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.jt .ak-quick .chip{cursor:pointer;border:1px solid var(--line);background:none}
+.jt .ak-hero{margin-bottom:14px}
+.jt .ak-hd{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-start}
+.jt .ak-hd small{color:var(--mut);font-size:12px;letter-spacing:.03em;text-transform:uppercase}
+.jt .ak-hd h2{margin:2px 0 6px;font-size:26px;letter-spacing:-.01em}
+.jt .ak-px{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.jt .ak-px b{font-size:22px;font-variant-numeric:tabular-nums}
+.jt .ak-px span{font-size:13px;font-weight:600}
+.jt .ak-tot{display:flex;gap:14px;align-items:center}
+.jt .ak-tot>div{display:flex;flex-direction:column;gap:3px}
+.jt .ak-tot b{font-size:17px}
+.jt .ak-tot span{font-size:12px;color:var(--mut);max-width:220px}
+.jt .ak-tot b.warn{color:var(--warn)}
+.jt .ak-line{width:100%;height:110px;margin:12px 0 6px}
+.jt .ak-k{margin-top:6px}
+.jt .ak-ring{width:52px;height:52px;flex:none}
+.jt .ak-ring.big{width:78px;height:78px}
+.jt .ak-ring circle{fill:none;stroke-width:5;stroke-linecap:round}
+.jt .ak-ring circle.t{stroke:var(--line)}
+.jt .ak-ring text{fill:var(--ink);font-size:14px;font-weight:700;text-anchor:middle}
+.jt div.ak-ring.na{display:grid;place-items:center;border-radius:50%;border:5px solid var(--line);color:var(--mut);box-sizing:border-box}
+.jt .ak-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;margin-bottom:14px}
+.jt .ak-ch{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.jt .ak-ch>div{display:flex;flex-direction:column}
+.jt .ak-ch b{font-size:16px}
+.jt .ak-ch span{font-size:12px;color:var(--mut)}
+.jt .ak-cat ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.jt .ak-cat li{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:center;padding:7px 4px;border-top:1px solid var(--line)}
+.jt .ak-cat li i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.jt .ak-cat li.ok i{background:var(--bull)}
+.jt .ak-cat li.no i{background:var(--bear)}
+.jt .ak-cat li span{font-size:13.5px;display:flex;flex-direction:column}
+.jt .ak-cat li small{font-size:11px;color:var(--mut)}
+.jt .ak-cat li b{font-size:13.5px;font-variant-numeric:tabular-nums;text-align:right}
+.jt .ak-cat li.na{opacity:.55}
+.jt .ak-two{margin-bottom:14px}
+.jt .ak-bars{width:100%;height:auto}
+.jt .ak-bars text{fill:var(--mut);font-size:10px;text-anchor:middle}
+.jt .ak-bars line.z{stroke:var(--line2)}
+.jt .ak-leg{display:flex;gap:14px;font-size:12px;color:var(--mut);margin-top:4px}
+.jt .ak-leg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.jt .ak-dcf{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.jt .ak-fair{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border-radius:11px;overflow:hidden;margin:12px 0 4px}
+.jt .ak-fair>div{background:var(--card,var(--side));padding:10px 12px;display:flex;flex-direction:column}
+.jt .ak-fair span{font-size:11.5px;color:var(--mut)}
+.jt .ak-fair b{font-size:17px;font-variant-numeric:tabular-nums}
+.jt .ak-q{display:grid;gap:6px}
+.jt .ak-q label{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;cursor:pointer;padding:5px 0}
+.jt .ak-q input{margin-top:2px;width:16px;height:16px;flex:none}
+.jt .ak-ai{margin-top:10px;font-size:13.5px;max-height:460px;overflow:auto}
+.jt .ak-tbl{overflow-x:auto}
+.jt .ak-tbl td,.jt .ak-tbl th{white-space:nowrap;font-variant-numeric:tabular-nums}
+@media (max-width:760px){.jt .ak-dcf,.jt .ak-fair{grid-template-columns:1fr}.jt .ak-grid{grid-template-columns:1fr}}
