@@ -156,7 +156,7 @@
 
   /* =====================================================================
      Der Planet: Punkt-Globus auf Canvas (ohne Bibliotheken), echte Tag/Nacht-Seite,
-     Brennpunkte als Lichtsäulen, Bögen zur Wall Street, Mond auf Umlaufbahn, Sternenfeld.
+     Brennpunkte als feine Lichtsäulen, Börsenplätze, Sternenfeld.
      ===================================================================== */
   let GLOBE = null;
   const globeData = async () => {
@@ -188,9 +188,12 @@
       const r = host.getBoundingClientRect(); if (!r.width) return;
       st.dpr = Math.min(window.devicePixelRatio || 1, lowPower ? 1.5 : 2); st.W = r.width; st.H = r.height;
       cv.width = Math.round(r.width * st.dpr); cv.height = Math.round(r.height * st.dpr); cv.style.width = r.width + 'px'; cv.style.height = r.height + 'px';
-      const wide = r.width > 860;
-      st.cx = wide ? r.width * 0.66 : r.width / 2; st.cy = wide ? r.height * 0.55 : r.height * 0.5;
-      st.R0 = wide ? Math.min(r.width * 0.3, r.height * 0.52) : Math.min(r.width * 0.4, r.height * 0.4);
+      // Planet rechts neben die Text-Tafel setzen, damit nichts übereinanderliegt (nur wenn die Tafel über dem Bild schwebt)
+      const ov = opt.overlay && opt.overlay(), side = ov && getComputedStyle(ov).position === 'absolute';
+      if (side) {
+        const xo = ov.getBoundingClientRect().right - r.left + 16, avail = Math.max(r.width * .4, r.width - xo);
+        st.R0 = Math.max(120, Math.min(r.height * 0.43, avail * 0.47)); st.cx = r.width - avail / 2; st.cy = r.height * 0.47;
+      } else { st.R0 = Math.min(r.width, r.height) * 0.42; st.cx = r.width / 2; st.cy = r.height / 2; }
       let s = 1337; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
       stars = Array.from({ length: Math.round(r.width * r.height / 2600) }, () => ({ x: rnd() * r.width, y: rnd() * r.height, r: rnd() ** 3 * 1.5 + .25, p: rnd() * 6.28, s: .5 + rnd() * 1.5 }));
     };
@@ -217,7 +220,7 @@
     function drawDots(t) {
       const { P } = data, n = data.n, cl = Math.cos(st.lon0), sl = Math.sin(st.lon0), cp = Math.cos(st.lat0), sp = Math.sin(st.lat0);
       const sv = rot(sun[0], sun[1], sun[2]);
-      const R = st.R * st.dpr, cx = st.cx * st.dpr, cy = st.cy * st.dpr, base = Math.max(1.1, R / 210);
+      const R = st.R, cx = st.cx, cy = st.cy, base = Math.max(1.05, R / 190); // Canvas ist schon mit dpr skaliert (setTransform) – hier in CSS-Pixeln rechnen
       const buckets = Array.from({ length: 4 * BUCK }, () => []);
       for (let i = 0; i < n; i++) {
         const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2];
@@ -233,27 +236,9 @@
         const b = buckets[s * BUCK + l]; if (!b.length) continue;
         const lum = (l + .5) / BUCK, c = COL[s];
         const pulse = s === 3 ? .85 + .15 * Math.sin(t / 380) : 1;
-        ctx.fillStyle = s ? rgba(c, Math.min(1, (.35 + lum * .65) * pulse)) : `rgba(${Math.round(c[0] * lum + 40 * (1 - lum))},${Math.round(c[1] * lum + 60 * (1 - lum))},${Math.round(c[2] * lum + 120 * (1 - lum))},${.38 + lum * .6})`;
+        ctx.fillStyle = s ? rgba(c, Math.min(1, (.22 + lum * .5) * pulse)) : `rgba(${Math.round(c[0] * lum + 40 * (1 - lum))},${Math.round(c[1] * lum + 60 * (1 - lum))},${Math.round(c[2] * lum + 120 * (1 - lum))},${.38 + lum * .6})`;
         for (let i = 0; i < b.length; i += 3) { const r = b[i + 2]; ctx.fillRect(b[i] - r / 2, b[i + 1] - r / 2, r, r); }
       }
-    }
-
-    function moon(t, front) {
-      const a = t / 26000 * Math.PI * 2, R = st.R, rx = R * 1.62, ry = R * .2;
-      const tilt = -.22, x0 = Math.cos(a) * rx, y0 = Math.sin(a) * ry, z = Math.sin(a);
-      if ((z > 0) !== front) return;
-      const x = st.cx + x0 * Math.cos(tilt) - y0 * Math.sin(tilt), y = st.cy + x0 * Math.sin(tilt) + y0 * Math.cos(tilt) + R * .05;
-      const r = R * (.05 + z * .014);
-      const g = ctx.createRadialGradient(x - r * .4, y - r * .4, r * .1, x, y, r);
-      g.addColorStop(0, '#e9ecf5'); g.addColorStop(.55, '#8f97ad'); g.addColorStop(1, '#2a3048');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill();
-      ctx.fillStyle = 'rgba(40,46,70,.35)'; [[.3, -.2, .22], [-.25, .25, .15], [.1, .4, .1]].forEach(([u, v, s]) => { ctx.beginPath(); ctx.arc(x + u * r, y + v * r, s * r, 0, 6.283); ctx.fill(); });
-    }
-    function orbit(front) {
-      const R = st.R, rx = R * 1.62, ry = R * .2, tilt = -.22;
-      ctx.save(); ctx.translate(st.cx, st.cy + R * .05); ctx.rotate(tilt);
-      ctx.strokeStyle = front ? 'rgba(160,190,255,.22)' : 'rgba(160,190,255,.08)'; ctx.lineWidth = 1; ctx.setLineDash(front ? [] : [2, 5]);
-      ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, front ? 0 : Math.PI, front ? Math.PI : Math.PI * 2); ctx.stroke(); ctx.restore();
     }
 
     const NY = ll(40.71, -74.0);
@@ -280,7 +265,6 @@
       let g = ctx.createRadialGradient(cx - R * 1.4, cy - R * .9, 0, cx - R * 1.4, cy - R * .9, R * 1.6); g.addColorStop(0, 'rgba(111,141,255,.12)'); g.addColorStop(1, 'rgba(111,141,255,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
       g = ctx.createRadialGradient(cx + R * 1.1, cy + R * .8, 0, cx + R * 1.1, cy + R * .8, R * 1.3); g.addColorStop(0, 'rgba(180,90,255,.08)'); g.addColorStop(1, 'rgba(180,90,255,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 
-      orbit(false); moon(t, false);
       // Atmosphäre
       g = ctx.createRadialGradient(cx, cy, R * .96, cx, cy, R * 1.22); g.addColorStop(0, 'rgba(90,150,255,.42)'); g.addColorStop(.35, 'rgba(90,150,255,.12)'); g.addColorStop(1, 'rgba(90,150,255,0)');
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * 1.22, 0, 6.283); ctx.fill();
@@ -295,19 +279,6 @@
       // Randlicht
       g = ctx.createRadialGradient(cx, cy, R * .82, cx, cy, R); g.addColorStop(0, 'rgba(120,170,255,0)'); g.addColorStop(1, 'rgba(140,190,255,.28)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.283); ctx.fill();
 
-      // Bögen: Brennpunkte → Wall Street (Wirkung auf die Märkte)
-      const ny = rot(...NY);
-      st.spots.slice(0, 8).forEach((s, i) => {
-        if (s.key === 'usa' || s.sev === 'ruhig') return;
-        const a = ll(s.lat, s.lon); const col = SEVC[s.sev]; const pts = [];
-        for (let k = 0; k <= 40; k++) { const u = k / 40, v = slerp(a, NY, u), h = 1 + Math.sin(Math.PI * u) * .22; pts.push([rot(v[0], v[1], v[2]), h]); }
-        ctx.lineWidth = 1.4; let prevP = null;
-        for (let k = 0; k < pts.length; k++) { const [v, h] = pts[k]; const vis = !hidden(v, h); const p = scr(v, h); if (vis && prevP) { ctx.strokeStyle = rgba(col, .18 + .3 * Math.sin(Math.PI * k / 40)); ctx.beginPath(); ctx.moveTo(prevP[0], prevP[1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); } prevP = vis ? p : null; }
-        const u = ((t / 2600) + i * .17) % 1, k = Math.floor(u * 40), [v, h] = pts[k];
-        if (!hidden(v, h)) { const p = scr(v, h); const gg = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], 7); gg.addColorStop(0, rgba(col, .95)); gg.addColorStop(1, rgba(col, 0)); ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(p[0], p[1], 7, 0, 6.283); ctx.fill(); }
-      });
-      if (ny[2] > 0) { const p = scr(ny); ctx.strokeStyle = 'rgba(242,193,78,.8)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(p[0], p[1], 5 + Math.sin(t / 500) * 1.5, 0, 6.283); ctx.stroke(); }
-
       // Börsenplätze: grün = geöffnet, grau = geschlossen
       st.exHits = [];
       for (const x of EXCH) { const v = rot(...x.v); if (v[2] < .05) continue; const p = scr(v); const s = 4.2;
@@ -318,26 +289,24 @@
       const hits2 = []; const mx = Math.max(1, ...st.spots.map(s => s.n));
       for (const s of st.spots) {
         const v = rot(...ll(s.lat, s.lon)); if (v[2] < .04) continue;
-        const col = SEVC[s.sev], p = scr(v), hgt = .06 + .2 * Math.sqrt(s.n / mx), top = scr(v, 1 + hgt), sel = st.sel === s.key, hov = st.hover === s.key;
-        const gl = ctx.createLinearGradient(p[0], p[1], top[0], top[1]); gl.addColorStop(0, rgba(col, .95)); gl.addColorStop(1, rgba(col, 0));
-        ctx.strokeStyle = gl; ctx.lineWidth = sel || hov ? 3.2 : 2.2; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(top[0], top[1]); ctx.stroke();
-        const ph = ((t / 1600) + s.lat * .01) % 1; ctx.strokeStyle = rgba(col, (1 - ph) * .7 * v[2]); ctx.lineWidth = 1.3; ctx.beginPath(); ctx.ellipse(p[0], p[1], 4 + ph * 22 * v[2] + 2, (4 + ph * 22) * Math.max(.25, v[2]) * .55 + 1, 0, 0, 6.283); ctx.stroke();
-        const gg = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], sel ? 16 : 11); gg.addColorStop(0, rgba(col, 1)); gg.addColorStop(.3, rgba(col, .55)); gg.addColorStop(1, rgba(col, 0)); ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(p[0], p[1], sel ? 16 : 11, 0, 6.283); ctx.fill();
-        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p[0], p[1], 2.2, 0, 6.283); ctx.fill();
+        const col = SEVC[s.sev], p = scr(v), hgt = .03 + .1 * Math.sqrt(s.n / mx), top = scr(v, 1 + hgt), sel = st.sel === s.key, hov = st.hover === s.key, big = s.sev !== 'ruhig';
+        if (big || sel) { const gl = ctx.createLinearGradient(p[0], p[1], top[0], top[1]); gl.addColorStop(0, rgba(col, .9)); gl.addColorStop(1, rgba(col, 0)); ctx.strokeStyle = gl; ctx.lineWidth = sel || hov ? 2.4 : 1.6; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(top[0], top[1]); ctx.stroke(); }
+        if (s.sev === 'krit' || sel) { const ph = ((t / 2200) + s.lat * .01) % 1; ctx.strokeStyle = rgba(col, (1 - ph) * .55 * v[2]); ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(p[0], p[1], 3 + ph * 12, (3 + ph * 12) * Math.max(.3, v[2]), 0, 0, 6.283); ctx.stroke(); }
+        const rg = sel ? 12 : big ? 7 : 5, gg = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], rg); gg.addColorStop(0, rgba(col, .9)); gg.addColorStop(1, rgba(col, 0)); ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(p[0], p[1], rg, 0, 6.283); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p[0], p[1], big ? 1.8 : 1.3, 0, 6.283); ctx.fill();
         hits2.push({ s, x: p[0], y: p[1], tx: top[0], ty: top[1], z: v[2] });
       }
       st.hits = hits2;
       // Beschriftungen der wichtigsten sichtbaren Brennpunkte
       ctx.font = '600 11.5px Inter, system-ui, sans-serif'; ctx.textBaseline = 'middle';
-      const shown = hits2.filter(h => h.z > .35).sort((a, b) => (b.s.key === st.sel) - (a.s.key === st.sel) || b.s.n - a.s.n).slice(0, W > 700 ? 6 : 3); const boxes = [];
+      const shown = hits2.filter(h => h.z > .45 && (h.s.sev !== 'ruhig' || h.s.key === st.sel)).sort((a, b) => (b.s.key === st.sel) - (a.s.key === st.sel) || b.s.n - a.s.n).slice(0, W > 700 ? 4 : 2); const boxes = [];
       for (const h of shown) {
         const label = `${h.s.name}  ${h.s.n}`, w = ctx.measureText(label).width + 22, x = h.tx + 8, y = h.ty - 4;
-        if (boxes.some(b => Math.abs(b[0] - x) < w && Math.abs(b[1] - y) < 24) || x + w > W - 6) continue; boxes.push([x, y]);
+        if (boxes.some(b => Math.abs(b[0] - x) < w && Math.abs(b[1] - y) < 28) || x + w > W - 6) continue; boxes.push([x, y]);
         ctx.fillStyle = 'rgba(8,14,32,.72)'; ctx.strokeStyle = rgba(SEVC[h.s.sev], .55); ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y - 11, w, 22, 11) : ctx.rect(x, y - 11, w, 22); ctx.fill(); ctx.stroke();
         ctx.fillStyle = rgba(SEVC[h.s.sev], 1); ctx.beginPath(); ctx.arc(x + 10, y, 3, 0, 6.283); ctx.fill();
         ctx.fillStyle = '#e9eefb'; ctx.fillText(label, x + 17, y + .5);
       }
-      orbit(true); moon(t, true);
     }
     // höchstens ~60 Bilder/s (auf 120/144-Hz-Monitoren nicht doppelt rechnen), Stromsparmodus ~30 Bilder/s
     let lastF = 0; const minDt = lowPower ? 31 : 15.5;
@@ -418,6 +387,7 @@
 
     const stage = $('#nhStage', el), tip = $('#nhTip', el); let P_hover = false;
     const P = NH.planet(stage, {
+      overlay: () => $('.nh-hero-l', el),
       onPick: k => setLoc(k && k === S.loc ? null : k),
       onExch: (x, p) => { if (!x) { if (!P_hover) tip.hidden = true; return; } const hh = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); tip.hidden = false; tip.innerHTML = `<b>${esc(x.n)}</b><span>${x.open ? '🟢 geöffnet' : '⚪ geschlossen'} · ${hh(x.a)}–${hh(x.b)} Ortszeit</span><em>Feiertage nicht berücksichtigt</em>`; tip.style.left = Math.min(p[0] + 16, stage.clientWidth - 280) + 'px'; tip.style.top = Math.max(8, p[1] - 10) + 'px'; },
       onHover: (s, p) => { P_hover = !!s; if (!s) { tip.hidden = true; return; } tip.hidden = false; tip.innerHTML = `<b>${esc(s.name)}</b><span>${s.n} Meldung${s.n === 1 ? '' : 'en'} · ${s.krit} kritisch · ${s.beob} beobachten</span>${s.top ? `<em>${esc(s.top.title.slice(0, 110))}</em>` : ''}`; tip.style.left = Math.min(p[0] + 16, stage.clientWidth - 280) + 'px'; tip.style.top = Math.max(8, p[1] - 10) + 'px'; }
