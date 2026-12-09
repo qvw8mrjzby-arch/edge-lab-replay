@@ -2566,6 +2566,10 @@ html.mode-anim, html.mode-anim * { transition: background-color .35s ease, borde
 .jt .es-diag{background:color-mix(in srgb,var(--ink) 10%,transparent)!important;color:var(--mut)}
 .jt .es-shift{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent);font-size:13px}
 .jt .es-shift:first-of-type{border-top:0}
+.jt .dedge-r{display:flex;gap:10px;align-items:flex-start;padding:7px 10px;border-radius:10px;margin-bottom:5px;font-size:12.5px;line-height:1.45;background:color-mix(in srgb,var(--up) 7%,transparent)}
+.jt .dedge-r i{flex:none;width:8px;height:8px;border-radius:50%;margin-top:5px;background:var(--up)}
+.jt .dedge-r.warn{background:color-mix(in srgb,var(--warn) 10%,transparent)}.jt .dedge-r.warn i{background:var(--warn)}
+.jt .dedge-r.bad{background:color-mix(in srgb,var(--dn) 10%,transparent)}.jt .dedge-r.bad i{background:var(--dn)}
 </style>
 </head>
 <body>
@@ -11719,6 +11723,7 @@ V.desk = el => {
     </div>
     <div class="row" style="margin-top:12px"><button class="btn sm" id="dlive">Live-Kurs holen</button><button class="btn sm" id="datr">Stop/Ziel aus ATR</button><div class="sp"></div></div>
     <div class="kpis" id="dcalc" style="margin-top:14px"></div>
+    <div id="dedge" class="dedge"></div>
     <div id="dcheck" style="margin-top:14px"></div>
     <div class="row" style="margin-top:14px"><button class="btn long" id="dopen" style="flex:1">Position eröffnen (Paper)</button></div></div>
   <div class="grid" style="align-content:start"><div class="card"><h3>Risiko-Ampel</h3><div id="dlamp"></div></div><div class="card"><h3>Offene Positionen <span class="sp"></span><button class="btn sm" id="dref">${J.icon('refresh')}Kurse</button></h3><div id="dpos"></div></div></div></div>`;
@@ -11738,10 +11743,37 @@ V.desk = el => {
       if (wrongSide) out.push(['Achtung', 'Stop falsch', side === 1 ? 'Long-Stop muss unter dem Einstieg liegen' : 'Short-Stop muss über dem Einstieg liegen']);
       if (R.maxRiskPct && realRisk / bal * 100 > R.maxRiskPct + 1e-9) out.push(['Regel', 'Zu viel Risiko', `Maximal ${R.maxRiskPct} % laut Risk Command`]);
       $('#dcalc').innerHTML = out.map(([a, b, c]) => `<div class="kpi" ${['Achtung', 'Regel', 'Hinweis'].includes(a) ? 'style="border-color:#5b2333"' : ''}><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join('');
+      edgeCheck(sym, e, sl, tp);
       return { bal, e, sl, tp, qty, pv, risk: realRisk, sym, ok: !wrongSide && qty > 0 };
     }
+    $('#dedge').innerHTML = '';
     $('#dcalc').innerHTML = '<p class="note">Kontostand, Einstieg, Stop und Risiko eintragen – der Rechner zeigt Größe, Risiko und Chance-Risiko.</p>'; return null;
   };
+  /* Trade-Check aus echter Statistik: Stop vs. normale Schwankung, Hindernisse bis zum Ziel, Restspanne, Termine */
+  const eCache = {};
+  const edgeCheck = J.debounce(async (sym, e, sl, tp) => {
+    const box = $('#dedge'); if (!box || !window.EdgeStats) return;
+    const id = String(sym).startsWith('ar:') ? sym.slice(3) : null;
+    const out = [];
+    try {
+      if (id) {
+        const c = eCache[id] && Date.now() - eCache[id].t < 300000 ? eCache[id] : (eCache[id] = { t: Date.now(), d: await EdgeStats.get(id), a: await J.getJSON(`agg/${id}-5m.json`) });
+        const d = c.d, lv = EdgeStats.levels(id, c.a.c), adr = d.rng.adr14, dist = Math.abs(e - sl);
+        const now = Date.now() / 1000, slot = Math.floor(((now + Core.tzOffset(now, 'Europe/Berlin') * 60) % 86400) / 900), t15 = d.tod[slot]?.[0];
+        out.push([dist / adr < .08 ? 'warn' : 'ok', `Stop = <b>${num(dist / adr * 100, 0)} %</b> der Tagesspanne (ADR 14: ${num(adr, 1)})${t15 ? ` · übliche 15-Min.-Spanne jetzt: ${num(t15, 1)}` : ''}`]);
+        if (t15 && dist < t15) out.push(['warn', 'Stop ist kleiner als die normale 15-Min.-Schwankung um diese Uhrzeit – Gefahr, ausgerauscht zu werden.']);
+        if (tp && lv) {
+          const lo = Math.min(e, tp), hi = Math.max(e, tp), block = lv.levels.filter(x => x.v > lo && x.v < hi && !/Eröffnung/.test(x.name)).sort((a, b) => Math.abs(a.v - e) - Math.abs(b.v - e));
+          out.push([block.length ? 'warn' : 'ok', block.length ? `Bis zum Ziel liegen <b>${block.length}</b> Level: ${block.slice(0, 4).map(x => `${esc(x.name)} ${num(x.v, 2)}`).join(', ')}${block.length > 4 ? ' …' : ''}` : 'Kein bekanntes Level zwischen Einstieg und Ziel.']);
+          const left = Math.max(0, adr - lv.range), need = Math.abs(tp - e);
+          if (need > left) out.push(['warn', `Ziel braucht ${num(need, 1)} Punkte – laut ADR sind heute statistisch nur noch ca. ${num(left, 1)} übrig (bisher ${num(lv.range, 1)}).`]);
+        }
+      }
+      const cal = await J.calendar(); const soon = (cal?.events || []).filter(x => x.impact === 'High' && (x.country === 'USD' || x.country === 'EUR') && Date.parse(x.date) > Date.now() - 15 * 6e4 && Date.parse(x.date) - Date.now() < 60 * 6e4);
+      if (soon.length) out.push(['bad', `High-Impact-Termin ${Math.max(0, Math.round((Date.parse(soon[0].date) - Date.now()) / 6e4))} Min.: ${esc(soon[0].country)} ${esc(soon[0].title)} – Spreads und Slippage steigen.`]);
+    } catch { }
+    box.innerHTML = out.length ? `<div class="note" style="margin:12px 0 6px">Trade-Check aus deiner Markt-Statistik</div>${out.map(([k, t]) => `<div class="dedge-r ${k}"><i></i><span>${t}</span></div>`).join('')}` : '';
+  }, 250);
   let rules = [];
   const renderCheck = () => { const st = (typeof App !== 'undefined' ? App.strategies || [] : []).find(x => x.name === $('#dstrat').value.trim()); rules = [...(R.rules || '').split('\n'), ...((st && st.rules) || '').split('\n')].map(s => s.trim()).filter(Boolean);
   $('#dcheck').innerHTML = rules.length ? `<div class="note" style="margin-bottom:6px">Checkliste vor dem Einstieg</div>${rules.map((r, i) => `<label class="row nw" style="margin:5px 0"><input type="checkbox" class="dck" id="dck${i}"> ${esc(r)}</label>`).join('')}` : `<p class="note">Lege in <a href="#risk">Risk Command</a> deine Checkliste an oder wähle eine Strategie mit Regeln – sie erscheint dann hier vor jedem Trade.</p>`; };
