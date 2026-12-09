@@ -124,3 +124,10 @@ Bereiche: Übersicht · Charts · Journal · Backtests · Statistik · Analyse �
 - Seitenleiste: Nächste Termine mit Countdown + Warnung 45 Min. vor High-Impact, Fundamentale Lage je Markt (Krisen-News zählen für Gold/Öl als stützend), Markt-Puls aus data/markets mit Risk-on/off (6 Signale), Themen-Radar, Jarvis (Meldungen einordnen, Fundamental-Briefing). Detailfenster je Meldung mit „Warum wichtig“ und Jarvis-Erklärung.
 - Dashboard „Heute“: 3 Top-Meldungen (12 Std.). Jarvis-Kontext nutzt `NewsHub.ctx()`.
 - fetch-markets.mjs: +n-tv, EZB, 3 Google-News-Suchen (Quelle aus Titel), Hex-Entities (&#x2014;) werden dekodiert, Dubletten per normalisiertem Titel, 240 Meldungen; Kalender diese + nächste Woche (inkl. actual). Makro-Termine zeigen ±7 Tage.
+
+## Markt-Statistik (09.12.2026 – live, Cache v27)
+- `src/edge.js` + `src/edge.css`, Bereich #edge (Markt → Markt-Statistik). Daten `data/edge/<ID>.json` aus `tools/build-edge.mjs` (läuft in daten.yml nach build-agg; ~20 s für alle 5 Märkte).
+- Tabs: Heute (Key-Levels-Leiter aus agg 5m: Vortag/RTH/Overnight/Session/Woche/Vorwoche mit Abstand in % ADR; Tagesspanne vs. P25–P90 der letzten 250 Tage; „Gerade jetzt“ aus dem 15-Min.-Profil; nächster CPI/NFP/FOMC mit historischer Reaktion der letzten 2 Jahre), News-Reaktion (Fächer-Diagramm, Kennzahlen, Tabelle; % oder Punkte; seit 2020/3 J./12 M.), Tageszeiten (Ø 15-Min.-Spanne Berlin, wann Tageshoch/-tief entstehen, Wochentage), Saison (Monate × Jahre Heatmap).
+- Reaktion: p0 = Schluss der Minute vor Veröffentlichung, Bewegung nach 1/5/15/30/60/120 Min.; Termine aus src/econ.js. Nur Live-Bereich, Replay unberührt.
+- Jarvis-Werkzeug `markt_statistik` (EdgeStats.ctx) + automatischer Kontext bei passenden Fragen. News Intelligence: Termine gruppiert (gleiche Zeit/Land), Medium nur USD/EUR, Zeile mit NAS100-Reaktion bei CPI/NFP/FOMC.
+- fetch-data.mjs: laufender Monat wird bei jedem Lauf inkrementell nachgeladen (ab Vortag der letzten Kerze, angehängt); daten.yml jetzt stündlich werktags, alle 6 Std. am Wochenende.

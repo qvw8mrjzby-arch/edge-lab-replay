@@ -1,0 +1,64 @@
+
+/* ===== Markt-Statistik (src/edge.js) ===== */
+.jt .es-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.jt .es-g{align-items:start}
+.jt .es-svg{width:100%;height:auto;display:block;overflow:visible}
+.jt .es-svg .es-b{fill:color-mix(in srgb,var(--acc) 55%,transparent)}
+.jt .es-svg .es-b:hover{fill:var(--acc)}
+.jt .es-svg .es-hi{fill:var(--gold)}
+.jt .es-svg .es-now{stroke:var(--gold);stroke-width:1.5;stroke-dasharray:3 3}
+.jt .es-svg .es-tx{font:500 11px var(--f-ui);fill:var(--mut)}
+.jt .es-svg .es-gl{stroke:color-mix(in srgb,var(--line) 80%,transparent);stroke-width:1}
+.jt .es-svg .es-gl.z{stroke:var(--line2)}
+.jt .es-svg polyline{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.jt .es-svg .es-fu{stroke:color-mix(in srgb,var(--up) 30%,transparent)}
+.jt .es-svg .es-fd{stroke:color-mix(in srgb,var(--dn) 30%,transparent)}
+.jt .es-svg .es-fm{stroke:var(--ink)}
+.jt .es-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.jt .es-kpis>div{padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--ink) 4%,transparent);display:flex;flex-direction:column;gap:2px}
+.jt .es-kpis b{font:700 18px/1.2 var(--f-ui);font-variant-numeric:tabular-nums}
+.jt .es-kpis span{font-size:11.5px;color:var(--mut)}
+.jt .es-say{margin:10px 0;line-height:1.55}
+.jt .es-say .warn{color:var(--warn)}
+.jt .es-rg{position:relative;height:12px;border-radius:9px;margin:14px 0 6px;background:linear-gradient(90deg,color-mix(in srgb,var(--up) 25%,transparent),color-mix(in srgb,var(--warn) 30%,transparent) 70%,color-mix(in srgb,var(--dn) 35%,transparent))}
+.jt .es-rg b{position:absolute;left:0;top:3px;bottom:3px;border-radius:9px;background:var(--ink);opacity:.85;transition:width .6s}
+.jt .es-rg i.q{position:absolute;top:-3px;bottom:-3px;width:1px;background:var(--line2)}
+.jt .es-rgl{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mut)}
+.jt .es-mini{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;height:84px;align-items:end}
+.jt .es-mini div{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.jt .es-mini i{width:100%;border-radius:6px 6px 2px 2px;background:color-mix(in srgb,var(--acc) 45%,transparent);min-height:2px}
+.jt .es-mini i.on{background:var(--gold)}
+.jt .es-mini small{font-size:10px;color:var(--mut)}
+/* Level-Leiter */
+.jt .es-lad{position:relative;margin:4px 0 8px}
+.jt .es-axis{position:absolute;left:12px;top:0;bottom:0;width:2px;border-radius:2px;background:color-mix(in srgb,var(--line) 90%,transparent)}
+.jt .es-lv{position:absolute;left:0;right:0;transform:translateY(-50%);display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding-left:28px;font-size:12.5px;height:18px}
+.jt .es-lv .es-ln{position:absolute;left:6px;width:14px;height:2px;border-radius:2px;background:var(--mut);transform:translateY(-1px)}
+.jt .es-lv b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jt .es-pr{font-variant-numeric:tabular-nums;font-weight:600}
+.jt .es-di{font-variant-numeric:tabular-nums;font-size:11.5px;min-width:118px;text-align:right}
+.jt .es-lv.pd .es-ln{background:#8b6cff}.jt .es-lv.pc .es-ln{background:#8b6cff;height:3px}.jt .es-lv.rth .es-ln{background:#0a84ff}
+.jt .es-lv.on .es-ln{background:#35d3b6}.jt .es-lv.cd .es-ln,.jt .es-lv.co .es-ln{background:var(--gold)}.jt .es-lv.pw .es-ln,.jt .es-lv.cw .es-ln{background:var(--mut);height:3px}
+.jt .es-lv.now{z-index:1}
+.jt .es-lv.now::before{content:"";position:absolute;left:24px;right:-6px;top:-3px;bottom:-3px;border-radius:8px;background:color-mix(in srgb,var(--acc) 14%,var(--panel2));border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);z-index:-1}
+.jt .es-lv.now .es-ln{background:var(--acc);width:20px;height:3px}
+.jt .es-lv.now b,.jt .es-lv.now .es-pr{color:var(--acc)}
+.jt .es-lv.now .es-di{color:var(--mut)}
+/* Hoch/Tief-Stunden */
+.jt .es-hl{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;height:170px;align-items:stretch}
+.jt .es-hl div{display:grid;grid-template-rows:1fr 1fr auto;gap:2px}
+.jt .es-hl i{display:block;border-radius:3px;min-height:1px}
+.jt .es-hl i.u{align-self:end;background:var(--up)}
+.jt .es-hl i.d{align-self:start;background:var(--dn)}
+.jt .es-hl small{font-size:9.5px;color:var(--mut);text-align:center}
+.jt .es-key{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.jt .es-key.u{background:var(--up)}.jt .es-key.d{background:var(--dn)}
+/* Heatmap */
+.jt .es-hmt{border-collapse:separate;border-spacing:3px;width:100%;font-size:12px;font-variant-numeric:tabular-nums}
+.jt .es-hmt th{font-weight:600;color:var(--mut);font-size:11.5px;padding:4px}
+.jt .es-hmt th.cur{color:var(--acc)}
+.jt .es-hmt td{text-align:center;padding:7px 4px;border-radius:7px}
+.jt .es-hm{background:color-mix(in srgb,var(--c,transparent) calc(var(--a,0) * 70%),color-mix(in srgb,var(--ink) 3%,transparent));font-weight:600}
+.jt .es-yr{font-weight:700}
+.jt .es-sum td,.jt .es-sum th{border-top:1px solid var(--line)}
+@media (max-width:700px){.jt .es-kpis{grid-template-columns:1fr 1fr}.jt .es-di{min-width:0;font-size:10.5px}.jt .es-lv{font-size:11.5px}}

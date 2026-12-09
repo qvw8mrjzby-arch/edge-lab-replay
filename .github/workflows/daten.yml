@@ -5,7 +5,8 @@ on:
     branches: [main]
     paths: ['tools/**', '.github/workflows/daten.yml']
   schedule:
-    - cron: '17 */3 * * *'
+    - cron: '17 * * * 1-5'
+    - cron: '17 */6 * * 0,6'
 permissions:
   contents: write
 concurrency:
@@ -28,6 +29,8 @@ jobs:
         run: node tools/fetch-data.mjs
       - name: Zeitreihen für Jarvis-Terminal bauen
         run: node tools/build-agg.mjs
+      - name: Statistiken für die Markt-Statistik bauen
+        run: node tools/build-edge.mjs
       - name: Speichern
         run: |
           git config user.name "kursdaten-bot"

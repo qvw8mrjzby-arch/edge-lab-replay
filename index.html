@@ -2463,6 +2463,73 @@ html.mode-anim, html.mode-anim * { transition: background-color .35s ease, borde
 .dz-nh-i span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dz-nh-i small{color:var(--muted);font-size:11px;white-space:nowrap}
 .dz-nh-d{width:7px;height:7px;border-radius:50%;background:#56d6be}.dz-nh-d.beob{background:#ffb84d}.dz-nh-d.krit{background:#ff4d5e}
+.jt .nh-hist{display:block;margin:-4px 0 6px 62px;font-size:11px;color:var(--acc);text-decoration:none}
+.jt .nh-hist:hover{text-decoration:underline}
+.jt .nh-more-n{font-style:normal;font-size:10.5px;font-weight:600;color:var(--mut);padding:1px 6px;border-radius:99px;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+
+/* ===== Markt-Statistik (src/edge.js) ===== */
+.jt .es-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.jt .es-g{align-items:start}
+.jt .es-svg{width:100%;height:auto;display:block;overflow:visible}
+.jt .es-svg .es-b{fill:color-mix(in srgb,var(--acc) 55%,transparent)}
+.jt .es-svg .es-b:hover{fill:var(--acc)}
+.jt .es-svg .es-hi{fill:var(--gold)}
+.jt .es-svg .es-now{stroke:var(--gold);stroke-width:1.5;stroke-dasharray:3 3}
+.jt .es-svg .es-tx{font:500 11px var(--f-ui);fill:var(--mut)}
+.jt .es-svg .es-gl{stroke:color-mix(in srgb,var(--line) 80%,transparent);stroke-width:1}
+.jt .es-svg .es-gl.z{stroke:var(--line2)}
+.jt .es-svg polyline{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.jt .es-svg .es-fu{stroke:color-mix(in srgb,var(--up) 30%,transparent)}
+.jt .es-svg .es-fd{stroke:color-mix(in srgb,var(--dn) 30%,transparent)}
+.jt .es-svg .es-fm{stroke:var(--ink)}
+.jt .es-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.jt .es-kpis>div{padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--ink) 4%,transparent);display:flex;flex-direction:column;gap:2px}
+.jt .es-kpis b{font:700 18px/1.2 var(--f-ui);font-variant-numeric:tabular-nums}
+.jt .es-kpis span{font-size:11.5px;color:var(--mut)}
+.jt .es-say{margin:10px 0;line-height:1.55}
+.jt .es-say .warn{color:var(--warn)}
+.jt .es-rg{position:relative;height:12px;border-radius:9px;margin:14px 0 6px;background:linear-gradient(90deg,color-mix(in srgb,var(--up) 25%,transparent),color-mix(in srgb,var(--warn) 30%,transparent) 70%,color-mix(in srgb,var(--dn) 35%,transparent))}
+.jt .es-rg b{position:absolute;left:0;top:3px;bottom:3px;border-radius:9px;background:var(--ink);opacity:.85;transition:width .6s}
+.jt .es-rg i.q{position:absolute;top:-3px;bottom:-3px;width:1px;background:var(--line2)}
+.jt .es-rgl{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mut)}
+.jt .es-mini{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;height:84px;align-items:end}
+.jt .es-mini div{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.jt .es-mini i{width:100%;border-radius:6px 6px 2px 2px;background:color-mix(in srgb,var(--acc) 45%,transparent);min-height:2px}
+.jt .es-mini i.on{background:var(--gold)}
+.jt .es-mini small{font-size:10px;color:var(--mut)}
+/* Level-Leiter */
+.jt .es-lad{position:relative;margin:4px 0 8px}
+.jt .es-axis{position:absolute;left:12px;top:0;bottom:0;width:2px;border-radius:2px;background:color-mix(in srgb,var(--line) 90%,transparent)}
+.jt .es-lv{position:absolute;left:0;right:0;transform:translateY(-50%);display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding-left:28px;font-size:12.5px;height:18px}
+.jt .es-lv .es-ln{position:absolute;left:6px;width:14px;height:2px;border-radius:2px;background:var(--mut);transform:translateY(-1px)}
+.jt .es-lv b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jt .es-pr{font-variant-numeric:tabular-nums;font-weight:600}
+.jt .es-di{font-variant-numeric:tabular-nums;font-size:11.5px;min-width:118px;text-align:right}
+.jt .es-lv.pd .es-ln{background:#8b6cff}.jt .es-lv.pc .es-ln{background:#8b6cff;height:3px}.jt .es-lv.rth .es-ln{background:#0a84ff}
+.jt .es-lv.on .es-ln{background:#35d3b6}.jt .es-lv.cd .es-ln,.jt .es-lv.co .es-ln{background:var(--gold)}.jt .es-lv.pw .es-ln,.jt .es-lv.cw .es-ln{background:var(--mut);height:3px}
+.jt .es-lv.now{z-index:1}
+.jt .es-lv.now::before{content:"";position:absolute;left:24px;right:-6px;top:-3px;bottom:-3px;border-radius:8px;background:color-mix(in srgb,var(--acc) 14%,var(--panel2));border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);z-index:-1}
+.jt .es-lv.now .es-ln{background:var(--acc);width:20px;height:3px}
+.jt .es-lv.now b,.jt .es-lv.now .es-pr{color:var(--acc)}
+.jt .es-lv.now .es-di{color:var(--mut)}
+/* Hoch/Tief-Stunden */
+.jt .es-hl{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;height:170px;align-items:stretch}
+.jt .es-hl div{display:grid;grid-template-rows:1fr 1fr auto;gap:2px}
+.jt .es-hl i{display:block;border-radius:3px;min-height:1px}
+.jt .es-hl i.u{align-self:end;background:var(--up)}
+.jt .es-hl i.d{align-self:start;background:var(--dn)}
+.jt .es-hl small{font-size:9.5px;color:var(--mut);text-align:center}
+.jt .es-key{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.jt .es-key.u{background:var(--up)}.jt .es-key.d{background:var(--dn)}
+/* Heatmap */
+.jt .es-hmt{border-collapse:separate;border-spacing:3px;width:100%;font-size:12px;font-variant-numeric:tabular-nums}
+.jt .es-hmt th{font-weight:600;color:var(--mut);font-size:11.5px;padding:4px}
+.jt .es-hmt th.cur{color:var(--acc)}
+.jt .es-hmt td{text-align:center;padding:7px 4px;border-radius:7px}
+.jt .es-hm{background:color-mix(in srgb,var(--c,transparent) calc(var(--a,0) * 70%),color-mix(in srgb,var(--ink) 3%,transparent));font-weight:600}
+.jt .es-yr{font-weight:700}
+.jt .es-sum td,.jt .es-sum th{border-top:1px solid var(--line)}
+@media (max-width:700px){.jt .es-kpis{grid-template-columns:1fr 1fr}.jt .es-di{min-width:0;font-size:10.5px}.jt .es-lv{font-size:11.5px}}
 </style>
 </head>
 <body>
@@ -2485,6 +2552,7 @@ html.mode-anim, html.mode-anim * { transition: background-color .35s ease, borde
       <a href="#news" data-view="news" class="nav-x" title="News Intelligence"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="11" height="14" rx="1.6"/><path d="M14 6.5h2.5v8.5a2 2 0 0 1-2 2M6 7h5M6 10.5h5M6 14h3"/></svg><span>News Intelligence</span></a>
       <a href="#makro" data-view="makro" class="nav-x" title="Makroökonomie"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 16.5l4-7.5 3.5 4 3.5-6.5 4 10"/><path d="M2.5 17.5h15"/></svg><span>Makroökonomie</span></a>
       <a href="#earnings" data-view="earnings" class="nav-x" title="Quartalszahlen"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3.5" width="14" height="13.5" rx="2"/><path d="M3 7.5h14M7 2v3M13 2v3"/><path d="M6.5 14l2-2.5 2 1.5 3-4"/></svg><span>Quartalszahlen</span></a>
+      <a href="#edge" data-view="edge" class="nav-x" title="Markt-Statistik"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17h14"/><rect x="4" y="10" width="2.6" height="5" rx=".8"/><rect x="8.7" y="6" width="2.6" height="9" rx=".8"/><rect x="13.4" y="3" width="2.6" height="12" rx=".8"/></svg><span>Markt-Statistik</span></a>
       <span class="nav-h">Handel</span>
       <a href="#desk" data-view="desk" class="nav-x" title="Handels-Desk"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 14l4-4 2.5 2.5 5-6"/><path d="M11.5 6.5h2.5V9"/><path d="M2.5 17.5h15"/></svg><span>Handels-Desk</span></a>
       <a href="#funded" data-view="funded" class="nav-x" title="Funded-Tracker"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><circle cx="10" cy="10" r="4"/><circle cx="10" cy="10" r="1.2"/></svg><span>Funded-Tracker</span></a>
@@ -2791,6 +2859,7 @@ html.mode-anim, html.mode-anim * { transition: background-color .35s ease, borde
   <section class="view page" id="view-desk" hidden aria-label="Handels-Desk"><div class="jt" id="jt-desk"></div></section>
   <section class="view page" id="view-funded" hidden aria-label="Funded-Tracker"><div class="jt" id="jt-funded"></div></section>
   <section class="view page" id="view-earnings" hidden aria-label="Quartalszahlen"><div class="jt" id="jt-earnings"></div></section>
+  <section class="view page" id="view-edge" hidden aria-label="Markt-Statistik"><div class="jt" id="jt-edge"></div></section>
   <section class="view page" id="view-demo" hidden aria-label="Live-Trades"><div class="jt" id="jt-demo"></div></section>
   <section class="view page" id="view-livestats" hidden aria-label="Live-Statistik"><div class="jt" id="jt-livestats"></div></section>
   <section class="view page" id="view-risk" hidden aria-label="Risk Command"><div class="jt" id="jt-risk"></div></section>
@@ -3134,6 +3203,7 @@ html.mode-anim, html.mode-anim * { transition: background-color .35s ease, borde
   <a href="#news" class="mm-jt"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="11" height="14" rx="1.6"/><path d="M14 6.5h2.5v8.5a2 2 0 0 1-2 2M6 7h5M6 10.5h5M6 14h3"/></svg><span><b>News Intelligence</b><small>Schlagzeilen & Stimmung</small></span></a>
   <a href="#makro" class="mm-jt"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 16.5l4-7.5 3.5 4 3.5-6.5 4 10"/><path d="M2.5 17.5h15"/></svg><span><b>Makroökonomie</b><small>Zinsen, Dollar, Termine</small></span></a>
   <a href="#earnings" class="mm-jt"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3.5" width="14" height="13.5" rx="2"/><path d="M3 7.5h14M7 2v3M13 2v3"/><path d="M6.5 14l2-2.5 2 1.5 3-4"/></svg><span><b>Quartalszahlen</b><small>Earnings, Erwartung, Reaktion</small></span></a>
+  <a href="#edge" class="mm-jt"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17h14"/><rect x="4" y="10" width="2.6" height="5" rx=".8"/><rect x="8.7" y="6" width="2.6" height="9" rx=".8"/><rect x="13.4" y="3" width="2.6" height="12" rx=".8"/></svg><span><b>Markt-Statistik</b><small>Levels, News-Reaktion, Tageszeiten</small></span></a>
   <a href="#desk" class="mm-jt"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 14l4-4 2.5 2.5 5-6"/><path d="M11.5 6.5h2.5V9"/><path d="M2.5 17.5h15"/></svg><span><b>Handels-Desk</b><small>Positionsrechner & Paper-Trading</small></span></a>
   <a href="#funded" class="mm-jt"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><circle cx="10" cy="10" r="4"/><circle cx="10" cy="10" r="1.2"/></svg><span><b>Funded-Tracker</b><small>Prop-Konten & Payouts</small></span></a>
   <a href="#demo" class="mm-jt"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 16.5l4-5 3 2.5 4.5-6"/><path d="M12 8h2.5v2.5"/><rect x="2.5" y="2.5" width="15" height="15" rx="3"/></svg><span><b>Live-Trades</b><small>TradingView-Trades importieren</small></span></a>
@@ -11289,6 +11359,7 @@ JV.tools = () => [
   { name: 'journal_statistik', description: 'Statistik aus Elianos Journal (Replay-Backtests und Desk-Trades) und die letzten Trades.', inputSchema: { type: 'object', properties: {} }, execute: async () => JV.journalCtx() },
   { name: 'backtest', description: 'Führt einen Backtest mit echten Kursdaten aus. Strategien: ema, rsi, donch, vwap, bb, orb.', inputSchema: { type: 'object', properties: { strategie: { type: 'string', enum: Object.keys(TA.STRATS) }, symbol: { type: 'string' }, zeitrahmen: { type: 'string', enum: ['5m', '15m', '1h', '4h', '1T', '1W'] }, parameter: { type: 'object' } }, required: ['strategie', 'symbol'] }, execute: JV.backtest },
   { name: 'second_brain', description: 'Elianos Lebensbereiche aus seinem Second Brain (Brand, Content, Agency, Roblox, Jarvis, Nebeneinkommen, Training, Schule …) mit Stand, nächsten Schritten und Notizen.', inputSchema: { type: 'object', properties: {} }, execute: async () => ((J.S.brain && J.S.brain.areas) || []) },
+  { name: 'markt_statistik', description: 'Echte Statistik aus 1-Minuten-Daten seit 2020 für NAS100, US500, US30, GER40 oder XAUUSD: heutige Key-Levels (Vortag, Overnight, Woche), Tagesspanne (ADR, Perzentile), historische Kursreaktion auf CPI/NFP/FOMC, aktivste Uhrzeiten, Wochentage.', inputSchema: { type: 'object', properties: { markt: { type: 'string', enum: ['NAS100', 'US500', 'US30', 'GER40', 'XAUUSD'] } } }, execute: async (a) => (window.EdgeStats ? EdgeStats.ctx(a?.markt || 'NAS100') : { fehler: 'nicht verfügbar' }) },
   { name: 'quartalszahlen', description: 'Echte Quartalszahlen (Earnings) der Nasdaq-Schwergewichte: Umsatz, Gewinn, EPS vs. Erwartung, Kursreaktion von Aktie und Nasdaq 100, nächste Termine und Earnings-Kalender der nächsten 14 Tage.', inputSchema: { type: 'object', properties: {} }, execute: async () => (J.earnCtx ? J.earnCtx() : { fehler: 'nicht verfügbar' }) },
   { name: 'live_trades', description: 'Elianos Live-/Demo-Trades aus TradingView (getrennt vom Backtest): Kennzahlen, nach Symbol/Session/Uhrzeit, letzte Trades.', inputSchema: { type: 'object', properties: {} }, execute: async () => (J.liveCtx ? J.liveCtx() : { fehler: 'nicht verfügbar' }) },
   { name: 'risiko_status', description: 'Heutiger Risiko-Status aus Risk Command.', inputSchema: { type: 'object', properties: {} }, execute: async () => JV.riskToday() }
@@ -11303,6 +11374,7 @@ JV.context = async (q) => {
   if (/risiko|traden|limit|darf ich|stop/i.test(q)) ctx.risiko = JV.riskToday();
   const st = Object.entries(TA.STRATS).find(([k, s]) => q.toLowerCase().includes(s.name.toLowerCase().split(' ')[0].toLowerCase()) || q.toLowerCase().includes(k + ' '));
   if (/backtest/i.test(q) && st) { try { ctx.backtest = await JV.backtest({ strategie: st[0], symbol: syms[0] || 'ar:NAS100', zeitrahmen: /stunde|1h/i.test(q) ? '1h' : '1T' }); } catch (e) { ctx.backtest = { fehler: J.errText(e) }; } }
+  if (window.EdgeStats && /level|spanne|adr|statistik|cpi|nfp|fomc|uhrzeit|wann|reaktion|saison|wochentag|vortag/i.test(q)) { try { const m = /dax|ger40/i.test(q) ? 'GER40' : /gold|xau/i.test(q) ? 'XAUUSD' : /s&p|us500|spx|\bes\b/i.test(q) ? 'US500' : /dow|us30/i.test(q) ? 'US30' : 'NAS100'; ctx.marktstatistik = await EdgeStats.ctx(m); } catch { } }
   if (/news|nachricht|heute|wichtig|fed|termin|warum/i.test(q)) { try { if (window.NewsHub) ctx.schlagzeilen = await NewsHub.ctx(); else { const n = await JV.news('alle'); ctx.schlagzeilen = n.items.slice(0, 12).map(x => `${x.title} (${x.src}, ${x.date || ''})`); } } catch { } try { const c = await J.getJSON('calendar.json'); ctx.termine = (c.events || []).filter(e => e.impact === 'High' || e.impact === 'Medium').slice(0, 25); } catch { } }
   if (/quartal|earnings|zahlen|\bq[1-4]\b|umsatz|eps|bericht/i.test(q) && J.earnCtx) { try { ctx.quartalszahlen = await J.earnCtx(); } catch { } }
   if (/live|demo|paper|tradingview|meine trades|heute getradet/i.test(q) && J.liveCtx) ctx.liveTrades = J.liveCtx();
@@ -12455,17 +12527,28 @@ V.copilot = el => {
       });
     };
 
-    /* Termine mit Countdown */
+    /* Termine mit Countdown + historische Reaktion (Markt-Statistik) */
+    let edgeNQ = null;
+    if (window.EdgeStats) EdgeStats.get('NAS100').then(d => { edgeNQ = d; if (S.cal) renderCal(); }).catch(() => { });
+    const histLine = e => {
+      if (!edgeNQ || e.country !== 'USD' || !window.EdgeStats) return '';
+      const k = [e.title, ...(e.more || [])].map(EdgeStats.kindOf).find(Boolean); if (!k) return '';
+      const r = EdgeStats.reaction(edgeNQ, k, { years: 2 }); const x = r.rows.find(q => q.h === 15); if (!x?.n) return '';
+      return `<a class="nh-hist" href="#edge">📊 NAS100 bei ${k} (2 J.): Median ±${num(x.absMed, 0)} Pkt in 15 Min., größter Ausschlag 1. Std. Ø ${num(r.mfe, 0)} Pkt</a>`;
+    };
     const renderCal = () => {
       const c = S.cal; if (!c) { $('#nhCal', el).innerHTML = '<p class="note">Der Kalender entsteht mit der GitHub-Aktion „Marktdaten für Jarvis“.</p>'; return; }
       const now = Date.now();
-      const ev = (c.events || []).filter(e => (e.impact === 'High' || e.impact === 'Medium') && Date.parse(e.date) > now - 30 * 6e4).sort((a, b) => Date.parse(a.date) - Date.parse(b.date)).slice(0, 8);
+      // Wichtig für NAS100/DAX/Gold: alle High-Termine, Medium nur USD/EUR; gleiche Zeit + Land = eine Zeile
+      const raw = (c.events || []).filter(e => (e.impact === 'High' || (e.impact === 'Medium' && (e.country === 'USD' || e.country === 'EUR'))) && Date.parse(e.date) > now - 30 * 6e4).sort((a, b) => Date.parse(a.date) - Date.parse(b.date) || (a.impact === 'High' ? -1 : 1));
+      const ev = []; for (const e of raw) { const g = ev.find(x => x.date === e.date && x.country === e.country); if (g) { g.more.push(e.title); if (e.impact === 'High') g.impact = 'High'; if (!g.forecast && e.forecast) { g.forecast = e.forecast; g.previous = e.previous; } } else ev.push({ ...e, more: [] }); }
+      ev.splice(9);
       $('#nhCalS', el).textContent = (c.source || '') + ' · ' + J.dt(Date.parse(c.updated));
       const cd = ms => { if (ms <= 0) return 'läuft'; const m = Math.floor(ms / 6e4), h = Math.floor(m / 60), d = Math.floor(h / 24); return d ? `in ${d} T. ${h % 24} Std.` : h ? `in ${h} Std. ${m % 60} Min.` : `in ${m} Min.`; };
       const nextHigh = ev.find(e => e.impact === 'High');
       const warn = nextHigh && Date.parse(nextHigh.date) - now < 45 * 6e4 && Date.parse(nextHigh.date) - now > -15 * 6e4;
       $('#nhCal', el).innerHTML = (warn ? `<div class="nh-warn">⚠ <b>${esc(nextHigh.country)} ${esc(nextHigh.title)}</b> ${cd(Date.parse(nextHigh.date) - now)} – hohe Volatilität möglich, Spreads/Slippage beachten.</div>` : '') + (ev.length ? ev.map(e => { const t = Date.parse(e.date); const d = new Date(t);
-        return `<div class="nh-ev ${e.impact === 'High' ? 'hi' : ''}"><div class="nh-evt"><b>${d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' })}</b><small>${d.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'Europe/Berlin' })}</small></div><div class="nh-evm"><span>${FLAG[e.country] || ''} ${esc(e.title)}</span><small>${e.actual ? `Ist <b>${esc(e.actual)}</b> · ` : ''}${e.forecast ? 'Prognose ' + esc(e.forecast) + ' · ' : ''}${e.previous ? 'Vorher ' + esc(e.previous) : ''}</small></div><span class="nh-cd" data-t="${t}">${cd(t - now)}</span></div>`; }).join('') : '<p class="note">Keine wichtigen Termine in den nächsten Tagen.</p>');
+        return `<div class="nh-ev ${e.impact === 'High' ? 'hi' : ''}"><div class="nh-evt"><b>${d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' })}</b><small>${d.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'Europe/Berlin' })}</small></div><div class="nh-evm"><span title="${esc([e.title, ...e.more].join(' · '))}">${FLAG[e.country] || ''} ${esc(e.title)}${e.more.length ? ` <em class="nh-more-n">+${e.more.length}</em>` : ''}</span><small>${e.actual ? `Ist <b>${esc(e.actual)}</b> · ` : ''}${e.forecast ? 'Prognose ' + esc(e.forecast) + ' · ' : ''}${e.previous ? 'Vorher ' + esc(e.previous) : ''}</small></div><span class="nh-cd" data-t="${t}">${cd(t - now)}</span></div>${histLine(e)}`; }).join('') : '<p class="note">Keine wichtigen Termine in den nächsten Tagen.</p>');
     };
     const calTimer = setInterval(() => { if (!document.hidden && S.cal) renderCal(); }, 30000); offs.push(() => clearInterval(calTimer));
 
@@ -12528,6 +12611,235 @@ V.copilot = el => {
 
   /* Jarvis bekommt die eingeordneten Meldungen auch als Werkzeug-Kontext */
   NH.ctx = async () => { const r = await NH.load(5 * 60000); return r.items.slice().sort((a, b) => b.score - a.score).slice(0, 15).map(n => `${n.title} (${n.src}; ${SEVN[n.sev]}; Treiber: ${n.themes.map(t => TH[t].name).join(', ') || '–'}; Ton ${n.tone > 0 ? 'positiv' : n.tone < 0 ? 'negativ' : 'neutral'})`); };
+}
+
+/* Markt-Statistik (Dez 2026) — Edge aus echten 1-Minuten-Daten:
+   Heute (Key-Levels, Tagesspanne vs. normal, aktive Zeit, nächster Termin mit historischer Reaktion),
+   News-Reaktion (CPI/NFP/FOMC seit 2020), Tageszeiten (15-Min.-Profil, wann Hoch/Tief entstehen), Saison (Monate × Jahre, Wochentage).
+   Daten: data/edge/<ID>.json (tools/build-edge.mjs), data/agg/<ID>-5m.json. Nur Live-Bereich – kein Einfluss aufs Replay (kein Lookahead). */
+'use strict';
+{
+  const { $, $$, esc, num } = J;
+  const NH = window.EdgeStats = {};
+  const INST = [['NAS100', 'Nasdaq 100'], ['US500', 'S&P 500'], ['US30', 'Dow Jones'], ['GER40', 'DAX 40'], ['XAUUSD', 'Gold']];
+  const SESS = { NAS100: 'America/New_York', US500: 'America/New_York', US30: 'America/New_York', XAUUSD: 'America/New_York', GER40: 'Europe/Berlin' };
+  const RTH = { NAS100: [570, 960], US500: [570, 960], US30: [570, 960], XAUUSD: [500, 810], GER40: [540, 1050] }; // Minuten Ortszeit (Gold: COMEX 8:20–13:30 ET)
+  const KN = { CPI: 'Verbraucherpreise (CPI)', NFP: 'Arbeitsmarktbericht (NFP)', FOMC: 'Fed-Zinsentscheid (FOMC)' };
+  const cache = {};
+  NH.get = async id => cache[id] || (cache[id] = J.getJSON(`edge/${id}.json`, 1).catch(e => { delete cache[id]; throw e; }));
+  const med = a => { const s = a.filter(x => x != null && isFinite(x)).sort((x, y) => x - y); if (!s.length) return null; const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+  const avg = a => { const s = a.filter(x => x != null && isFinite(x)); return s.length ? s.reduce((x, y) => x + y, 0) / s.length : null; };
+  const lp = (t, tz) => Core.localParts(t, tz);
+  const bTime = t => new Date(t * 1000).toLocaleString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' });
+  const hhmm = m => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  const dec = id => id === 'XAUUSD' ? 2 : id === 'US30' ? 0 : 2;
+  const P = (id, v) => v == null ? '–' : num(v, dec(id));
+
+  /* Statistik der Reaktionen: in Punkten oder % vom Kurs */
+  NH.reaction = (d, kind, opt = {}) => {
+    const since = opt.years ? Date.now() / 1000 - opt.years * 365.25 * 86400 : 0;
+    const E = d.ev.filter(e => (!kind || e.k === kind) && e.t >= since);
+    const u = (e, v) => v == null ? null : opt.pct ? v / e.p0 * 100 : v;
+    const rows = d.hz.map((h, i) => {
+      const v = E.map(e => u(e, e.mv[i])).filter(x => x != null);
+      return { h, n: v.length, absAvg: avg(v.map(Math.abs)), absMed: med(v.map(Math.abs)), upPct: v.length ? v.filter(x => x > 0).length / v.length * 100 : null };
+    });
+    const i5 = d.hz.indexOf(5), i60 = d.hz.indexOf(60);
+    const both = E.filter(e => e.mv[i5] && e.mv[i60]);
+    const hold = both.length ? both.filter(e => Math.sign(e.mv[i5]) === Math.sign(e.mv[i60])).length / both.length * 100 : null;
+    const mfe = avg(E.map(e => u(e, Math.max(e.up, -e.dn))));
+    const spanAdr = avg(E.filter(e => e.adr).map(e => (e.up - e.dn) / e.adr * 100));
+    return { E, rows, hold, mfe, spanAdr, n: E.length };
+  };
+
+  /* Key-Levels aus den 5-Minuten-Kerzen (Archiv, alle 3 Std. aktualisiert) */
+  NH.levels = (id, c) => {
+    const tz = SESS[id], sh = id === 'GER40' ? 0 : 18;
+    const key = t => { const p = lp(t + (sh ? (24 - sh) * 3600 : 0), tz); return p.y * 10000 + p.m * 100 + p.d; };
+    const days = []; for (const b of c) { const k = key(b[0]); let d = days[days.length - 1]; if (!d || d.k !== k) { d = { k, o: b[1], h: b[2], l: b[3], c: b[4], t0: b[0], t1: b[0], rh: -Infinity, rl: Infinity, oh: -Infinity, ol: Infinity, bars: 0 }; days.push(d); } d.h = Math.max(d.h, b[2]); d.l = Math.min(d.l, b[3]); d.c = b[4]; d.t1 = b[0]; d.bars++;
+      const p = lp(b[0], tz), m = p.h * 60 + p.mi, [ra, rb] = RTH[id];
+      if (m >= ra && m < rb) { d.rh = Math.max(d.rh, b[2]); d.rl = Math.min(d.rl, b[3]); d.rc = b[4]; }
+      else if (!isFinite(d.rh)) { d.oh = Math.max(d.oh, b[2]); d.ol = Math.min(d.ol, b[3]); } }
+    const D = days.filter(d => d.bars >= 6); if (D.length < 2) return null;
+    const cur = D[D.length - 1], prev = D[D.length - 2];
+    const wk = t => { const p = lp(t, tz); const dt = Date.UTC(p.y, p.m - 1, p.d); const wd = (new Date(dt).getUTCDay() + 6) % 7; return dt - wd * 864e5; };
+    const w0 = wk(cur.t1), cw = D.filter(d => wk(d.t1) === w0), pw = D.filter(d => wk(d.t1) === w0 - 7 * 864e5);
+    const L = [];
+    const add = (name, v, k) => { if (v != null && isFinite(v)) L.push({ name, v, k }); };
+    add('Vortag Hoch', prev.h, 'pd'); add('Vortag Tief', prev.l, 'pd'); add('Vortag Schluss', prev.c, 'pc');
+    if (isFinite(prev.rh)) { add('Vortag RTH Hoch', prev.rh, 'rth'); add('Vortag RTH Tief', prev.rl, 'rth'); }
+    if (isFinite(cur.oh)) { add('Overnight Hoch', cur.oh, 'on'); add('Overnight Tief', cur.ol, 'on'); }
+    add('Session Hoch', cur.h, 'cd'); add('Session Tief', cur.l, 'cd'); add('Session Eröffnung', cur.o, 'co');
+    if (pw.length) { add('Vorwoche Hoch', Math.max(...pw.map(d => d.h)), 'pw'); add('Vorwoche Tief', Math.min(...pw.map(d => d.l)), 'pw'); }
+    if (cw.length > 1) { add('Wochen-Hoch', Math.max(...cw.map(d => d.h)), 'cw'); add('Wochen-Tief', Math.min(...cw.map(d => d.l)), 'cw'); }
+    return { cur, prev, last: cur.c, lastT: cur.t1 + 300, levels: L.sort((a, b) => b.v - a.v), range: cur.h - cur.l };
+  };
+
+  /* ---------- kleine SVG-Diagramme ---------- */
+  const svgBars = (vals, opt) => {
+    const W = 960, H = opt.h || 180, pad = 26, n = vals.length, mx = Math.max(...vals.map(v => v ?? 0)) || 1, bw = (W - pad * 2) / n;
+    let s = `<svg viewBox="0 0 ${W} ${H + 22}" class="es-svg" preserveAspectRatio="none">`;
+    (opt.bands || []).forEach(b => { s += `<rect x="${pad + b.a * bw}" y="0" width="${(b.b - b.a) * bw}" height="${H}" fill="${b.c}" opacity=".08"/><text x="${pad + b.a * bw + 4}" y="12" class="es-tx" fill="${b.c}">${esc(b.n)}</text>`; });
+    vals.forEach((v, i) => { if (v == null) return; const h = v / mx * (H - 22); s += `<rect x="${pad + i * bw + bw * .12}" y="${H - h}" width="${bw * .76}" height="${h}" rx="${Math.min(3, bw * .3)}" class="${opt.hi === i ? 'es-hi' : 'es-b'}"><title>${esc(opt.tip(i, v))}</title></rect>`; });
+    (opt.ticks || []).forEach(([i, l]) => { s += `<text x="${pad + i * bw}" y="${H + 16}" class="es-tx" text-anchor="middle">${l}</text>`; });
+    if (opt.hi != null) s += `<line x1="${pad + (opt.hi + .5) * bw}" x2="${pad + (opt.hi + .5) * bw}" y1="0" y2="${H}" class="es-now"/>`;
+    return s + '</svg>';
+  };
+
+  /* ======================= Bereich ======================= */
+  J.V.edge = el => {
+    const S = { id: J.S.settings.edgeId || 'NAS100', tab: J.S.settings.edgeTab || 'heute', kind: 'CPI', pct: true, years: 0 };
+    const offs = [];
+    el.innerHTML = `<div class="page-hd"><div><h1>Markt-Statistik</h1><p class="mut">Dein Edge aus echten 1-Minuten-Daten seit 2020 – Levels, News-Reaktionen, Tageszeiten, Saison</p></div></div>
+      <div class="card es-bar"><div class="seg" id="esI">${INST.map(([k, n]) => `<button data-i="${k}" class="${k === S.id ? 'on' : ''}">${n}</button>`).join('')}</div><span class="sp"></span>
+      <div class="seg" id="esT">${[['heute', 'Heute'], ['news', 'News-Reaktion'], ['zeit', 'Tageszeiten'], ['saison', 'Saison']].map(([k, n]) => `<button data-t="${k}" class="${k === S.tab ? 'on' : ''}">${n}</button>`).join('')}</div></div>
+      <div id="esB" style="margin-top:16px"></div><p class="note" id="esSrc" style="margin-top:12px"></p>`;
+    const save = () => { J.S.settings.edgeId = S.id; J.S.settings.edgeTab = S.tab; try { J.store.save('settings'); } catch { } };
+    $$('#esI button', el).forEach(b => b.onclick = () => { S.id = b.dataset.i; $$('#esI button', el).forEach(x => x.classList.toggle('on', x === b)); save(); render(); });
+    $$('#esT button', el).forEach(b => b.onclick = () => { S.tab = b.dataset.t; $$('#esT button', el).forEach(x => x.classList.toggle('on', x === b)); save(); render(); });
+    let tick = null; offs.push(() => clearInterval(tick));
+
+    const render = async () => {
+      clearInterval(tick); const B = $('#esB', el); B.innerHTML = '<div class="card"><p class="note"><span class="spin"></span> Lade Statistik …</p></div>';
+      let d; try { d = await NH.get(S.id); } catch (e) { B.innerHTML = `<div class="card empty"><b>Statistik noch nicht da</b><span>Sie entsteht mit der GitHub-Aktion „Kursdaten-Archiv aktualisieren“ (alle 3 Std.).</span></div>`; return; }
+      $('#esSrc', el).textContent = `Quelle: ${d.src} · ${num(d.days, 0)} Handelstage · berechnet ${J.dt(Date.parse(d.built))}. Vergangene Statistik ist keine Garantie für die Zukunft.`;
+      if (S.tab === 'heute') await heute(B, d); else if (S.tab === 'news') news(B, d); else if (S.tab === 'zeit') zeit(B, d); else saison(B, d);
+    };
+
+    /* ---------- Heute ---------- */
+    const heute = async (B, d) => {
+      let agg = null; try { agg = await J.getJSON(`agg/${S.id}-5m.json`); } catch { }
+      const lv = agg ? NH.levels(S.id, agg.c) : null;
+      const now = Date.now() / 1000, slot = Math.floor(((now + Core.tzOffset(now, 'Europe/Berlin') * 60) % 86400) / 900);
+      const todAvg = avg(d.tod.map(x => x?.[0]));
+      const nx = Econ.next(now);
+      const rx = nx ? NH.reaction(d, nx.list[0].kind, { pct: false, years: 2 }) : null;
+      B.innerHTML = `<div class="grid g2 es-g">
+        <div class="card"><h3>Key-Levels <span class="sp"></span><small>${lv ? 'Stand ' + bTime(lv.lastT) : ''}</small></h3><div id="esLad"></div></div>
+        <div class="grid" style="align-content:start">
+          <div class="card"><h3>Tagesspanne <span class="sp"></span><small>vs. letzte 250 Tage</small></h3><div id="esRng"></div></div>
+          <div class="card"><h3>Gerade jetzt <span class="sp"></span><small>${hhmm(slot * 15)}–${hhmm(slot * 15 + 15)} Uhr</small></h3><div id="esNow"></div></div>
+          <div class="card"><h3>Nächster US-Termin <span class="sp"></span><small id="esCd"></small></h3><div id="esNx"></div></div>
+        </div></div>`;
+      // Leiter
+      if (!lv) $('#esLad', el).innerHTML = '<p class="note">Keine 5-Minuten-Daten.</p>';
+      else {
+        const all = [...lv.levels.map(x => x.v), lv.last], hi = Math.max(...all), lo = Math.min(...all), sp = hi - lo || 1, H = 420;
+        const y = v => 14 + (hi - v) / sp * (H - 28);
+        const adr = d.rng.adr14;
+        const items = [...lv.levels, { name: 'Letzter Kurs', v: lv.last, k: 'now' }].sort((a, b) => b.v - a.v).map(x => ({ ...x, y: y(x.v) }));
+        for (let i = 1; i < items.length; i++) if (items[i].y - items[i - 1].y < 19) items[i].y = items[i - 1].y + 19; // Beschriftungen nicht überlappen
+        const H2 = Math.max(H, (items[items.length - 1]?.y || 0) + 16);
+        $('#esLad', el).innerHTML = `<div class="es-lad" style="height:${H2}px"><div class="es-axis"></div>${items.map(x => { const dist = x.v - lv.last; if (x.k === 'now') return `<div class="es-lv now" style="top:${x.y}px"><span class="es-ln" style="top:${y(x.v) - x.y}px"></span><b>Letzter Kurs</b><span class="es-pr">${P(S.id, x.v)}</span><span class="es-di">${bTime(lv.lastT)}</span></div>`; return `<div class="es-lv ${x.k} ${x.v > lv.last ? 'ab' : 'be'}" style="top:${x.y}px"><span class="es-ln" style="top:${y(x.v) - x.y}px"></span><b>${esc(x.name)}</b><span class="es-pr">${P(S.id, x.v)}</span><span class="es-di ${dist > 0 ? 'up' : 'dn'}">${dist > 0 ? '+' : ''}${P(S.id, dist)}${adr ? ` · ${num(Math.abs(dist) / adr * 100, 0)} % ADR` : ''}</span></div>`; }).join('')}</div>
+          ${Date.now() / 1000 - lv.lastT > 4 * 3600 ? `<p class="note">⏱ Letzte Kerze ${bTime(lv.lastT)} – das Archiv (Dukascopy) wird stündlich nachgeladen; Levels ab dann aktuell.</p>` : ''}
+          <p class="note">Vortag = letzter vollständiger Session-Tag (${S.id === 'GER40' ? 'Mitternacht bis Mitternacht' : '18:00–17:00 New York'}), RTH = ${hhmm(RTH[S.id][0])}–${hhmm(RTH[S.id][1])} ${S.id === 'GER40' ? 'Berlin' : 'New York'}, Overnight = Session-Start bis RTH. Abstand in % der durchschnittlichen Tagesspanne (ADR 14).</p>`;
+      }
+      // Spanne
+      const r = d.rng, cur = lv?.range;
+      const pos = cur != null ? Math.min(100, cur / r.p90 * 100) : null;
+      const rank = cur != null ? (cur < r.p25 ? 'ruhig – unter dem 25. Perzentil' : cur < r.p50 ? 'unterdurchschnittlich' : cur < r.p75 ? 'normal bis lebhaft' : cur < r.p90 ? 'groß – über dem 75. Perzentil' : 'extrem – über dem 90. Perzentil') : '';
+      $('#esRng', el).innerHTML = `<div class="es-kpis"><div><b>${P(S.id, cur)}</b><span>heute bisher</span></div><div><b>${P(S.id, r.adr14)}</b><span>ADR 14 Tage</span></div><div><b>${P(S.id, r.p50)}</b><span>Median 250 T.</span></div></div>
+        <div class="es-rg"><i class="q" style="left:${r.p25 / r.p90 * 100}%"></i><i class="q" style="left:${r.p50 / r.p90 * 100}%"></i><i class="q" style="left:${r.p75 / r.p90 * 100}%"></i>${pos != null ? `<b style="width:${pos}%"></b>` : ''}</div>
+        <div class="es-rgl"><span>0</span><span>P25 ${P(S.id, r.p25)}</span><span>P50</span><span>P75 ${P(S.id, r.p75)}</span><span>P90 ${P(S.id, r.p90)}</span></div>
+        ${cur != null ? `<p class="es-say">Heute schon <b>${num(cur / r.adr14 * 100, 0)} %</b> der üblichen Spanne (ADR 14) gelaufen – ${rank}. ${cur > r.adr14 ? 'Ausgedehnte Tage laufen oft aus – Ziele eher konservativ.' : 'Es ist statistisch noch Raum für Bewegung.'}</p>` : ''}`;
+      // Jetzt
+      const t = d.tod[slot];
+      const nextSlots = Array.from({ length: 8 }, (_, i) => (slot + i) % 96);
+      const lvl = t && todAvg ? t[0] / todAvg : null;
+      $('#esNow', el).innerHTML = t ? `<p class="es-say">${lvl > 1.4 ? '<b class="dn">Sehr aktive Zeit</b>' : lvl > 1.05 ? '<b class="warn">Aktive Zeit</b>' : lvl < .7 ? '<b class="mut">Ruhige Zeit</b>' : '<b>Normale Zeit</b>'} – in diesem 15-Min.-Fenster bewegt sich ${S.id} im Schnitt <b>${P(S.id, t[0])}</b> (Hoch–Tief), ${num(lvl * 100, 0)} % vom Tagesdurchschnitt.</p>
+        <div class="es-mini">${nextSlots.map(s => { const x = d.tod[s]; const h = x ? Math.min(100, x[0] / Math.max(...d.tod.map(q => q?.[0] || 0)) * 100) : 0; return `<div title="${hhmm(s * 15)}: Ø ${x ? P(S.id, x[0]) : '–'}"><i style="height:${h}%" class="${s === slot ? 'on' : ''}"></i><small>${hhmm(s * 15)}</small></div>`; }).join('')}</div>` : '<p class="note">In diesem Zeitfenster wird kaum gehandelt (Markt meist geschlossen).</p>';
+      // Nächster Termin
+      if (!nx) $('#esNx', el).innerHTML = '<p class="note">Kein Termin hinterlegt.</p>';
+      else {
+        const k = nx.list[0].kind, rows = rx.rows;
+        const cd = () => { const s = nx.t - Date.now() / 1000; $('#esCd', el) && ($('#esCd', el).textContent = s > 0 ? (s > 86400 ? `in ${Math.floor(s / 86400)} T. ${Math.floor(s % 86400 / 3600)} Std.` : `in ${Math.floor(s / 3600)} Std. ${Math.floor(s % 3600 / 60)} Min.`) : 'läuft'); };
+        cd(); tick = setInterval(cd, 30000);
+        $('#esNx', el).innerHTML = `<p class="es-say"><b>${nx.list.map(e => esc(KN[e.kind])).join(' + ')}</b> · ${bTime(nx.t)} Uhr</p>
+          <table class="dm-tbl"><thead><tr><th>Nach</th><th class="r">Ø Ausschlag</th><th class="r">Median</th><th class="r">aufwärts</th></tr></thead><tbody>${rows.filter(x => [1, 5, 15, 60].includes(x.h)).map(x => `<tr><td>${x.h} Min.</td><td class="r">±${P(S.id, x.absAvg)}</td><td class="r">±${P(S.id, x.absMed)}</td><td class="r">${x.upPct != null ? num(x.upPct, 0) + ' %' : '–'}</td></tr>`).join('')}</tbody></table>
+          <p class="note">${S.id}, letzte 2 Jahre, ${rx.n} ${k}-Termine. Ø größter Ausschlag in der ersten Stunde: <b>${P(S.id, rx.mfe)}</b> Punkte. Richtung nach 5 Min. hielt bis 60 Min. in <b>${rx.hold != null ? num(rx.hold, 0) : '–'} %</b> der Fälle.</p>
+          <button class="btn sm" id="esGoN">Alle ${k}-Reaktionen ansehen</button>`;
+        $('#esGoN', el).onclick = () => { S.kind = k; S.tab = 'news'; $$('#esT button', el).forEach(x => x.classList.toggle('on', x.dataset.t === 'news')); save(); render(); };
+      }
+    };
+
+    /* ---------- News-Reaktion ---------- */
+    const news = (B, d) => {
+      const R = NH.reaction(d, S.kind, { pct: S.pct, years: S.years });
+      const f = v => v == null ? '–' : S.pct ? num(v, 2) + ' %' : P(S.id, v);
+      B.innerHTML = `<div class="card es-bar"><div class="seg" id="esK">${Object.keys(KN).map(k => `<button data-k="${k}" class="${k === S.kind ? 'on' : ''}">${k}</button>`).join('')}</div>
+        <div class="seg" id="esY">${[[0, 'Seit 2020'], [3, '3 Jahre'], [1, '12 Monate']].map(([k, n]) => `<button data-y="${k}" class="${k === S.years ? 'on' : ''}">${n}</button>`).join('')}</div>
+        <div class="seg" id="esU"><button data-u="1" class="${S.pct ? 'on' : ''}">%</button><button data-u="0" class="${!S.pct ? 'on' : ''}">Punkte</button></div></div>
+        <div class="grid g2 es-g" style="margin-top:16px"><div class="card"><h3>Kursverlauf nach dem Termin <span class="sp"></span><small>${R.n} × ${esc(KN[S.kind])}</small></h3><div id="esFan"></div><p class="note">Jede Linie = ein Termin (grün = nach 60 Min. höher), dick = Median. Start = Schlusskurs der Minute vor der Veröffentlichung.</p></div>
+        <div class="card"><h3>Kennzahlen</h3><div class="es-kpis">
+          <div><b>${f(R.rows.find(x => x.h === 15)?.absMed)}</b><span>Median-Ausschlag 15 Min.</span></div>
+          <div><b>${f(R.mfe)}</b><span>Ø größte Bewegung 1. Stunde</span></div>
+          <div><b>${R.hold != null ? num(R.hold, 0) + ' %' : '–'}</b><span>Richtung 5 → 60 Min. hält</span></div></div>
+          <table class="dm-tbl" style="margin-top:12px"><thead><tr><th>Nach</th><th class="r">Ø |Bewegung|</th><th class="r">Median</th><th class="r">aufwärts</th><th class="r">n</th></tr></thead><tbody>${R.rows.map(x => `<tr><td>${x.h} Min.</td><td class="r">${f(x.absAvg)}</td><td class="r">${f(x.absMed)}</td><td class="r">${x.upPct != null ? num(x.upPct, 0) + ' %' : '–'}</td><td class="r">${x.n}</td></tr>`).join('')}</tbody></table>
+          ${R.spanAdr != null ? `<p class="note">Die erste Stunde nach dem Termin hatte im Schnitt eine Spanne von <b>${num(R.spanAdr, 0)} %</b> der normalen Tagesspanne (ADR 14).</p>` : ''}</div></div>
+        <div class="card" style="margin-top:16px"><h3>Die letzten Termine</h3><div class="scroll"><table class="dm-tbl"><thead><tr><th>Datum</th>${d.hz.map(h => `<th class="r">${h} Min.</th>`).join('')}<th class="r">Max ↑</th><th class="r">Max ↓</th></tr></thead><tbody>${R.E.slice().reverse().slice(0, 40).map(e => { const u = v => v == null ? null : S.pct ? v / e.p0 * 100 : v; return `<tr><td>${bTime(e.t)}</td>${e.mv.map(v => `<td class="r ${J.cls(v)}">${v == null ? '–' : f(u(v))}</td>`).join('')}<td class="r up">${f(u(e.up))}</td><td class="r dn">${f(u(e.dn))}</td></tr>`; }).join('')}</tbody></table></div></div>`;
+      $$('#esK button', el).forEach(b => b.onclick = () => { S.kind = b.dataset.k; news(B, d); });
+      $$('#esY button', el).forEach(b => b.onclick = () => { S.years = +b.dataset.y; news(B, d); });
+      $$('#esU button', el).forEach(b => b.onclick = () => { S.pct = b.dataset.u === '1'; news(B, d); });
+      // Fächer-Diagramm
+      const X = [0, ...d.hz], W = 640, H = 300, pl = 54, pr = 14, pt = 12, pb = 26;
+      const paths = R.E.map(e => [0, ...e.mv.map(v => v == null ? null : S.pct ? v / e.p0 * 100 : v)]);
+      const vals = paths.flat().filter(v => v != null); if (!vals.length) { $('#esFan', el).innerHTML = '<p class="note">Keine Daten im Zeitraum.</p>'; return; }
+      const lim = Math.max(Math.abs(Math.min(...vals)), Math.abs(Math.max(...vals))) * 1.05 || 1;
+      const xs = i => pl + Math.sqrt(X[i] / 120) * (W - pl - pr), ys = v => pt + (lim - v) / (2 * lim) * (H - pt - pb);
+      const medP = X.map((_, i) => med(paths.map(p => p[i])));
+      const q = (p, w, cls) => `<polyline points="${p.map((v, i) => v == null ? '' : xs(i) + ',' + ys(v)).filter(Boolean).join(' ')}" class="${cls}" stroke-width="${w}"/>`;
+      $('#esFan', el).innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="es-svg">${[-1, -.5, 0, .5, 1].map(k => `<line x1="${pl}" x2="${W - pr}" y1="${ys(k * lim)}" y2="${ys(k * lim)}" class="es-gl${k === 0 ? ' z' : ''}"/><text x="${pl - 6}" y="${ys(k * lim) + 4}" text-anchor="end" class="es-tx">${S.pct ? num(k * lim, 2) + '%' : num(k * lim, 0)}</text>`).join('')}
+        ${X.map((x, i) => `<text x="${xs(i)}" y="${H - 6}" text-anchor="middle" class="es-tx">${x}'</text>`).join('')}
+        ${paths.map(p => q(p, 1, (p[5] ?? p[4] ?? 0) >= 0 ? 'es-fu' : 'es-fd')).join('')}${q(medP, 3, 'es-fm')}</svg>`;
+    };
+
+    /* ---------- Tageszeiten ---------- */
+    const zeit = (B, d) => {
+      const now = Date.now() / 1000, slot = Math.floor(((now + Core.tzOffset(now, 'Europe/Berlin') * 60) % 86400) / 900);
+      const top = d.tod.map((x, i) => [i, x?.[0] || 0]).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      const bands = [{ a: 0, b: 36, n: 'Asien', c: '#8b6cff' }, { a: 36, b: 62, n: 'London', c: '#0a84ff' }, { a: 62, b: 88, n: 'New York', c: '#1f9d74' }];
+      const hl = d.hl, mxH = Math.max(...hl.hi, ...hl.lo) || 1;
+      B.innerHTML = `<div class="card"><h3>Wie stark sich ${S.id} bewegt – nach Uhrzeit <span class="sp"></span><small>Ø Hoch–Tief je 15 Min. · Berliner Zeit · letzte 250 Tage</small></h3>
+        ${svgBars(d.tod.map(x => x?.[0] ?? null), { h: 200, hi: slot, bands, ticks: Array.from({ length: 13 }, (_, i) => [i * 8, hhmm(i * 120)]), tip: (i, v) => `${hhmm(i * 15)}–${hhmm(i * 15 + 15)}: Ø ${P(S.id, v)}` })}
+        <div class="row" style="margin-top:8px">${top.map(([i, v]) => `<span class="chip">${hhmm(i * 15)} Uhr · Ø ${P(S.id, v)}</span>`).join('')}</div>
+        <p class="note">Die aktivsten Fenster zeigen, wann Setups am meisten Raum haben – und wann Stops am ehesten abgeholt werden. Die senkrechte Linie ist jetzt.</p></div>
+        <div class="grid g2 es-g" style="margin-top:16px"><div class="card"><h3>Wann entsteht das Tageshoch / -tief? <span class="sp"></span><small>Stunde (Berlin), ${hl.n} Tage</small></h3>
+          <div class="es-hl">${hl.hi.map((h, i) => `<div title="${String(i).padStart(2, '0')}:00 – Hoch ${h}×, Tief ${hl.lo[i]}×"><i class="u" style="height:${h / mxH * 100}%"></i><i class="d" style="height:${hl.lo[i] / mxH * 100}%"></i><small>${i % 3 ? '' : String(i).padStart(2, '0')}</small></div>`).join('')}</div>
+          <div class="row note"><span><i class="es-key u"></i> Tageshoch</span><span><i class="es-key d"></i> Tagestief</span></div>
+          <p class="note">${(() => { const tot = hl.n; const s = (a, b) => hl.hi.slice(a, b).reduce((x, y) => x + y, 0) + hl.lo.slice(a, b).reduce((x, y) => x + y, 0); const ny = S.id === 'GER40' ? s(9, 11) : s(15, 17); return S.id === 'GER40' ? `${num(ny / (2 * tot) * 100, 0)} % aller Tageshochs/-tiefs entstehen zwischen 9 und 11 Uhr.` : `${num(ny / (2 * tot) * 100, 0)} % aller Tageshochs/-tiefs entstehen zwischen 15 und 17 Uhr (US-Eröffnung).`; })()}</p></div>
+          <div class="card"><h3>Wochentage <span class="sp"></span><small>alle Jahre</small></h3><table class="dm-tbl"><thead><tr><th>Tag</th><th class="r">Ø Spanne</th><th class="r">Ø Rendite</th><th class="r">grün</th><th class="r">Tage</th></tr></thead><tbody>${[1, 2, 3, 4, 5].map(i => { const w = d.wd[i]; return w ? `<tr><td>${['So', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Sa'][i]}</td><td class="r">${P(S.id, w[1])}</td><td class="r ${J.cls(w[2])}">${num(w[2], 2)} %</td><td class="r">${num(w[3], 0)} %</td><td class="r">${w[0]}</td></tr>` : ''; }).join('')}</tbody></table><p class="note">Session-Tage (${S.id === 'GER40' ? 'Kalendertag' : '18:00–17:00 New York'}), Rendite = Eröffnung → Schluss.</p></div></div>`;
+    };
+
+    /* ---------- Saison ---------- */
+    const saison = (B, d) => {
+      const years = Object.keys(d.mon).sort(), M = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+      const curY = String(new Date().getFullYear()), curM = new Date().getMonth();
+      const col = Array.from({ length: 12 }, (_, m) => years.filter(y => !(y === curY && m === curM)).map(y => d.mon[y][m]?.[0]).filter(v => v != null));
+      const mx = Math.max(...years.flatMap(y => d.mon[y].map(v => Math.abs(v?.[0] || 0)))) || 1;
+      const cell = v => v == null ? '<td class="es-hm"></td>' : `<td class="es-hm" style="--a:${Math.min(1, Math.abs(v) / mx * 1.6)};--c:${v >= 0 ? 'var(--up)' : 'var(--dn)'}">${num(v, 1)}</td>`;
+      B.innerHTML = `<div class="card"><h3>Monatsrenditen ${S.id} <span class="sp"></span><small>Eröffnung erster bis Schluss letzter Handelstag, in %</small></h3><div class="scroll"><table class="es-hmt"><thead><tr><th></th>${M.map((m, i) => `<th class="${i === curM ? 'cur' : ''}">${m}</th>`).join('')}<th>Jahr</th></tr></thead><tbody>
+        ${years.map(y => { const yr = d.mon[y].reduce((a, v) => v ? a * (1 + v[0] / 100) : a, 1); return `<tr><th>${y}${y === curY ? '*' : ''}</th>${d.mon[y].map(v => cell(v?.[0])).join('')}<td class="es-yr ${J.cls(yr - 1)}">${num((yr - 1) * 100, 1)}</td></tr>`; }).join('')}
+        <tr class="es-sum"><th>Ø</th>${col.map(a => cell(avg(a))).join('')}<td></td></tr>
+        <tr class="es-sum"><th>grün</th>${col.map(a => `<td>${a.length ? num(a.filter(v => v > 0).length / a.length * 100, 0) + ' %' : ''}</td>`).join('')}<td></td></tr></tbody></table></div>
+        <p class="note">* laufendes Jahr, laufender Monat ist noch nicht abgeschlossen und fließt nicht in Ø/grün ein. ${years.length} Jahre sind eine kleine Stichprobe – Saisonalität ist ein Hintergrund-Faktor, kein Signal.</p></div>
+        <div class="card" style="margin-top:16px"><h3>Diesen Monat (${M[curM]}) in der Vergangenheit</h3><div class="es-kpis"><div><b class="${J.cls(avg(col[curM]))}">${col[curM].length ? num(avg(col[curM]), 2) + ' %' : '–'}</b><span>Ø Rendite</span></div><div><b>${col[curM].length ? num(col[curM].filter(v => v > 0).length / col[curM].length * 100, 0) + ' %' : '–'}</b><span>Jahre im Plus</span></div><div><b>${col[curM].length ? num(Math.min(...col[curM]), 1) + ' / ' + num(Math.max(...col[curM]), 1) + ' %' : '–'}</b><span>schlechtester / bester</span></div></div></div>`;
+    };
+
+    render();
+    return () => offs.forEach(f => { try { f(); } catch { } });
+  };
+
+  /* Für Jarvis: kompakte Zusammenfassung (echte Zahlen) */
+  NH.ctx = async (id = 'NAS100') => {
+    const d = await NH.get(id); const out = { markt: id, quelle: d.src, tagesspanne: d.rng, wochentage: d.wd.map((w, i) => w && { tag: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][i], tage: w[0], spanne: w[1], rendite_pct: w[2], gruen_pct: w[3] }).filter(Boolean), reaktion_2j: {} };
+    for (const k of ['CPI', 'NFP', 'FOMC']) { const r = NH.reaction(d, k, { years: 2 }); out.reaktion_2j[k] = { termine: r.n, median_15min_punkte: r.rows.find(x => x.h === 15)?.absMed, avg_max_1h_punkte: r.mfe, richtung_haelt_pct: r.hold }; }
+    const top = d.tod.map((x, i) => [i, x?.[0] || 0]).sort((a, b) => b[1] - a[1]).slice(0, 5); out.aktivste_15min_berlin = top.map(([i, v]) => ({ uhr: hhmm(i * 15), avg_spanne: v }));
+    try { const a = await J.getJSON(`agg/${id}-5m.json`); const lv = NH.levels(id, a.c); if (lv) out.levels = { stand: new Date(lv.lastT * 1000).toISOString(), letzter: lv.last, liste: lv.levels.map(x => ({ name: x.name, preis: x.v })) }; } catch { }
+    return out;
+  };
+
+  /* Für News Intelligence: historische Reaktion auf einen Kalender-Termin (Forex-Factory-Titel → Art) */
+  NH.kindOf = title => /CPI/i.test(title) ? 'CPI' : /Non-Farm|NFP/i.test(title) ? 'NFP' : /Federal Funds Rate|FOMC Statement/i.test(title) ? 'FOMC' : null;
 }
 
 /* Demo-Trades — deine echten Demo-/Paper-Trades (z. B. TradingView Paper Trading) importieren, eintragen und auswerten.
@@ -13508,7 +13820,7 @@ V.copilot = el => {
   const spark = (vals, col) => { const m = Math.max(1, ...vals); return `<div class="bs-bars">${vals.map(v => `<i style="height:${Math.max(6, v / m * 100)}%;background:${col}"></i>`).join('')}</div>`; };
   const weeks = (times, n = 8) => { const now = Date.now() / 1000, out = new Array(n).fill(0); for (const t of times) { if (!t) continue; const k = Math.floor((now - t) / 604800); if (k >= 0 && k < n) out[n - 1 - k]++; } return out; };
   const AREAS = () => J.NAV_ALL;
-  J.NAV_ALL = [['Markt', [['markt', 'Marktüberblick'], ['briefing', 'Morning Briefing'], ['explorer', 'Markt-Explorer'], ['charts', 'Charts & Replay'], ['news', 'News Intelligence'], ['makro', 'Makroökonomie'], ['earnings', 'Quartalszahlen']]], ['Handel', [['desk', 'Handels-Desk'], ['funded', 'Funded-Tracker'], ['demo', 'Live-Trades'], ['livestats', 'Live-Statistik'], ['journal', 'Journal'], ['stats', 'Statistik'], ['risk', 'Risk Command']]], ['Research', [['backtests', 'Backtests'], ['analyse', 'Analyse'], ['strategien', 'Strategien'], ['quant', 'Quant Lab'], ['regime', 'Marktregime'], ['research', 'Research Desk'], ['copilot', 'Intelligence Copilot']]], ['Wissen & Fortschritt', [['start', 'Dashboard'], ['handbuch', 'Handbuch'], ['tradingview', 'TradingView'], ['pass', 'Pass'], ['shop', 'Shop']]]];
+  J.NAV_ALL = [['Markt', [['markt', 'Marktüberblick'], ['briefing', 'Morning Briefing'], ['explorer', 'Markt-Explorer'], ['charts', 'Charts & Replay'], ['news', 'News Intelligence'], ['makro', 'Makroökonomie'], ['earnings', 'Quartalszahlen'], ['edge', 'Markt-Statistik']]], ['Handel', [['desk', 'Handels-Desk'], ['funded', 'Funded-Tracker'], ['demo', 'Live-Trades'], ['livestats', 'Live-Statistik'], ['journal', 'Journal'], ['stats', 'Statistik'], ['risk', 'Risk Command']]], ['Research', [['backtests', 'Backtests'], ['analyse', 'Analyse'], ['strategien', 'Strategien'], ['quant', 'Quant Lab'], ['regime', 'Marktregime'], ['research', 'Research Desk'], ['copilot', 'Intelligence Copilot']]], ['Wissen & Fortschritt', [['start', 'Dashboard'], ['handbuch', 'Handbuch'], ['tradingview', 'TradingView'], ['pass', 'Pass'], ['shop', 'Shop']]]];
   const panel = (which, area) => {
     const p = el()?.querySelector('#bsPanel'); if (!p) return;
     if (!which || (p.dataset.k === which && which !== 'area' && !p.hidden)) { p.hidden = true; p.dataset.k = ''; return; }
@@ -13778,7 +14090,7 @@ function closeModal(sel) {
 }
 function getPath(o, p) { return p.split('.').reduce((a, k) => (a == null ? a : a[k]), o); }
 function setPath(o, p, v) { const ks = p.split('.'); let a = o; for (let i = 0; i < ks.length - 1; i++) a = a[ks[i]]; a[ks[ks.length - 1]] = v; }
-const JT_VIEWS = ['markt', 'briefing', 'explorer', 'news', 'makro', 'desk', 'funded', 'demo', 'livestats', 'earnings', 'risk', 'quant', 'regime', 'research', 'copilot'];
+const JT_VIEWS = ['markt', 'briefing', 'explorer', 'news', 'makro', 'desk', 'funded', 'demo', 'livestats', 'earnings', 'edge', 'risk', 'quant', 'regime', 'research', 'copilot'];
 const VIEWS = ['start', 'charts', 'journal', 'backtests', 'stats', 'analyse', 'strategien', 'pass', 'shop', 'handbuch', 'tradingview'].concat(JT_VIEWS);
 const MORE_VIEWS = ['strategien', 'pass', 'shop', 'handbuch', 'tradingview'].concat(JT_VIEWS);
 

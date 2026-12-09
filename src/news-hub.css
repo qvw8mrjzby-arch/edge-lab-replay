@@ -171,3 +171,6 @@
 .dz-nh-i span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dz-nh-i small{color:var(--muted);font-size:11px;white-space:nowrap}
 .dz-nh-d{width:7px;height:7px;border-radius:50%;background:#56d6be}.dz-nh-d.beob{background:#ffb84d}.dz-nh-d.krit{background:#ff4d5e}
+.jt .nh-hist{display:block;margin:-4px 0 6px 62px;font-size:11px;color:var(--acc);text-decoration:none}
+.jt .nh-hist:hover{text-decoration:underline}
+.jt .nh-more-n{font-style:normal;font-size:10.5px;font-weight:600;color:var(--mut);padding:1px 6px;border-radius:99px;background:color-mix(in srgb,var(--ink) 6%,transparent)}

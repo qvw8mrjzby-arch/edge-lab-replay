@@ -3,7 +3,7 @@
 // Format je Datei: Kopfzeile "t,o,h,l,c,v", t = Unix-Sekunden (UTC, Kerzen-Start).
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync, rmSync } from 'node:fs';
-import { gzipSync } from 'node:zlib';
+import { gzipSync, gunzipSync } from 'node:zlib';
 import path from 'node:path';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
@@ -34,15 +34,15 @@ function nextMonth(ym) { let [y, m] = ym.split('-').map(Number); m++; if (m > 12
 function decimalsOf(t) { const s = String(t); const i = s.indexOf('.'); return i < 0 ? 0 : s.length - i - 1; }
 function round(p, tick) { return (Math.round(p / tick) * tick).toFixed(decimalsOf(tick)); }
 
-function download(inst, ym) {
+function download(inst, ym, fromDay) {
   rmSync(TMP, { recursive: true, force: true }); mkdirSync(TMP, { recursive: true });
-  const from = ym + '-01', to = nextMonth(ym) + '-01';
+  const from = fromDay || ym + '-01', to = nextMonth(ym) + '-01';
   execFileSync(BIN, ['-i', inst.duka, '-from', from, '-to', to, '-t', 'm1', '-f', 'csv', '-v', '-vu', 'units',
     '-dir', TMP, '-fn', 'out', '-bs', '15', '-bp', '250', '-r', '4', '-re', '-fr', '-rp', '1500', '-s'], { stdio: ['ignore', 'ignore', 'inherit'], timeout: 20 * 60000 });
   const f = readdirSync(TMP).find((x) => x.endsWith('.csv'));
   if (!f) return null;
   const lines = readFileSync(path.join(TMP, f), 'utf8').split(/\r?\n/);
-  const startS = Date.parse(from + 'T00:00:00Z') / 1000, endS = Date.parse(to + 'T00:00:00Z') / 1000;
+  const startS = Date.parse(from + 'T00:00:00Z') / 1000, endS = Math.min(Date.parse(to + 'T00:00:00Z') / 1000, Math.floor(Date.now() / 1000 / 60) * 60);
   const rows = ['t,o,h,l,c,v'];
   let last = -1;
   for (let i = 1; i < lines.length; i++) {
@@ -82,7 +82,23 @@ for (const inst of INSTRUMENTS) {
   mkdirSync(dir, { recursive: true });
   for (const ym of order) {
     const file = path.join(dir, ym + '.csv.gz');
-    const fresh = refreshDue && (ym === current || ym === prev); // laufende Monate einmal täglich neu holen
+    const fresh = refreshDue && (ym === current || ym === prev); // laufende Monate einmal täglich komplett neu holen
+    if (existsSync(file) && !fresh && ym === current) {
+      // Laufender Monat: bei jedem Lauf nur die neuesten Tage nachladen und anhängen (Archiv bleibt aktuell statt bis zu 20 Std. alt)
+      if (Date.now() - t0 > BUDGET_MS) { stopped = true; break; }
+      try {
+        const old = gunzipSync(readFileSync(file)).toString('utf8').trimEnd().split('\n');
+        const lastT = +old[old.length - 1].split(',')[0];
+        if (lastT > 0) {
+          const d = new Date((lastT - 86400) * 1000), fromDay = d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate());
+          const csv = download(inst, ym, fromDay < ym + '-01' ? ym + '-01' : fromDay);
+          const add = csv ? csv.trimEnd().split('\n').slice(1).filter((l) => +l.split(',')[0] > lastT) : [];
+          if (add.length) { writeFileSync(file, gzipSync(old.concat(add).join('\n') + '\n', { level: 9 })); console.log(inst.id, ym, '+' + add.length, 'neue Kerzen'); }
+          else console.log(inst.id, ym, 'keine neuen Kerzen');
+        }
+      } catch (e) { console.log(inst.id, ym, 'Nachladen fehlgeschlagen:', e.message.split('\n')[0]); }
+      continue;
+    }
     if (existsSync(file) && !fresh) continue;
     if (Date.now() - t0 > BUDGET_MS) { stopped = true; break; }
     try {

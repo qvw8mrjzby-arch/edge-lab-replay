@@ -500,17 +500,28 @@
       });
     };
 
-    /* Termine mit Countdown */
+    /* Termine mit Countdown + historische Reaktion (Markt-Statistik) */
+    let edgeNQ = null;
+    if (window.EdgeStats) EdgeStats.get('NAS100').then(d => { edgeNQ = d; if (S.cal) renderCal(); }).catch(() => { });
+    const histLine = e => {
+      if (!edgeNQ || e.country !== 'USD' || !window.EdgeStats) return '';
+      const k = [e.title, ...(e.more || [])].map(EdgeStats.kindOf).find(Boolean); if (!k) return '';
+      const r = EdgeStats.reaction(edgeNQ, k, { years: 2 }); const x = r.rows.find(q => q.h === 15); if (!x?.n) return '';
+      return `<a class="nh-hist" href="#edge">📊 NAS100 bei ${k} (2 J.): Median ±${num(x.absMed, 0)} Pkt in 15 Min., größter Ausschlag 1. Std. Ø ${num(r.mfe, 0)} Pkt</a>`;
+    };
     const renderCal = () => {
       const c = S.cal; if (!c) { $('#nhCal', el).innerHTML = '<p class="note">Der Kalender entsteht mit der GitHub-Aktion „Marktdaten für Jarvis“.</p>'; return; }
       const now = Date.now();
-      const ev = (c.events || []).filter(e => (e.impact === 'High' || e.impact === 'Medium') && Date.parse(e.date) > now - 30 * 6e4).sort((a, b) => Date.parse(a.date) - Date.parse(b.date)).slice(0, 8);
+      // Wichtig für NAS100/DAX/Gold: alle High-Termine, Medium nur USD/EUR; gleiche Zeit + Land = eine Zeile
+      const raw = (c.events || []).filter(e => (e.impact === 'High' || (e.impact === 'Medium' && (e.country === 'USD' || e.country === 'EUR'))) && Date.parse(e.date) > now - 30 * 6e4).sort((a, b) => Date.parse(a.date) - Date.parse(b.date) || (a.impact === 'High' ? -1 : 1));
+      const ev = []; for (const e of raw) { const g = ev.find(x => x.date === e.date && x.country === e.country); if (g) { g.more.push(e.title); if (e.impact === 'High') g.impact = 'High'; if (!g.forecast && e.forecast) { g.forecast = e.forecast; g.previous = e.previous; } } else ev.push({ ...e, more: [] }); }
+      ev.splice(9);
       $('#nhCalS', el).textContent = (c.source || '') + ' · ' + J.dt(Date.parse(c.updated));
       const cd = ms => { if (ms <= 0) return 'läuft'; const m = Math.floor(ms / 6e4), h = Math.floor(m / 60), d = Math.floor(h / 24); return d ? `in ${d} T. ${h % 24} Std.` : h ? `in ${h} Std. ${m % 60} Min.` : `in ${m} Min.`; };
       const nextHigh = ev.find(e => e.impact === 'High');
       const warn = nextHigh && Date.parse(nextHigh.date) - now < 45 * 6e4 && Date.parse(nextHigh.date) - now > -15 * 6e4;
       $('#nhCal', el).innerHTML = (warn ? `<div class="nh-warn">⚠ <b>${esc(nextHigh.country)} ${esc(nextHigh.title)}</b> ${cd(Date.parse(nextHigh.date) - now)} – hohe Volatilität möglich, Spreads/Slippage beachten.</div>` : '') + (ev.length ? ev.map(e => { const t = Date.parse(e.date); const d = new Date(t);
-        return `<div class="nh-ev ${e.impact === 'High' ? 'hi' : ''}"><div class="nh-evt"><b>${d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' })}</b><small>${d.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'Europe/Berlin' })}</small></div><div class="nh-evm"><span>${FLAG[e.country] || ''} ${esc(e.title)}</span><small>${e.actual ? `Ist <b>${esc(e.actual)}</b> · ` : ''}${e.forecast ? 'Prognose ' + esc(e.forecast) + ' · ' : ''}${e.previous ? 'Vorher ' + esc(e.previous) : ''}</small></div><span class="nh-cd" data-t="${t}">${cd(t - now)}</span></div>`; }).join('') : '<p class="note">Keine wichtigen Termine in den nächsten Tagen.</p>');
+        return `<div class="nh-ev ${e.impact === 'High' ? 'hi' : ''}"><div class="nh-evt"><b>${d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' })}</b><small>${d.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'Europe/Berlin' })}</small></div><div class="nh-evm"><span title="${esc([e.title, ...e.more].join(' · '))}">${FLAG[e.country] || ''} ${esc(e.title)}${e.more.length ? ` <em class="nh-more-n">+${e.more.length}</em>` : ''}</span><small>${e.actual ? `Ist <b>${esc(e.actual)}</b> · ` : ''}${e.forecast ? 'Prognose ' + esc(e.forecast) + ' · ' : ''}${e.previous ? 'Vorher ' + esc(e.previous) : ''}</small></div><span class="nh-cd" data-t="${t}">${cd(t - now)}</span></div>${histLine(e)}`; }).join('') : '<p class="note">Keine wichtigen Termine in den nächsten Tagen.</p>');
     };
     const calTimer = setInterval(() => { if (!document.hidden && S.cal) renderCal(); }, 30000); offs.push(() => clearInterval(calTimer));
 
