@@ -58,6 +58,29 @@ function download(inst, ym, fromDay) {
   return rows.length > 1 ? rows.join('\n') + '\n' : null;
 }
 
+/* Tick-Nachschub für die letzten Stunden: Dukascopy stellt 1-Minuten-Tagesdateien erst verspätet bereit,
+   Tick-Stundendateien schon nach ca. 1 Std. → Ticks (Bid) selbst zu Minuten bündeln. Beim täglichen Komplett-Abruf
+   werden diese Minuten durch die offiziellen ersetzt. */
+function tickBars(inst, fromDay, afterT) {
+  rmSync(TMP, { recursive: true, force: true }); mkdirSync(TMP, { recursive: true });
+  execFileSync(BIN, ['-i', inst.duka, '-from', fromDay, '-to', 'now', '-t', 'tick', '-f', 'csv', '-v', '-vu', 'units',
+    '-dir', TMP, '-fn', 'tick', '-bs', '10', '-bp', '300', '-r', '3', '-fr', '-rp', '1500', '-s'], { stdio: ['ignore', 'ignore', 'inherit'], timeout: 15 * 60000 });
+  const f = readdirSync(TMP).find((x) => x.endsWith('.csv')); if (!f) return [];
+  const lines = readFileSync(path.join(TMP, f), 'utf8').split(/\r?\n/);
+  const head = lines[0].split(',').map((x) => x.trim().toLowerCase());
+  const iT = head.indexOf('timestamp'), iB = head.findIndex((x) => x.startsWith('bidprice')), iV = head.findIndex((x) => x.startsWith('bidvolume'));
+  if (iT < 0 || iB < 0) return [];
+  const nowMin = Math.floor(Date.now() / 60000) * 60;
+  const bars = new Map();
+  for (let i = 1; i < lines.length; i++) {
+    const c = lines[i].split(','); if (c.length <= iB) continue;
+    const t = Math.floor(+c[iT] / 60000) * 60, p = +c[iB], v = iV >= 0 ? +c[iV] || 0 : 0;
+    if (!(t > afterT) || t >= nowMin || !Number.isFinite(p)) continue; // nur abgeschlossene Minuten nach der letzten Kerze
+    const b = bars.get(t); if (!b) bars.set(t, [t, p, p, p, p, v]); else { b[2] = Math.max(b[2], p); b[3] = Math.min(b[3], p); b[4] = p; b[5] += v; }
+  }
+  return [...bars.values()].sort((a, b) => a[0] - b[0]).map((b) => [b[0], round(b[1], inst.tick), round(b[2], inst.tick), round(b[3], inst.tick), round(b[4], inst.tick), Math.round(b[5])].join(','));
+}
+
 const months = monthsFrom(START);
 const current = months[months.length - 1];
 const prev = months[months.length - 2];
@@ -93,7 +116,15 @@ for (const inst of INSTRUMENTS) {
           const d = new Date((lastT - 86400) * 1000), fromDay = d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate());
           const csv = download(inst, ym, fromDay < ym + '-01' ? ym + '-01' : fromDay);
           const add = csv ? csv.trimEnd().split('\n').slice(1).filter((l) => +l.split(',')[0] > lastT) : [];
-          if (add.length) { writeFileSync(file, gzipSync(old.concat(add).join('\n') + '\n', { level: 9 })); console.log(inst.id, ym, '+' + add.length, 'neue Kerzen'); }
+          let rows = old.concat(add); let lastNew = add.length ? +add[add.length - 1].split(',')[0] : lastT;
+          if (Date.now() / 1000 - lastNew > 90 * 60) {
+            try {
+              const d2 = new Date(lastNew * 1000), day2 = d2.getUTCFullYear() + '-' + pad(d2.getUTCMonth() + 1) + '-' + pad(d2.getUTCDate());
+              const tk = tickBars(inst, day2 < ym + '-01' ? ym + '-01' : day2, lastNew).filter((l) => l.startsWith('1') && +l.split(',')[0] < Date.parse(nextMonth(ym) + '-01T00:00:00Z') / 1000);
+              if (tk.length) { rows = rows.concat(tk); console.log(inst.id, ym, '+' + tk.length, 'Minuten aus Ticks'); }
+            } catch (e) { console.log(inst.id, 'Tick-Nachschub fehlgeschlagen:', e.message.split('\n')[0]); }
+          }
+          if (rows.length > old.length) { writeFileSync(file, gzipSync(rows.join('\n') + '\n', { level: 9 })); console.log(inst.id, ym, '+' + add.length, 'neue Kerzen (1m)'); }
           else console.log(inst.id, ym, 'keine neuen Kerzen');
         }
       } catch (e) { console.log(inst.id, ym, 'Nachladen fehlgeschlagen:', e.message.split('\n')[0]); }
