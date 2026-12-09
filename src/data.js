@@ -355,6 +355,8 @@ const NewSess = {
     App.renderStratSelects();
     $('#nsStrat').value = App.strategies.some((s) => s.name === App.settings.ticket.setup) ? App.settings.ticket.setup : '';
     $('#nsStart').value = S.start; $('#nsBlind').checked = S.blind !== false;
+    $('#nsKind').value = S.kind || 'all'; $('#nsKindHint').hidden = (S.kind || 'all') === 'all';
+    $('#nsKind').onchange = () => { $('#nsKindHint').hidden = $('#nsKind').value === 'all'; };
     $$('input[name="nsWhen"]').forEach((r) => { r.checked = r.value === S.when; });
     $('#nsSym').value = S.sym || 'BTCUSDT'; $('#nsBnMarket').value = S.bnMarket || 'spot';
     try { await Archive.loadIndex(); this.fillMarkets(); }
@@ -398,6 +400,7 @@ const NewSess = {
     if (mode === 'ny') return Core.zonedToUtc(y, m, d, 9, 15, 0, 'America/New_York');
     if (mode === 'ldn') return Core.zonedToUtc(y, m, d, 8, 0, 0, 'Europe/London');
     if (mode === 'asia') return Core.zonedToUtc(y, m, d, 9, 0, 0, 'Asia/Tokyo');
+    if (String(mode).startsWith('ev:')) { const [hh, mm] = mode.slice(3).split(':').map(Number); return Core.zonedToUtc(y, m, d, hh, mm, 0, 'America/New_York') - 45 * 60; } /* 45 Min. vor dem Termin */
     return null;
   },
   pickDay(days) { return days[Math.floor(Math.random() * days.length)]; },
@@ -406,7 +409,9 @@ const NewSess = {
     const when = ($$('input[name="nsWhen"]').find((r) => r.checked) || {}).value || 'random';
     const y0 = +$('#nsY0').value, y1 = Math.max(y0, +$('#nsY1').value);
     const start = $('#nsStart').value, blind = $('#nsBlind').checked, strategy = $('#nsStrat').value;
-    Object.assign(S, { market: v, when, y0, y1, start, blind, sym: $('#nsSym').value.trim().toUpperCase() || 'BTCUSDT', bnMarket: $('#nsBnMarket').value });
+    const kind = $('#nsKind').value || 'all';
+    if (kind !== 'all' && !v.startsWith('ar:')) { this.status('News-Tage gibt es nur für Archiv-Märkte (NAS100, US500, US30, GER40, XAUUSD).', 'bad'); return; }
+    Object.assign(S, { market: v, when, y0, y1, start, blind, kind, sym: $('#nsSym').value.trim().toUpperCase() || 'BTCUSDT', bnMarket: $('#nsBnMarket').value });
     App.saveSettings();
     let fixed = null;
     if (when === 'date') {
@@ -469,7 +474,17 @@ const NewSess = {
       const id = v.slice(3);
       await Archive.loadIndex(signal);
       const inst = Archive.inst(id); if (!inst) return { ok: false, msg: 'Markt nicht im Archiv.' };
-      const day = fixed || this.pickDay(Core.tradingDays(inst.months || [], y0, y1, true));
+      const kind = App.settings.newSess.kind || 'all';
+      let days = Core.tradingDays(inst.months || [], y0, y1, true), evOf = null;
+      if (kind !== 'all' && !fixed) {
+        // Tage mit CPI/NFP/FOMC (ET-Datum aus src/econ.js), nur Termine in der Vergangenheit
+        const ev = Econ.events().filter((e) => (kind === 'news' || e.kind === kind) && e.t < Date.now() / 1000 - 86400);
+        const m = new Map(ev.map((e) => [e.y + '-' + e.m + '-' + e.d, e]));
+        days = days.filter((d) => m.has(d.y + '-' + d.m + '-' + d.d)); evOf = (d) => m.get(d.y + '-' + d.m + '-' + d.d);
+        if (!days.length) return { ok: false, msg: 'Keine passenden News-Tage im gewählten Zeitraum.' };
+      }
+      const day = fixed || this.pickDay(days);
+      if (evOf && start === 'random') { const e = evOf(day); start = 'ev:' + e.hh + ':' + e.mm; }
       if (!day) return { ok: false, msg: 'Keine Handelstage im gewählten Zeitraum.' };
       const a = Core.shiftTradingDays(day.y, day.m, day.d, -3, true), b = Core.shiftTradingDays(day.y, day.m, day.d, 2, true);
       const fromT = Date.UTC(a.y, a.m - 1, a.d) / 1000 - 12 * 3600, toT = Date.UTC(b.y, b.m - 1, b.d) / 1000 + 86400;

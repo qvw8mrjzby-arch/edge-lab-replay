@@ -1640,7 +1640,9 @@ button, a, select, input, label, [role="tab"] { touch-action: manipulation; }
       <div class="grid2">
         <label class="fld"><span>Startzeit</span><select id="nsStart"><option value="random">Zufällig</option><option value="ny">New York 9:30 ET (Start 9:15)</option><option value="ldn">London 8:00</option><option value="asia">Asien 9:00 Tokio</option></select></label>
         <label class="fld"><span>Strategie</span><select id="nsStrat" data-strat></select></label>
+        <label class="fld"><span>Tage</span><select id="nsKind"><option value="all">Alle Handelstage</option><option value="news">News-Tage (CPI, NFP, FOMC)</option><option value="CPI">Nur CPI-Tage</option><option value="NFP">Nur NFP-Tage</option><option value="FOMC">Nur Fed-Tage (FOMC)</option></select></label>
       </div>
+      <p class="hint" id="nsKindHint" hidden>News-Tage gibt es nur im Archiv. Bei „Startzeit: Zufällig“ beginnt die Session 45 Min. vor dem Termin – üb den Ablauf vor, während und nach der Veröffentlichung.</p>
       <div class="ck"><label class="ck"><input type="checkbox" id="nsBlind" checked> Datum verstecken (Blind-Modus) – Datum und Wochentag erst nach dem Ende zeigen</label> <button type="button" class="infotip" data-tip="blind"></button></div>
       <p class="hint">Vorlauf für Indikatoren: 3 Handelstage vor dem Starttag, 2 Tage danach (Krypto: Kalendertage).</p>
       <p class="status" id="nsStatus"></p>

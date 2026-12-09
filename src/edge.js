@@ -37,7 +37,7 @@
     return { E, rows, hold, mfe, spanAdr, n: E.length };
   };
 
-  /* Key-Levels aus den 5-Minuten-Kerzen (Archiv, alle 3 Std. aktualisiert) */
+  /* Key-Levels aus den 5-Minuten-Kerzen (Archiv, stündlich aktualisiert) */
   NH.levels = (id, c) => {
     const tz = SESS[id], sh = id === 'GER40' ? 0 : 18;
     const key = t => { const p = lp(t + (sh ? (24 - sh) * 3600 : 0), tz); return p.y * 10000 + p.m * 100 + p.d; };
@@ -88,7 +88,7 @@
       clearInterval(tick); const B = $('#esB', el); B.innerHTML = '<div class="card"><p class="note"><span class="spin"></span> Lade Statistik …</p></div>';
       if (S.tab === 'cot') { $('#esSrc', el).textContent = ''; return cotTab(B); }
       if (S.tab === 'korr') { $('#esSrc', el).textContent = 'Quelle: Tageskerzen aus deinen Marktdaten (Yahoo Finance, stündlich) und dem Archiv. Korrelation der täglichen Renditen (Pearson).'; return korr(B); }
-      let d; try { d = await NH.get(S.id); } catch (e) { B.innerHTML = `<div class="card empty"><b>Statistik noch nicht da</b><span>Sie entsteht mit der GitHub-Aktion „Kursdaten-Archiv aktualisieren“ (alle 3 Std.).</span></div>`; return; }
+      let d; try { d = await NH.get(S.id); } catch (e) { B.innerHTML = `<div class="card empty"><b>Statistik noch nicht da</b><span>Sie entsteht mit der GitHub-Aktion „Kursdaten-Archiv aktualisieren“ (stündlich).</span></div>`; return; }
       $('#esSrc', el).textContent = `Quelle: ${d.src} · ${num(d.days, 0)} Handelstage · berechnet ${J.dt(Date.parse(d.built))}. Vergangene Statistik ist keine Garantie für die Zukunft.`;
       if (S.tab === 'heute') await heute(B, d); else if (S.tab === 'news') news(B, d); else if (S.tab === 'zeit') zeit(B, d); else saison(B, d);
     };

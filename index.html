@@ -3004,7 +3004,9 @@ html.mode-anim, html.mode-anim * { transition: background-color .35s ease, borde
       <div class="grid2">
         <label class="fld"><span>Startzeit</span><select id="nsStart"><option value="random">Zufällig</option><option value="ny">New York 9:30 ET (Start 9:15)</option><option value="ldn">London 8:00</option><option value="asia">Asien 9:00 Tokio</option></select></label>
         <label class="fld"><span>Strategie</span><select id="nsStrat" data-strat></select></label>
+        <label class="fld"><span>Tage</span><select id="nsKind"><option value="all">Alle Handelstage</option><option value="news">News-Tage (CPI, NFP, FOMC)</option><option value="CPI">Nur CPI-Tage</option><option value="NFP">Nur NFP-Tage</option><option value="FOMC">Nur Fed-Tage (FOMC)</option></select></label>
       </div>
+      <p class="hint" id="nsKindHint" hidden>News-Tage gibt es nur im Archiv. Bei „Startzeit: Zufällig“ beginnt die Session 45 Min. vor dem Termin – üb den Ablauf vor, während und nach der Veröffentlichung.</p>
       <div class="ck"><label class="ck"><input type="checkbox" id="nsBlind" checked> Datum verstecken (Blind-Modus) – Datum und Wochentag erst nach dem Ende zeigen</label> <button type="button" class="infotip" data-tip="blind"></button></div>
       <p class="hint">Vorlauf für Indikatoren: 3 Handelstage vor dem Starttag, 2 Tage danach (Krypto: Kalendertage).</p>
       <p class="status" id="nsStatus"></p>
@@ -8449,6 +8451,8 @@ const NewSess = {
     App.renderStratSelects();
     $('#nsStrat').value = App.strategies.some((s) => s.name === App.settings.ticket.setup) ? App.settings.ticket.setup : '';
     $('#nsStart').value = S.start; $('#nsBlind').checked = S.blind !== false;
+    $('#nsKind').value = S.kind || 'all'; $('#nsKindHint').hidden = (S.kind || 'all') === 'all';
+    $('#nsKind').onchange = () => { $('#nsKindHint').hidden = $('#nsKind').value === 'all'; };
     $$('input[name="nsWhen"]').forEach((r) => { r.checked = r.value === S.when; });
     $('#nsSym').value = S.sym || 'BTCUSDT'; $('#nsBnMarket').value = S.bnMarket || 'spot';
     try { await Archive.loadIndex(); this.fillMarkets(); }
@@ -8492,6 +8496,7 @@ const NewSess = {
     if (mode === 'ny') return Core.zonedToUtc(y, m, d, 9, 15, 0, 'America/New_York');
     if (mode === 'ldn') return Core.zonedToUtc(y, m, d, 8, 0, 0, 'Europe/London');
     if (mode === 'asia') return Core.zonedToUtc(y, m, d, 9, 0, 0, 'Asia/Tokyo');
+    if (String(mode).startsWith('ev:')) { const [hh, mm] = mode.slice(3).split(':').map(Number); return Core.zonedToUtc(y, m, d, hh, mm, 0, 'America/New_York') - 45 * 60; } /* 45 Min. vor dem Termin */
     return null;
   },
   pickDay(days) { return days[Math.floor(Math.random() * days.length)]; },
@@ -8500,7 +8505,9 @@ const NewSess = {
     const when = ($$('input[name="nsWhen"]').find((r) => r.checked) || {}).value || 'random';
     const y0 = +$('#nsY0').value, y1 = Math.max(y0, +$('#nsY1').value);
     const start = $('#nsStart').value, blind = $('#nsBlind').checked, strategy = $('#nsStrat').value;
-    Object.assign(S, { market: v, when, y0, y1, start, blind, sym: $('#nsSym').value.trim().toUpperCase() || 'BTCUSDT', bnMarket: $('#nsBnMarket').value });
+    const kind = $('#nsKind').value || 'all';
+    if (kind !== 'all' && !v.startsWith('ar:')) { this.status('News-Tage gibt es nur für Archiv-Märkte (NAS100, US500, US30, GER40, XAUUSD).', 'bad'); return; }
+    Object.assign(S, { market: v, when, y0, y1, start, blind, kind, sym: $('#nsSym').value.trim().toUpperCase() || 'BTCUSDT', bnMarket: $('#nsBnMarket').value });
     App.saveSettings();
     let fixed = null;
     if (when === 'date') {
@@ -8563,7 +8570,17 @@ const NewSess = {
       const id = v.slice(3);
       await Archive.loadIndex(signal);
       const inst = Archive.inst(id); if (!inst) return { ok: false, msg: 'Markt nicht im Archiv.' };
-      const day = fixed || this.pickDay(Core.tradingDays(inst.months || [], y0, y1, true));
+      const kind = App.settings.newSess.kind || 'all';
+      let days = Core.tradingDays(inst.months || [], y0, y1, true), evOf = null;
+      if (kind !== 'all' && !fixed) {
+        // Tage mit CPI/NFP/FOMC (ET-Datum aus src/econ.js), nur Termine in der Vergangenheit
+        const ev = Econ.events().filter((e) => (kind === 'news' || e.kind === kind) && e.t < Date.now() / 1000 - 86400);
+        const m = new Map(ev.map((e) => [e.y + '-' + e.m + '-' + e.d, e]));
+        days = days.filter((d) => m.has(d.y + '-' + d.m + '-' + d.d)); evOf = (d) => m.get(d.y + '-' + d.m + '-' + d.d);
+        if (!days.length) return { ok: false, msg: 'Keine passenden News-Tage im gewählten Zeitraum.' };
+      }
+      const day = fixed || this.pickDay(days);
+      if (evOf && start === 'random') { const e = evOf(day); start = 'ev:' + e.hh + ':' + e.mm; }
       if (!day) return { ok: false, msg: 'Keine Handelstage im gewählten Zeitraum.' };
       const a = Core.shiftTradingDays(day.y, day.m, day.d, -3, true), b = Core.shiftTradingDays(day.y, day.m, day.d, 2, true);
       const fromT = Date.UTC(a.y, a.m - 1, a.d) / 1000 - 12 * 3600, toT = Date.UTC(b.y, b.m - 1, b.d) / 1000 + 86400;
@@ -10723,7 +10740,7 @@ J.load = async (sym, tf, force) => {
     const id = sym.slice(3); const file = { '5m': '5m', '15m': '15m', '1h': '1h', '4h': '1h', '1T': '1d', '1W': '1d' }[tf];
     const j = await getJSON(`agg/${id}-${file}.json`);
     let c = toC(j.c); if (tf === '4h') c = agg(c, 14400); if (tf === '1W') c = weekly(c);
-    ds = { sym, tf, candles: c, meta: { name: j.name, tz: j.tz }, off: -new Date().getTimezoneOffset() * 60, src: 'Dein Archiv (Dukascopy, alle 3 Std. aktualisiert)', stand: j.built };
+    ds = { sym, tf, candles: c, meta: { name: j.name, tz: j.tz }, off: -new Date().getTimezoneOffset() * 60, src: 'Dein Archiv (Dukascopy, stündlich aktualisiert)', stand: j.built, daily: file === '1d' };
   } else if (kind === 'binance') {
     const iv = { '5m': '5m', '15m': '15m', '1h': '1h', '4h': '4h', '1T': '1d', '1W': '1w' }[tf];
     const t0 = performance.now(); let raw;
@@ -11464,7 +11481,7 @@ J.indLines = (d, ind) => {
   return { lines, bands, regime: ind.reg ? TA.regime(c) : null, vol: ind.vol !== false };
 };
 J.ohlcHtml = (b, prev) => b ? `<span>O<b>${price(b.o)}</b></span><span>H<b>${price(b.h)}</b></span><span>T<b>${price(b.l)}</b></span><span>S<b>${price(b.c)}</b></span>${prev ? `<span class="${cls(b.c - prev.c)}">${pct((b.c / prev.c - 1) * 100)}</span>` : ''}${b.v ? `<span>Vol<b>${num(b.v, 0)}</b></span>` : ''}` : '';
-J.standLine = d => `${d.src}${d.candles?.length ? ' · letzte Kerze ' + J.dt(d.candles[d.candles.length - 1].t) : ''}`;
+J.standLine = d => `${d.src}${d.candles?.length ? (d.daily ? ' · Tageskerze ' + J.date(d.candles[d.candles.length - 1].t) + (d.stand ? ', Stand ' + J.dt(Date.parse(d.stand)) : '') : ' · letzte Kerze ' + J.dt(d.candles[d.candles.length - 1].t)) : ''}`;
 J.brainHint = () => Jarvis.brain() ? '' : `<p class="note">Jarvis braucht ein Gehirn: Trage im <a href="#copilot">Copilot</a> deinen kostenlosen Gemini-Key ein.</p>`;
 J.calendar = async () => { try { const j = await J.getJSON('calendar.json'); return j; } catch { return null; } };
 
@@ -12775,7 +12792,7 @@ V.copilot = el => {
     return { E, rows, hold, mfe, spanAdr, n: E.length };
   };
 
-  /* Key-Levels aus den 5-Minuten-Kerzen (Archiv, alle 3 Std. aktualisiert) */
+  /* Key-Levels aus den 5-Minuten-Kerzen (Archiv, stündlich aktualisiert) */
   NH.levels = (id, c) => {
     const tz = SESS[id], sh = id === 'GER40' ? 0 : 18;
     const key = t => { const p = lp(t + (sh ? (24 - sh) * 3600 : 0), tz); return p.y * 10000 + p.m * 100 + p.d; };
@@ -12826,7 +12843,7 @@ V.copilot = el => {
       clearInterval(tick); const B = $('#esB', el); B.innerHTML = '<div class="card"><p class="note"><span class="spin"></span> Lade Statistik …</p></div>';
       if (S.tab === 'cot') { $('#esSrc', el).textContent = ''; return cotTab(B); }
       if (S.tab === 'korr') { $('#esSrc', el).textContent = 'Quelle: Tageskerzen aus deinen Marktdaten (Yahoo Finance, stündlich) und dem Archiv. Korrelation der täglichen Renditen (Pearson).'; return korr(B); }
-      let d; try { d = await NH.get(S.id); } catch (e) { B.innerHTML = `<div class="card empty"><b>Statistik noch nicht da</b><span>Sie entsteht mit der GitHub-Aktion „Kursdaten-Archiv aktualisieren“ (alle 3 Std.).</span></div>`; return; }
+      let d; try { d = await NH.get(S.id); } catch (e) { B.innerHTML = `<div class="card empty"><b>Statistik noch nicht da</b><span>Sie entsteht mit der GitHub-Aktion „Kursdaten-Archiv aktualisieren“ (stündlich).</span></div>`; return; }
       $('#esSrc', el).textContent = `Quelle: ${d.src} · ${num(d.days, 0)} Handelstage · berechnet ${J.dt(Date.parse(d.built))}. Vergangene Statistik ist keine Garantie für die Zukunft.`;
       if (S.tab === 'heute') await heute(B, d); else if (S.tab === 'news') news(B, d); else if (S.tab === 'zeit') zeit(B, d); else saison(B, d);
     };

@@ -139,3 +139,4 @@ Bereiche: Übersicht · Charts · Journal · Backtests · Statistik · Analyse �
 - 09.12.2026 (Cache v32): Replay-Vorwarnung (Archiv, nicht blind) ergänzt die Reaktion der letzten 12 Termine derselben Art VOR der Replay-Zeit (EdgeStats.histBefore, kein Lookahead).
 - 09.12.2026 (Cache v33): Dashboard-Heute: „Markt-Lage“ (NAS100/DAX: Lage zum Vortag, Tagesspanne in % ADR); Termine dort nur High USD/EUR/GBP/JPY/CNY/CHF + Medium USD/EUR.
 - 09.12.2026 (Cache v34): News-Termine: High nur große Währungen (sonst nur nächste 12 Std.), große Quartalszahlen (≥ 100 Mrd. $, 7 Tage) unter den Terminen.
+- 09.12.2026 (Cache v35): Neue Backtest-Session: „Tage“ = alle / News-Tage / nur CPI / NFP / FOMC (nur Archiv, Termine aus econ.js); bei Startzeit „Zufällig“ Start 45 Min. vor dem Termin (startTime 'ev:HH:MM'). Archiv-Quelle heißt jetzt „stündlich aktualisiert“, Tageskerzen zeigen Datum + Stand statt Fantasie-Uhrzeit.

@@ -160,7 +160,7 @@ J.load = async (sym, tf, force) => {
     const id = sym.slice(3); const file = { '5m': '5m', '15m': '15m', '1h': '1h', '4h': '1h', '1T': '1d', '1W': '1d' }[tf];
     const j = await getJSON(`agg/${id}-${file}.json`);
     let c = toC(j.c); if (tf === '4h') c = agg(c, 14400); if (tf === '1W') c = weekly(c);
-    ds = { sym, tf, candles: c, meta: { name: j.name, tz: j.tz }, off: -new Date().getTimezoneOffset() * 60, src: 'Dein Archiv (Dukascopy, alle 3 Std. aktualisiert)', stand: j.built };
+    ds = { sym, tf, candles: c, meta: { name: j.name, tz: j.tz }, off: -new Date().getTimezoneOffset() * 60, src: 'Dein Archiv (Dukascopy, stündlich aktualisiert)', stand: j.built, daily: file === '1d' };
   } else if (kind === 'binance') {
     const iv = { '5m': '5m', '15m': '15m', '1h': '1h', '4h': '4h', '1T': '1d', '1W': '1w' }[tf];
     const t0 = performance.now(); let raw;

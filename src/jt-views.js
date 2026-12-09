@@ -20,7 +20,7 @@ J.indLines = (d, ind) => {
   return { lines, bands, regime: ind.reg ? TA.regime(c) : null, vol: ind.vol !== false };
 };
 J.ohlcHtml = (b, prev) => b ? `<span>O<b>${price(b.o)}</b></span><span>H<b>${price(b.h)}</b></span><span>T<b>${price(b.l)}</b></span><span>S<b>${price(b.c)}</b></span>${prev ? `<span class="${cls(b.c - prev.c)}">${pct((b.c / prev.c - 1) * 100)}</span>` : ''}${b.v ? `<span>Vol<b>${num(b.v, 0)}</b></span>` : ''}` : '';
-J.standLine = d => `${d.src}${d.candles?.length ? ' · letzte Kerze ' + J.dt(d.candles[d.candles.length - 1].t) : ''}`;
+J.standLine = d => `${d.src}${d.candles?.length ? (d.daily ? ' · Tageskerze ' + J.date(d.candles[d.candles.length - 1].t) + (d.stand ? ', Stand ' + J.dt(Date.parse(d.stand)) : '') : ' · letzte Kerze ' + J.dt(d.candles[d.candles.length - 1].t)) : ''}`;
 J.brainHint = () => Jarvis.brain() ? '' : `<p class="note">Jarvis braucht ein Gehirn: Trage im <a href="#copilot">Copilot</a> deinen kostenlosen Gemini-Key ein.</p>`;
 J.calendar = async () => { try { const j = await J.getJSON('calendar.json'); return j; } catch { return null; } };
 
