@@ -145,3 +145,4 @@ Bereiche: Übersicht · Charts · Journal · Backtests · Statistik · Analyse �
 ## 09.12.2026 – Prop-Firmen (v37)
 - Neue Seite `#props` (src/props.js/.css): echte Angebote (Topstep, Apex, Take Profit Trader, FTMO), Stand 09.12.2026 mit Quelle je Zeile; Preise ohne verlässlichen Listenpreis = „siehe Website“.
 - Monte-Carlo-Bestehenschance je Firma nach deren Regeln (Trailing EOD/intraday/statisch, Tageslimit, Mindesttage, Konsistenz, 2 Phasen) mit Journal-Werten; Kosten pro Pass; Button legt Konto im Funded-Tracker an.
+- v38: Prop-Firmen mit Kontogrößen-Optionen (Topstep, Apex, TPT, MFFU, FTMO 1-/2-Step, FundingPips, The5ers), „Zur Firma“-Links, EUR→USD-Umrechnung über Live-EUR/USD, Gewinntage-Regel in der Simulation. Handbuch: Kapitel Prop-Firm-Regeln + „Firma & Kontogröße wählen“ und „Wo und wie kaufen“.

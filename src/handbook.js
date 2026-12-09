@@ -196,7 +196,25 @@ const HB = [
       '<li><b>Weiterhandeln nahe am Tageslimit</b> – meist mit größerer Position, um den Tag zu „retten“ (' + hbL('revenge', 'Revenge') + ').</li>' +
       '<li><b>News-Regeln ignorieren:</b> Manche Firmen verbieten Positionen rund um bestimmte Termine.</li>' +
       '<li><b>Zeitdruck:</b> Mindest- oder Höchstzahl an Tagen verleitet zu Trades ohne Setup.</li></ul>' +
-      hbBox('praxis', '<p>Unter Einstellungen → Prop-Regeln legst du Max-Drawdown (Tagesschluss-Basis, gedeckelt beim Startkapital), Tageslimit und Ziel fest. Jede Backtest-Session wird als eigenes Konto geprüft. Die Monte-Carlo-Simulation in der Statistik schätzt, wie oft deine Trades das Ziel vor der Grenze erreicht hätten.</p>') }
+      hbBox('praxis', '<p>Unter Einstellungen → Prop-Regeln legst du Max-Drawdown (Tagesschluss-Basis, gedeckelt beim Startkapital), Tageslimit und Ziel fest. Jede Backtest-Session wird als eigenes Konto geprüft. Die Monte-Carlo-Simulation in der Statistik schätzt, wie oft deine Trades das Ziel vor der Grenze erreicht hätten.</p>') },
+    { id: 'prop-auswahl', titel: 'Die richtige Prop-Firma und Kontogröße wählen', html:
+      '<p>Der Preis allein sagt wenig. Vergleiche Angebote immer über diese Punkte:</p>' +
+      '<ul><li><b>Drawdown im Verhältnis zum Ziel:</b> 3.000 $ Ziel bei 2.000 $ Drawdown ist etwas anderes als 10.000 $ Ziel bei 10.000 $ Verlustgrenze. Je enger der Drawdown, desto kleiner muss dein Risiko je Trade sein.</li>' +
+      '<li><b>Drawdown-Art:</b> statisch, Trailing am Tagesende oder Trailing intraday (siehe ' + hbL('trailing-drawdown', 'Trailing-Drawdown') + '). Intraday ist für Trader, die Gewinne laufen lassen, am härtesten.</li>' +
+      '<li><b>Tageslimit:</b> Beendet ein Bruch nur den Tag oder das ganze Konto?</li>' +
+      '<li><b>Konsistenz und Mindesttage:</b> Wer selten, aber groß gewinnt, scheitert eher an einer 30-%-Regel als am Drawdown.</li>' +
+      '<li><b>Kosten bis zum bestandenen Konto:</b> Monatsabo oder Einmalgebühr, Aktivierungsgebühr nach dem Bestehen, Kosten für Resets. Entscheidend ist der Preis geteilt durch deine Bestehens-Chance – nicht der Preis einer Challenge.</li>' +
+      '<li><b>Markt:</b> Futures-Firmen (NQ, ES, GC …) und CFD-Firmen (Forex, Indizes, Gold über MT5/cTrader) haben unterschiedliche Regeln und Plattformen.</li></ul>' +
+      '<p><b>Kontogröße:</b> Größer ist nicht automatisch besser. Ein größeres Konto erlaubt mehr Kontrakte, kostet aber mehr – und bei vielen Firmen wächst der Drawdown langsamer als das Konto. Wähle die Größe, bei der dein normales Risiko je Trade höchstens etwa ein Achtel bis ein Zehntel des Drawdowns ist.</p>' +
+      hbBox('praxis', '<p>Auf der Seite <a href="#props">Prop-Firmen</a> siehst du echte Angebote mit allen Kontogrößen, Regeln und Quellen. Die Seite simuliert mit deinen Journal-Zahlen, wie oft du jede Challenge bestehen würdest und was ein bestandenes Konto im Schnitt kostet. Mit „Tracker“ legst du das Konto direkt im Funded-Tracker an.</p>') },
+    { id: 'prop-kaufen', titel: 'Wo und wie du eine Challenge kaufst', html:
+      '<ol><li><b>Nur auf der offiziellen Website der Firma kaufen.</b> Achte auf die genaue Adresse – es gibt Nachahmer-Seiten. Auf der Seite <a href="#props">Prop-Firmen</a> führt „Zur Firma“ direkt zur offiziellen Seite.</li>' +
+      '<li><b>Aktuelle Regeln lesen</b> (FAQ oder „Rules“-Seite) – nicht nur die Werbeseite. Regeln und Preise ändern sich oft, teils mehrmals im Jahr.</li>' +
+      '<li><b>Rabatte:</b> Viele Firmen laufen fast dauerhaft mit Aktionen oder Rabattcodes. Codes stehen meist auf der Firmen-Seite selbst oder in ihrem Newsletter; Codes aus fremden Quellen sind oft Affiliate-Links.</li>' +
+      '<li><b>Abo kündigen:</b> Bei Monatsabos (z. B. viele Futures-Firmen) läuft das Abo weiter, bis du es kündigst oder bestehst. Notiere dir das Verlängerungsdatum.</li>' +
+      '<li><b>Bezahlung:</b> Kreditkarte oder PayPal bieten mehr Käuferschutz als Krypto-Zahlungen.</li>' +
+      '<li><b>Land prüfen:</b> Manche Firmen nehmen Trader aus bestimmten Ländern nicht an – vor dem Kauf in den AGB nachsehen.</li></ol>' +
+      hbBox('achtung', '<p>Eine Challenge ist eine Gebühr für eine Prüfung auf einem Demokonto, keine Geldanlage. Kaufe nur, was du verlieren kannst, und erst, wenn deine Strategie im Backtest und im Journal über viele Trades positiv ist.</p>') }
   ] },
 
   { id: 'vwap', titel: 'VWAP', show: 'vwap', kurz: 'Volumengewichteter Durchschnittspreis, Standardabweichungs-Bänder, Anchored VWAP und Setups.', abschnitte: [
