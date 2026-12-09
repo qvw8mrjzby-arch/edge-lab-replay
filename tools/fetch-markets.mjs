@@ -101,6 +101,11 @@ const FEEDS = [
   ['OilPrice', 'https://oilprice.com/rss/main', 'rohstoff'],
   ['n-tv Wirtschaft', 'https://www.n-tv.de/wirtschaft/rss', 'dax'],
   ['EZB', 'https://www.ecb.europa.eu/rss/press.html', 'fed'],
+  ['FXStreet', 'https://www.fxstreet.com/rss/news', 'fed'],
+  ['FXStreet DE', 'https://www.fxstreet.de.com/rss/news', 'fed'],
+  ['investingLive', 'https://www.forexlive.com/feed/news', 'fed'],
+  ['Investing.com', 'https://www.investing.com/rss/news_1.rss', 'fed'],
+  ['Investing.com', 'https://www.investing.com/rss/news_25.rss', 'markt'],
   ['Google News', gnews('Börse OR Leitzins OR DAX OR Inflation when:1d', 'de'), 'markt'],
   ['Google News', gnews('stock market OR treasury yields OR Fed OR CPI OR jobs report when:1d', 'en'), 'fed'],
   ['Google News', gnews('oil prices OR OPEC OR Strait of Hormuz OR Red Sea shipping OR sanctions when:1d', 'en'), 'rohstoff']
@@ -127,7 +132,7 @@ for (const [src, url, topic] of FEEDS) {
   } catch (e) { console.log('RSS', src, 'Fehler', e.message); }
 }
 items.sort((a, b) => b.t - a.t);
-writeFileSync(path.join(ROOT, 'data', 'news.json'), JSON.stringify({ updated: new Date().toISOString(), items: items.slice(0, 240) }));
+writeFileSync(path.join(ROOT, 'data', 'news.json'), JSON.stringify({ updated: new Date().toISOString(), items: items.slice(0, 300) }));
 console.log('News:', items.length);
 
 /* ---------- Wirtschaftskalender (diese + nächste Woche) ---------- */
