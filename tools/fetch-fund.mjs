@@ -1,4 +1,4 @@
-// Fundamentaldaten für die Aktien-Analyse (Dez 2026).
+// Fundamentaldaten für die Aktien-Analyse (Dez 2026, v2).
 // Quelle 1: Yahoo Finance Fundamentals-Zeitreihen (Jahreswerte, alle Börsen). Quelle 2 (Fallback, nur USA): SEC EDGAR companyfacts (10-K).
 // Schreibt data/fund/<SYMBOL>.json + data/fund/index.json. Nur echte gemeldete Zahlen – fehlt etwas, bleibt es leer.
 import fs from 'node:fs';
