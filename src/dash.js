@@ -163,12 +163,25 @@ const Dash = (() => {
     box.innerHTML = '<div class="card-h"><h3>Heute</h3><span class="hint">' + new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }) + '</span></div><div class="dz-today-in"><div class="dz-mkts">' + ses + '</div><div class="dz-ev">' + ev + '</div></div>';
     try {
       const c = await J.getJSON('calendar.json'); const td = J.today();
-      const L = (c.events || []).filter((e) => (e.impact === 'High' || e.impact === 'Medium') && J.dayOf(Date.parse(e.date) / 1000) === td).sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
+      const L = (c.events || []).filter((e) => ((e.impact === 'High' && /^(USD|EUR|GBP|JPY|CNY|CHF)$/.test(e.country)) || (e.impact === 'Medium' && /^(USD|EUR)$/.test(e.country))) && J.dayOf(Date.parse(e.date) / 1000) === td).sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
       const t0 = Date.now();
       ev = L.length ? '<div class="dz-evl">' + L.slice(0, 6).map((e) => { const t = Date.parse(e.date), past = t < t0; return '<div class="dz-e' + (past ? ' past' : '') + '"><time>' + new Date(t).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' }) + '</time><span class="dz-imp ' + (e.impact === 'High' ? 'hi' : 'md') + '" title="' + (e.impact === 'High' ? 'Hohe' : 'Mittlere') + ' Wirkung"></span><span class="dz-cc">' + esc(e.country) + '</span><span class="dz-et">' + esc(e.title) + '</span><small>' + (e.forecast ? 'Prognose ' + esc(e.forecast) : '') + (e.previous ? ' · vorher ' + esc(e.previous) : '') + '</small></div>'; }).join('') + '</div>' + (L.length > 6 ? '<a class="hint" href="#makro" data-go="makro">+' + (L.length - 6) + ' weitere in Makroökonomie</a>' : '')
         : '<p class="hint">Heute keine wichtigen Wirtschaftstermine. Ruhiger Tag für Backtesting.</p>';
     } catch { ev = '<p class="hint">Wirtschaftstermine sind gerade nicht erreichbar.</p>'; }
     const evb = box.querySelector('.dz-ev'); if (evb) evb.innerHTML = ev;
+    /* Markt-Lage aus der Markt-Statistik: Tagesspanne vs. ADR und Lage zum Vortag (echte Archivdaten) */
+    try {
+      const mk = box.querySelector('.dz-mkts');
+      if (window.EdgeStats && mk && !mk.querySelector('.dz-lage')) {
+        const rows = [];
+        for (const [id, n] of [['NAS100', 'Nasdaq 100'], ['GER40', 'DAX']]) {
+          const d = await EdgeStats.get(id), a = await J.getJSON('agg/' + id + '-5m.json', 1), lv = EdgeStats.levels(id, a.c); if (!lv) continue;
+          const pct = lv.range / d.rng.adr14 * 100, pos = lv.last > lv.prev.h ? 'über Vortageshoch' : lv.last < lv.prev.l ? 'unter Vortagestief' : 'im Vortagesbereich';
+          rows.push('<a class="dz-lg" href="#edge"><b>' + n + '</b><span>' + pos + '</span><span class="dz-lgb"><i style="width:' + Math.min(100, pct) + '%"></i></span><small>' + Math.round(pct) + ' % ADR</small></a>');
+        }
+        if (rows.length && !mk.querySelector('.dz-lage')) mk.insertAdjacentHTML('beforeend', '<div class="dz-lage"><div class="dz-nh-h"><b>Markt-Lage</b><a class="hint" href="#edge">Statistik →</a></div>' + rows.join('') + '</div>');
+      }
+    } catch { }
     /* Top-Meldungen aus News Intelligence (eingeordnet nach Schärfe, Thema, Aktualität) */
     try {
       if (!window.NewsHub || !evb) return;
