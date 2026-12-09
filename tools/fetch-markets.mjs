@@ -24,7 +24,7 @@ const DAILY = ['^GSPC', '^NDX', '^DJI', '^GDAXI', '^RUT', '^STOXX50E', 'ES=F', '
 const HOURLY = ['^GSPC', '^NDX', '^GDAXI', 'ES=F', 'NQ=F', 'YM=F', 'GC=F', 'CL=F', 'BTC-USD', 'ETH-USD', 'EURUSD=X', '^VIX', 'NVDA', 'TSLA', 'AAPL'];
 const FRED = { '^TNX': 'DGS10', '^FVX': 'DGS5', '^IRX': 'DGS3MO', '^TYX': 'DGS30', '^VIX': 'VIXCLS', 'CL=F': 'DCOILWTICO', 'DX-Y.NYB': 'DTWEXBGS', 'EURUSD=X': 'DEXUSEU' };
 
-async function yahoo(sym, range, interval) {
+async function yahoo(sym, range, interval, depth = 0) {
   for (const host of ['query1', 'query2']) {
     for (let a = 0; a < 2; a++) {
       try {
@@ -40,6 +40,21 @@ async function yahoo(sym, range, interval) {
           c.push([res.timestamp[i], +o.toFixed(d), +Math.max(h, o, cl).toFixed(d), +Math.min(l, o, cl).toFixed(d), +cl.toFixed(d), q.volume?.[i] || 0]);
         }
         const m = res.meta || {};
+        // Yahoo lässt bei manchen Börsen (z. B. XETRA) den letzten Handelstag in der Tagesreihe weg, obwohl der Kurs schon da ist:
+        // fehlende Tage aus 15-Minuten-Kerzen nachbauen (echte Kurse, nach Börsen-Ortsdatum gebündelt).
+        if (interval === '1d' && c.length && m.regularMarketTime && depth === 0) {
+          const off = m.gmtoffset || 0, day = (t) => Math.floor((t + off) / 86400);
+          const lastD = day(c[c.length - 1][0]);
+          if (day(m.regularMarketTime) > lastD) {
+            const intra = await yahoo(sym, '5d', '15m', 1);
+            if (intra?.c?.length) {
+              const add = new Map();
+              for (const b of intra.c) { const k = day(b[0]); if (k <= lastD) continue; const x = add.get(k); if (!x) add.set(k, [b[0], b[1], b[2], b[3], b[4], b[5]]); else { x[2] = Math.max(x[2], b[2]); x[3] = Math.min(x[3], b[3]); x[4] = b[4]; x[5] += b[5]; } }
+              for (const [k, x] of [...add].sort((a, b) => a[0] - b[0])) { x[0] = k * 86400 - off + (c[c.length - 1][0] + off) % 86400; c.push(x); }
+              if (add.size) console.log('Tageskerze ergänzt aus 15m:', sym, add.size);
+            }
+          }
+        }
         return { c, meta: { name: m.longName || m.shortName || sym, currency: m.currency || '', price: m.regularMarketPrice ?? null, prevClose: m.chartPreviousClose ?? null, time: m.regularMarketTime || null, tz: m.exchangeTimezoneName || '', gmtoffset: m.gmtoffset || 0 } };
       } catch (e) { await sleep(800); }
     }
