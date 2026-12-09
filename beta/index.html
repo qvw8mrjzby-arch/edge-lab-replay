@@ -2481,6 +2481,12 @@ html.mode-anim, html.mode-anim * { transition: background-color .35s ease, borde
 .dz-lgb{height:6px;border-radius:9px;background:color-mix(in srgb,var(--text) 8%,transparent);overflow:hidden}
 .dz-lgb i{display:block;height:100%;border-radius:9px;background:var(--accent)}
 .dz-lg small{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.jt .nh-earn{margin-top:10px;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.jt .nh-earn-h{font-size:11.5px;font-weight:600;color:var(--mut);margin-bottom:4px;letter-spacing:.02em}
+.jt .nh-er{display:grid;grid-template-columns:62px 48px minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 8px;margin:0 -8px;border-radius:9px;text-decoration:none;color:var(--ink);font-size:12px}
+.jt .nh-er:hover{background:color-mix(in srgb,var(--acc) 7%,transparent)}
+.jt .nh-er span.mut{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jt .nh-er em{font-style:normal;color:var(--mut);font-size:11px}
 
 /* ===== Markt-Statistik (src/edge.js) ===== */
 .jt .es-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -12641,15 +12647,23 @@ V.copilot = el => {
       const c = S.cal; if (!c) { $('#nhCal', el).innerHTML = '<p class="note">Der Kalender entsteht mit der GitHub-Aktion „Marktdaten für Jarvis“.</p>'; return; }
       const now = Date.now();
       // Wichtig für NAS100/DAX/Gold: alle High-Termine, Medium nur USD/EUR; gleiche Zeit + Land = eine Zeile
-      const raw = (c.events || []).filter(e => (e.impact === 'High' || (e.impact === 'Medium' && (e.country === 'USD' || e.country === 'EUR'))) && Date.parse(e.date) > now - 30 * 6e4).sort((a, b) => Date.parse(a.date) - Date.parse(b.date) || (a.impact === 'High' ? -1 : 1));
+      const raw = (c.events || []).filter(e => ((e.impact === 'High' && (/^(USD|EUR|GBP|JPY|CNY|CHF)$/.test(e.country) || Date.parse(e.date) - now < 12 * 36e5)) || (e.impact === 'Medium' && (e.country === 'USD' || e.country === 'EUR'))) && Date.parse(e.date) > now - 30 * 6e4).sort((a, b) => Date.parse(a.date) - Date.parse(b.date) || (a.impact === 'High' ? -1 : 1));
       const ev = []; for (const e of raw) { const g = ev.find(x => x.date === e.date && x.country === e.country); if (g) { g.more.push(e.title); if (e.impact === 'High') g.impact = 'High'; if (!g.forecast && e.forecast) { g.forecast = e.forecast; g.previous = e.previous; } } else ev.push({ ...e, more: [] }); }
-      ev.splice(9);
+      ev.splice(10);
       $('#nhCalS', el).textContent = (c.source || '') + ' · ' + J.dt(Date.parse(c.updated));
       const cd = ms => { if (ms <= 0) return 'läuft'; const m = Math.floor(ms / 6e4), h = Math.floor(m / 60), d = Math.floor(h / 24); return d ? `in ${d} T. ${h % 24} Std.` : h ? `in ${h} Std. ${m % 60} Min.` : `in ${m} Min.`; };
       const nextHigh = ev.find(e => e.impact === 'High' && (e.country === 'USD' || e.country === 'EUR'));
       const warn = nextHigh && Date.parse(nextHigh.date) - now < 45 * 6e4 && Date.parse(nextHigh.date) - now > -15 * 6e4;
       $('#nhCal', el).innerHTML = (warn ? `<div class="nh-warn">⚠ <b>${esc(nextHigh.country)} ${esc(nextHigh.title)}</b> ${cd(Date.parse(nextHigh.date) - now)} – hohe Volatilität möglich, Spreads/Slippage beachten.</div>` : '') + (ev.length ? ev.map(e => { const t = Date.parse(e.date); const d = new Date(t);
-        return `<div class="nh-ev ${e.impact === 'High' ? 'hi' : ''}"><div class="nh-evt"><b>${d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' })}</b><small>${d.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'Europe/Berlin' })}</small></div><div class="nh-evm"><span title="${esc([e.title, ...e.more].join(' · '))}">${FLAG[e.country] || ''} ${esc(e.title)}${e.more.length ? ` <em class="nh-more-n">+${e.more.length}</em>` : ''}</span><small>${e.actual ? `Ist <b>${esc(e.actual)}</b> · ` : ''}${e.forecast ? 'Prognose ' + esc(e.forecast) + ' · ' : ''}${e.previous ? 'Vorher ' + esc(e.previous) : ''}</small></div><span class="nh-cd" data-t="${t}">${cd(t - now)}</span></div>${histLine(e)}`; }).join('') : '<p class="note">Keine wichtigen Termine in den nächsten Tagen.</p>');
+        return `<div class="nh-ev ${e.impact === 'High' ? 'hi' : ''}"><div class="nh-evt"><b>${d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' })}</b><small>${d.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'Europe/Berlin' })}</small></div><div class="nh-evm"><span title="${esc([e.title, ...e.more].join(' · '))}">${FLAG[e.country] || ''} ${esc(e.title)}${e.more.length ? ` <em class="nh-more-n">+${e.more.length}</em>` : ''}</span><small>${e.actual ? `Ist <b>${esc(e.actual)}</b> · ` : ''}${e.forecast ? 'Prognose ' + esc(e.forecast) + ' · ' : ''}${e.previous ? 'Vorher ' + esc(e.previous) : ''}</small></div><span class="nh-cd" data-t="${t}">${cd(t - now)}</span></div>${histLine(e)}`; }).join('') : '<p class="note">Keine wichtigen Termine in den nächsten Tagen.</p>') + earnHtml();
+    };
+    /* Große Quartalszahlen der nächsten 7 Tage (data/earnings.json, Nasdaq) – bewegen den Nasdaq oft über Nacht */
+    let earn = null; J.getJSON('earnings.json', 1).then(j => { earn = j; renderCal(); }).catch(() => { });
+    const earnHtml = () => {
+      if (!earn?.calendar) return '';
+      const td = J.today(), lim = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
+      const L = earn.calendar.filter(e => e.date >= td && e.date <= lim && e.mcap >= 1e11).sort((a, b) => a.date.localeCompare(b.date) || b.mcap - a.mcap).slice(0, 6);
+      return L.length ? `<div class="nh-earn"><div class="nh-earn-h">Große Quartalszahlen</div>${L.map(e => `<a href="#earnings" class="nh-er"><span>${new Date(e.date + 'T12:00:00').toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' })}</span><b>${esc(e.sym)}</b><span class="mut">${esc(e.name.replace(/,? (Inc\.|Corporation|Corp\.|Ltd\.)$/, ''))} · ${esc(e.time || '')}</span><em>${num(e.mcap / 1e9, 0)} Mrd. $</em></a>`).join('')}</div>` : '';
     };
     const calTimer = setInterval(() => { if (!document.hidden && S.cal) renderCal(); }, 30000); offs.push(() => clearInterval(calTimer));
 
