@@ -162,3 +162,8 @@ Bereiche: Übersicht · Charts · Journal · Backtests · Statistik · Analyse �
 - `src/glass.css` (als letztes gebaut): heller Modus mit farbigem Hintergrund (5 weiche Farbflächen), alle Karten/Kacheln als durchsichtiges Glas (`--g-bg` .42, blur 30px), Seitenleiste/Jarvis-Leiste/#side klares Glas, Tabs/Segmente überall als Glas-Spur mit weißer Pille, Eingabefelder und Standard-Knöpfe als Glas, Modale/Menüs Glas, sanftes Einblenden der Seiten. Dunkler Modus: gleiche Tab-Pillen. Handy: header.top bekommt KEIN backdrop-filter (sonst springt #mainNav nach oben).
 - Setup-Statistik: Karte „Heute im Kontext“ (`EdgeStats.today`): heutige Kassa-Eröffnung bzw. letzter Kurs vs. Vortag, Häufigkeiten ähnlicher Tage (Gap-Schließung, Vortageshoch/-tief, grüner Tag), „heute schon passiert“.
 - Fixes: Handy-Querüberlauf (Universum-Tab in der Jarvis-Leiste unter 520 px ausgeblendet, overflow-x: clip), Quartalszahlen-Tabelle „Nächste Termine“ scrollt auf dem Handy.
+
+## 10.12.2026 – Journal-Übersicht (v43, live, Cache v43)
+- `journal-plus.js`: Karte „Kontokurve“ über der Liste (#jxOver, `overview(list)`): Kontokurve der aktuellen Auswahl, Max. Drawdown, längste/aktuelle Serie, Long vs. Short (Netto, Anzahl, Trefferquote), beste Strategie, Ø Haltedauer. Zeilen zeigen jetzt Einstieg → Ausstieg, Dauer, Größe, Ausstiegsgrund und „lief bis +xR“ (MFE ≥ 0,5R ungenutzt).
+- Fix: Short-Trades hatten kein sichtbares Richtungs-Badge (Klasse `.short` ist global versteckt) → jetzt `.d-long/.d-short`. KPI „Bester/schlechtester Tag“ bei nur einem Tag → „Tagesergebnis“.
+- Handy: Filter + CSV/Sicherung hinter Knopf „Filter & Export“ (`#view-journal.jx-tb-open`), Jarvis-Hinweis kompakter.

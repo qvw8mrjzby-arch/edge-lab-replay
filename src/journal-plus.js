@@ -31,6 +31,7 @@ const JX = (() => {
 
   /* ---------- Kopf: Suche, Long/Short, Ansichten + Kennzahlen ---------- */
   function ensureBar() {
+    if (!document.getElementById('jxTbBtn')) { const h = document.querySelector('#view-journal .page-h h1'); if (h) { h.insertAdjacentHTML('afterend', '<button type="button" class="btn sm jx-tb-btn" id="jxTbBtn" aria-expanded="false">Filter & Export</button>'); document.getElementById('jxTbBtn').addEventListener('click', (e) => { const v = document.getElementById('view-journal'); const on = v.classList.toggle('jx-tb-open'); e.currentTarget.setAttribute('aria-expanded', String(on)); }); } }
     if (document.getElementById('jxBar')) return;
     const sum = document.getElementById('jSummary'); if (!sum) return;
     sum.insertAdjacentHTML('beforebegin', '<div class="jx-bar" id="jxBar">' +
@@ -38,7 +39,7 @@ const JX = (() => {
       '<label class="jx-search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M13 13l4 4"/></svg><input id="jxQ" type="search" placeholder="Suchen: Markt, Strategie, Notiz, Merkmal …" autocomplete="off"></label>' +
       '<div class="seg jx-side" aria-label="Richtung"><button type="button" data-js="">Alle</button><button type="button" data-js="long">Long</button><button type="button" data-js="short">Short</button></div>' +
       '<select class="sel" id="jxTag" aria-label="Merkmal"></select></div>' +
-      '<div class="jx-active" id="jxActive" hidden></div><div class="jx-kpis" id="jxKpis"></div>');
+      '<div class="jx-active" id="jxActive" hidden></div><div class="jx-kpis" id="jxKpis"></div><div id="jxOver" hidden></div>');
     const bar = document.getElementById('jxBar');
     let t = 0;
     document.getElementById('jxQ').addEventListener('input', (e) => { clearTimeout(t); t = setTimeout(() => { S.q = e.target.value; UI.renderJournal(); }, 160); });
@@ -76,7 +77,40 @@ const JX = (() => {
       k('Ø R', s.avgR == null ? '–' : App.fmtR(s.avgR), cls(s.avgR)) +
       k('Profit-Faktor', pf, s.pf >= 1 ? 'up' : 'dn') +
       k('Ø Gewinn / Verlust', '<span class="up">' + App.fmtMoney(avgW) + '</span> / <span class="dn">' + App.fmtMoney(avgL) + '</span>', '', avgL ? 'Payoff ' + App.fmtN(Math.abs(avgW / avgL), 2) : '') +
-      k('Bester / schlechtester Tag', '<span class="up">' + money(best) + '</span> / <span class="dn">' + money(worst) + '</span>', '');
+      (days.size > 1 ? k('Bester / schlechtester Tag', '<span class="up">' + money(best) + '</span> / <span class="dn">' + money(worst) + '</span>', '') : k('Tagesergebnis', money(best), cls(best), 'nur 1 Handelstag in der Auswahl'));
+  }
+
+
+  const RS = { SL: 'Stop', TP: 'Ziel', BE: 'Break-even', TRAIL: 'Trailing', MANUAL: 'Hand', EOS: 'Session-Ende' };
+  const px = (v, j) => v == null || !isFinite(v) ? '–' : App.fmtN(v, (j.tick && j.tick < 1) ? (String(j.tick).split('.')[1] || '').length : 0);
+  const dur = (j) => { if (!j.exitT || !j.entryT) return ''; const m = Math.round((j.exitT - j.entryT) / 60); return m < 60 ? m + ' Min.' : m < 1440 ? Math.floor(m / 60) + ' Std. ' + (m % 60 ? m % 60 + ' Min.' : '') : Math.round(m / 1440) + ' Tg.'; };
+  const meta = (j) => [px(j.entryPrice, j) + ' → ' + px(j.avgExit ?? j.exitPrice, j), dur(j), j.qty ? j.qty + '×' : '', j.reason ? (RS[j.reason] || j.reason) : '', j.mfeR != null && j.r != null && j.mfeR >= .5 && j.mfeR - j.r > .5 ? 'lief bis +' + App.fmtN(j.mfeR, 1) + 'R' : ''].filter(Boolean).map(esc).join(' · ');
+
+  /* ---------- Überblick: Kontokurve der Auswahl + Serien, Long/Short, beste Strategie ---------- */
+  function overview(list) {
+    const el = document.getElementById('jxOver'); if (!el) return;
+    if (list.length < 2 || view === 'diary') { el.innerHTML = ''; el.hidden = true; return; }
+    el.hidden = false;
+    const L = list.slice().sort((a, b) => a.entryT - b.entryT);
+    let cum = 0, pk = 0, mdd = 0, ddStart = 0; const pts = [0];
+    for (const j of L) { cum += j.pnl; pts.push(cum); pk = Math.max(pk, cum); mdd = Math.max(mdd, pk - cum); }
+    let ws = 0, ls = 0, mw = 0, ml = 0; for (const j of L) { if (j.pnl > 0) { ws++; ls = 0; mw = Math.max(mw, ws); } else { ls++; ws = 0; ml = Math.max(ml, ls); } }
+    const cur = L[L.length - 1].pnl > 0 ? ws + ' Gewinner' : ls + ' Verlierer';
+    const side = (sg) => { const T = L.filter((j) => (sg > 0 ? j.side > 0 : j.side < 0)); const n = T.reduce((a, j) => a + j.pnl, 0); return { n: T.length, net: n, wr: T.length ? T.filter((j) => j.pnl > 0).length / T.length * 100 : null }; };
+    const lo = side(1), sh = side(-1);
+    const by = new Map(); L.forEach((j) => { const k = j.setup || 'ohne Strategie'; const e = by.get(k) || { n: 0, net: 0 }; e.n++; e.net += j.pnl; by.set(k, e); });
+    const strat = [...by.entries()].sort((a, b) => b[1].net - a[1].net);
+    const mins = L.filter((j) => j.exitT).map((j) => (j.exitT - j.entryT) / 60), avgMin = mins.length ? mins.reduce((a, b) => a + b, 0) / mins.length : null;
+    const W = 600, H = 120, mx = Math.max(0, ...pts), mn = Math.min(0, ...pts), X = (i) => (i / (pts.length - 1) * W).toFixed(1), Y = (v) => (H - 6 - (v - mn) / (mx - mn || 1) * (H - 12)).toFixed(1);
+    const line = pts.map((v, i) => X(i) + ',' + Y(v)).join(' ');
+    const up = cum >= 0;
+    const box = (l, v, c, sub) => '<div><span>' + l + '</span><b class="' + (c || '') + '">' + v + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>';
+    el.innerHTML = '<section class="card jx-over"><div class="jx-ov-chart"><div class="jx-ov-h"><b>Kontokurve</b><small>' + L.length + ' Trades der Auswahl</small><span class="hspace"></span><b class="' + cls(cum) + '">' + money(cum) + '</b></div>' +
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="jxg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="' + (up ? 'var(--bull)' : 'var(--bear)') + '" stop-opacity=".25"/><stop offset="1" stop-color="' + (up ? 'var(--bull)' : 'var(--bear)') + '" stop-opacity="0"/></linearGradient></defs>' +
+      '<line x1="0" x2="' + W + '" y1="' + Y(0) + '" y2="' + Y(0) + '" class="z"/><polygon points="0,' + Y(0) + ' ' + line + ' ' + W + ',' + Y(0) + '" fill="url(#jxg)"/><polyline points="' + line + '" class="' + (up ? 'up' : 'dn') + '"/></svg></div>' +
+      '<div class="jx-ov-k">' + box('Max. Drawdown', mdd ? '−' + App.fmtMoney(mdd) : '–', mdd ? 'dn' : '') + box('Serien', mw + ' G / ' + ml + ' V', '', 'längste · aktuell ' + cur) +
+      box('Long', lo.n ? money(lo.net) : '–', cls(lo.net), lo.n ? lo.n + ' Trades · ' + App.fmtPct(lo.wr) : '') + box('Short', sh.n ? money(sh.net) : '–', cls(sh.net), sh.n ? sh.n + ' Trades · ' + App.fmtPct(sh.wr) : '') +
+      box('Beste Strategie', esc(strat[0][0]), '', money(strat[0][1].net) + ' · ' + strat[0][1].n + ' Trades') + box('Ø Haltedauer', avgMin == null ? '–' : avgMin < 60 ? Math.round(avgMin) + ' Min.' : App.fmtN(avgMin / 60, 1) + ' Std.', '') + '</div></section>';
   }
 
   /* ---------- Ansicht „Tage“: Trades nach Handelstag gruppiert ---------- */
@@ -97,8 +131,8 @@ const JX = (() => {
           const stars = j.grade ? '<span class="jx-stars" title="Ausführung ' + j.grade + '/5">' + '★'.repeat(j.grade) + '<em>' + '★'.repeat(5 - j.grade) + '</em></span>' : '';
           return '<div class="jrow jx-row" data-id="' + esc(j.id) + '" tabindex="0" role="button">' + img +
             '<span class="jx-time">' + App.hm(Core.localParts(j.entryT, tz())) + '</span>' +
-            '<span class="jx-sym"><b>' + esc(j.sym) + '</b><span class="jx-dir ' + (j.side > 0 ? 'long' : 'short') + '">' + (j.side > 0 ? 'Long' : 'Short') + '</span></span>' +
-            '<span class="jx-mid"><b>' + esc(j.setup || 'ohne Strategie') + '</b><small>' + (esc(j.note || (j.reason ? 'Ausstieg: ' + j.reason : '')) || '&nbsp;') + '</small><span class="jx-tags">' + tg + stars + '</span></span>' +
+            '<span class="jx-sym"><b>' + esc(j.sym) + '</b><span class="jx-dir ' + (j.side > 0 ? 'd-long' : 'd-short') + '">' + (j.side > 0 ? 'Long' : 'Short') + '</span></span>' +
+            '<span class="jx-mid"><b>' + esc(j.setup || 'ohne Strategie') + '</b><small class="jx-meta">' + meta(j) + '</small>' + (j.note ? '<small>' + esc(j.note) + '</small>' : '') + '<span class="jx-tags">' + tg + stars + '</span></span>' +
             '<span class="jx-res"><b class="' + cls(j.pnl) + '">' + money(j.pnl) + '</b><small class="' + cls(j.r) + '">' + App.fmtR(j.r) + '</small></span></div>';
         }).join('') + '</section>';
     }).join('') + '</div>' + (list.length > 500 ? '<p class="hint">Es werden die neuesten 500 von ' + list.length + ' Trades gezeigt.</p>' : '');
@@ -170,9 +204,9 @@ const JX = (() => {
   UI.renderJournal = async function () {
     ensureBar(); syncBar();
     const el = document.getElementById('jTable');
-    if (view === 'diary') { this.fillJournalFilters(); kpis([]); diaryView(el); return; }
+    if (view === 'diary') { this.fillJournalFilters(); kpis([]); overview([]); diaryView(el); return; }
     const list = this.journalList();
-    kpis(list);
+    kpis(list); overview(list);
     if (view === 'table' || !list.length || this.idFilter) return baseRender();
     this.fillJournalFilters();
     const chip = document.getElementById('jIdFilter'); chip.hidden = true;
