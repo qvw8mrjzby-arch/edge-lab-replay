@@ -54,8 +54,43 @@
   };
   const er = v => v == null ? '–' : (v >= 0 ? '+' : '') + num(v, 2) + ' R';
 
+
+  /* Heute im Kontext: heutige Kassa-Eröffnung (bzw. aktueller Kurs vor der Eröffnung) gegen ähnliche Tage seit 2020 */
+  NH.today = (d, agg) => {
+    if (!agg || !agg.c || !agg.c.length) return null;
+    const lp = t => Core.localParts(t, d.tz), dk = p => p.y * 10000 + p.m * 100 + p.d;
+    const last = agg.c[agg.c.length - 1], lpN = lp(Date.now() / 1000), today = dk(lpN);
+    const prevRow = [...d.R].reverse().find(r => r.d < today); if (!prevRow) return null;
+    // Vortag = letzter vollständiger Kassa-Tag vor heute (aus den 5-Min.-Kerzen, falls neuer als der Datensatz)
+    let pc = prevRow.c, ph = prevRow.h, pl = prevRow.l, pd = prevRow.d;
+    const byDay = {}; for (const b of agg.c) { const q = lp(b[0]), m = q.h * 60 + q.mi; if (m < d.open || m >= d.close) continue; const k = dk(q); const x = byDay[k] || (byDay[k] = { o: b[1], h: b[2], l: b[3], c: b[4], n: 0 }); x.h = Math.max(x.h, b[2]); x.l = Math.min(x.l, b[3]); x.c = b[4]; x.n++; }
+    const ks = Object.keys(byDay).map(Number).filter(k => k < today && byDay[k].n >= (d.close - d.open) / 5 * .6).sort();
+    const lk = ks[ks.length - 1]; if (lk && lk > pd) { const x = byDay[lk]; pc = x.c; ph = x.h; pl = x.l; pd = lk; }
+    const td = byDay[today], open = td ? td.o : null, mNow = lpN.h * 60 + lpN.mi, wdN = new Date(Date.UTC(lpN.y, lpN.m - 1, lpN.d)).getUTCDay();
+    const before = !td && wdN >= 1 && wdN <= 5 && mNow < d.open;
+    const ref = open ?? last[4], live = !open;
+    const gap = (ref - pc) / pc * 100, zone = ref > ph ? 'aboveH' : ref < pl ? 'belowL' : 'inside';
+    const g = Math.abs(gap), sim = d.R.filter(r => { const x = (r.o - r.pc) / r.pc * 100; return Math.sign(x) === Math.sign(gap) && Math.abs(Math.abs(x) - g) <= Math.max(.12, g * .35); });
+    const sz = d.R.filter(r => (zone === 'aboveH' ? r.o > r.ph : zone === 'belowL' ? r.o < r.pl : r.o <= r.ph && r.o >= r.pl));
+    const S1 = NH.setupStats(sim), S2 = NH.setupStats(sz);
+    return { live, before, open, ref, pc, ph, pl, pd, gap, zone, sim: S1, zoneS: S2, done: td ? { h: td.h, l: td.l, c: td.c, filled: gap > 0 ? td.l <= pc : td.h >= pc, tph: td.h >= ph, tpl: td.l <= pl } : null, mNow, at: last[0] };
+  };
+  const todayCard = (d, T) => {
+    if (!T) return '';
+    const ZN = { aboveH: 'über dem Vortageshoch', belowL: 'unter dem Vortagestief', inside: 'innerhalb der Vortagesspanne' };
+    const oT = `${String(Math.floor(d.open / 60)).padStart(2, '0')}:${String(d.open % 60).padStart(2, '0')}`;
+    const ok2 = (flag) => flag == null ? '' : flag ? ' <em class="su-yes">heute schon passiert</em>' : '';
+    const ds = String(T.pd); const pdS = ds.slice(6, 8) + '.' + ds.slice(4, 6) + '.';
+    return `<div class="card glass su-today"><div class="su-th"><div><span class="note">${!T.live ? 'Heute eröffnet' : T.before ? `Vor der Kassa-Eröffnung (${oT} Ortszeit) – aktueller Kurs` : 'Letzter Kurs – heute keine Kassa-Eröffnung in den Daten'}</span><h3>${num(T.ref, 2)} <small>${T.gap >= 0 ? '+' : ''}${num(T.gap, 2)} % zum Vortagesschluss ${num(T.pc, 2)} (${pdS})</small></h3><p class="note">Liegt ${ZN[T.zone]} (Vortag ${num(T.pl, 2)} – ${num(T.ph, 2)})</p></div></div>
+      <div class="su-ks">${Math.abs(T.gap) >= .05 ? big(T.sim.gap.f, `Gap schließt (${T.sim.n} ähnliche Gaps)`, `Vortagesschluss ${num(T.pc, 2)} wird erreicht` + ok2(T.done && T.done.filled)) : ''}
+        ${big(T.zoneS.pd.h, 'Vortageshoch wird erreicht', `${T.zoneS.n} Tage mit Eröffnung ${ZN[T.zone]}` + ok2(T.done && T.done.tph))}${big(T.zoneS.pd.l, 'Vortagestief wird erreicht', '' + ok2(T.done && T.done.tpl))}${big(T.zoneS.hl.green, 'Schluss über Eröffnung', '', T.zoneS.hl.green >= 50 ? 'u' : 'd')}</div>
+      <p class="note">Häufigkeiten aus allen Tagen seit 2020 mit ähnlicher Eröffnung – eine Orientierung, kein Signal. Kurs aus den 5-Minuten-Kerzen (stündlich aktualisiert), Stand ${new Date(T.at * 1000 + 300000).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' })} Uhr.</p></div>`;
+  };
+
   NH.setupsTab = async (B, id, srcEl) => {
     let d; try { d = await load(id); } catch { B.innerHTML = `<div class="card empty"><b>Setup-Statistik für ${esc(id)} nicht verfügbar</b><span>${id === 'XAUUSD' ? 'Für Gold gibt es keine feste Kassa-Session wie bei Aktienindizes – wähle Nasdaq, S&P, Dow oder DAX.' : 'Sie entsteht mit der GitHub-Aktion „Kursdaten-Archiv aktualisieren“.'}</span></div>`; if (srcEl) srcEl.textContent = ''; return; }
+    let agg = null; try { agg = await J.getJSON(`agg/${id}-5m.json`); } catch { }
+    let T = null; try { T = NH.today(d, agg); } catch (e) { console.warn(e); }
     const st = J.S.settings.setupF = Object.assign({ per: 0, wd: 0, op: 'alle' }, J.S.settings.setupF || {});
     const save = () => { try { J.store.save('settings'); } catch { } };
     const len = d.close - d.open, oT = `${String(Math.floor(d.open / 60)).padStart(2, '0')}:${String(d.open % 60).padStart(2, '0')}`, cT = `${String(Math.floor(d.close / 60)).padStart(2, '0')}:${String(d.close % 60).padStart(2, '0')}`;
@@ -67,7 +102,7 @@
       const R = d.R.filter(r => ymd(r.d) >= since && (!st.wd || r.wd === st.wd) && of(r));
       const S = NH.setupStats(R), g = S.gap, pd = S.pd, ib = S.ib;
       const tm = m => m == null ? '–' : m < 60 ? Math.round(m) + ' Min.' : num(m / 60, 1) + ' Std.';
-      B.innerHTML = `<div class="card su-f"><div class="row su-row"><span class="note">Zeitraum</span><div class="seg">${PER.map(([k, n]) => `<button data-p="${k}" class="${k === st.per ? 'on' : ''}">${n}</button>`).join('')}</div>
+      B.innerHTML = todayCard(d, T) + `<div class="card su-f"><div class="row su-row"><span class="note">Zeitraum</span><div class="seg">${PER.map(([k, n]) => `<button data-p="${k}" class="${k === st.per ? 'on' : ''}">${n}</button>`).join('')}</div>
         <span class="note">Wochentag</span><div class="seg">${[0, 1, 2, 3, 4, 5].map(k => `<button data-w="${k}" class="${k === st.wd ? 'on' : ''}">${k ? WD[k] : 'Alle'}</button>`).join('')}</div></div>
         <div class="row su-row"><span class="note">Eröffnung</span><div class="seg">${OPENS.map(([k, n]) => `<button data-o="${k}" class="${k === st.op ? 'on' : ''}">${n}</button>`).join('')}</div><span class="sp"></span><b class="su-n">${num(S.n, 0)} Handelstage</b></div></div>
       ${S.n < 20 ? `<div class="card empty"><b>Zu wenige Tage (${S.n})</b><span>Mit weniger als 20 Tagen ist die Statistik reiner Zufall – Filter lockern.</span></div>` : `

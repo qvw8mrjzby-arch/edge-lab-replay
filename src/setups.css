@@ -28,3 +28,7 @@
 .jt .su-hist i.h{background:var(--bull)}.jt .su-hist i.l{background:var(--bear)}
 .jt .su-ax{position:relative;height:16px;font-size:10.5px;color:var(--mut);margin:4px 8px 6px}.jt .su-ax span{position:absolute;transform:translateX(-50%)}
 @media (max-width:760px){.jt .su-ks{gap:12px}.jt .su-k{flex:1 1 40%;min-width:0}.jt .su-grid{grid-template-columns:1fr}.jt .su-ls p{grid-template-columns:1fr 80px 42px}.jt .su-k b{font-size:28px}}
+.jt .su-today{margin-bottom:14px}
+.jt .su-today h3{font-size:26px;margin:2px 0;font-variant-numeric:tabular-nums}
+.jt .su-today h3 small{font-size:13px;font-weight:500;color:var(--mut);margin-left:6px}
+.jt .su-yes{display:block;font-style:normal;color:var(--bull);font-weight:600;font-size:11px}

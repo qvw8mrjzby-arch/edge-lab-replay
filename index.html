@@ -2825,6 +2825,8 @@ html.mode-anim, html.mode-anim * { transition: background-color .35s ease, borde
 @media (max-width:600px){#palette{padding-top:8px}#palette .pal-g{width:80px}}
 @keyframes palin{from{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:none}}
 @keyframes palf{from{opacity:0}to{opacity:1}}
+@media (max-width:520px){.jvt-tabs a.jvt-minor{display:none}}
+@media (max-width:860px){html,body{overflow-x:clip}}
 /* ===== Handbuch: Tabellen & Checklisten (v41) ===== */
 .hb-tblw{overflow-x:auto;margin:0 0 14px}
 .hb-tbl{width:100%;border-collapse:collapse;font-size:13.5px;line-height:1.45}
@@ -2864,6 +2866,113 @@ html.mode-anim, html.mode-anim * { transition: background-color .35s ease, borde
 .jt .su-hist i.h{background:var(--bull)}.jt .su-hist i.l{background:var(--bear)}
 .jt .su-ax{position:relative;height:16px;font-size:10.5px;color:var(--mut);margin:4px 8px 6px}.jt .su-ax span{position:absolute;transform:translateX(-50%)}
 @media (max-width:760px){.jt .su-ks{gap:12px}.jt .su-k{flex:1 1 40%;min-width:0}.jt .su-grid{grid-template-columns:1fr}.jt .su-ls p{grid-template-columns:1fr 80px 42px}.jt .su-k b{font-size:28px}}
+.jt .su-today{margin-bottom:14px}
+.jt .su-today h3{font-size:26px;margin:2px 0;font-variant-numeric:tabular-nums}
+.jt .su-today h3 small{font-size:13px;font-weight:500;color:var(--mut);margin-left:6px}
+.jt .su-yes{display:block;font-style:normal;color:var(--bull);font-weight:600;font-size:11px}
+/* ==========================================================================
+   Glas 2.0 (10.12.2026, Claude) – wird als letztes eingebunden.
+   Heller Modus: lebendiger, ruhiger Farbhintergrund, durch den alle Flächen als
+   echtes Milchglas durchscheinen (mehr Transparenz, stärkere Unschärfe, Lichtkante).
+   Tabs/Segmente überall als Glas-Pillen im iOS-Stil. Dunkler Modus: dieselben Tabs
+   und etwas klareres Glas. Funktionen bleiben unverändert.
+   ========================================================================== */
+:root[data-light] {
+  --g-bg: rgba(255,255,255,.42);
+  --g-bg-hover: rgba(255,255,255,.56);
+  --g-in: rgba(255,255,255,.38);
+  --g-edge: rgba(255,255,255,.72);
+  --g-line: rgba(255,255,255,.55);
+  --g-blur: blur(30px) saturate(185%);
+  --g-shadow: inset 0 1px 0 rgba(255,255,255,.9), inset 0 0 0 .5px rgba(255,255,255,.5), 0 0 0 .5px rgba(30,40,90,.06), 0 12px 36px -18px rgba(40,50,110,.22);
+  --g-shadow-hover: inset 0 1px 0 rgba(255,255,255,1), inset 0 0 0 .5px rgba(255,255,255,.7), 0 0 0 .5px rgba(30,40,90,.08), 0 20px 48px -20px rgba(40,50,110,.3);
+}
+
+/* Hintergrund: weiche Farbflächen, damit das Glas sichtbar wird */
+:root[data-light] body {
+  background-color: #eef1f8;
+  background-image:
+    radial-gradient(42% 48% at 8% 6%, rgba(10,132,255,.28), transparent 70%),
+    radial-gradient(38% 42% at 92% 4%, rgba(175,82,222,.22), transparent 70%),
+    radial-gradient(45% 45% at 85% 78%, rgba(48,209,188,.18), transparent 70%),
+    radial-gradient(40% 40% at 18% 92%, rgba(255,159,10,.14), transparent 70%),
+    radial-gradient(55% 50% at 50% 45%, rgba(255,255,255,.35), transparent 75%),
+    linear-gradient(160deg, #f4f6fc 0%, #ebeef8 55%, #f2eff9 100%);
+  background-attachment: fixed;
+}
+
+/* Alle Karten und Flächen: durchsichtiges Glas mit Lichtkante */
+:root[data-light] body :is(.card, .strat-card, .welcome, .sess, .jt .card, .jt .tile, .pass-hero, .an-hero, .empty-state, .hero, .dz-tile, .dz-act-btn:not(.pri), .hb-box, .hb-check li) {
+  background-color: var(--g-bg);
+  border-color: var(--g-edge);
+  box-shadow: var(--g-shadow);
+  -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur);
+}
+:root[data-light] body :is(.jt .kpi, .jt .news article, .jt .pos, .si, .sr-item, .steps > *, .ak-rk > div, .rc-grid > div, .ak-fair > div, .rc-be > div, .ak-scen > div, .su-today) {
+  background-color: var(--g-in);
+}
+:root[data-light] body :is(.ak-rk, .rc-grid, .ak-fair) { background: var(--g-line); }
+@media (hover: hover) and (pointer: fine) {
+  :root[data-light] body :is(.card, .strat-card, .sess, .jt .card, .jt .tile, .dz-tile, .dz-act-btn:not(.pri)):hover {
+    background-color: var(--g-bg-hover); border-color: rgba(255,255,255,.92); box-shadow: var(--g-shadow-hover);
+  }
+}
+
+/* Seitenleiste, Kopfleiste, Jarvis-Leiste: klares Glas */
+@media (min-width: 861px) and (min-height: 501px) {
+  :root[data-light] header.top { background: rgba(255,255,255,.34); border-color: rgba(255,255,255,.6); -webkit-backdrop-filter: blur(34px) saturate(190%); backdrop-filter: blur(34px) saturate(190%); box-shadow: inset -1px 0 0 rgba(255,255,255,.7); }
+}
+:root[data-light] body.jv-tabs #jvTabs { background: rgba(255,255,255,.38); border-bottom-color: rgba(255,255,255,.65); -webkit-backdrop-filter: blur(34px) saturate(190%); backdrop-filter: blur(34px) saturate(190%); box-shadow: 0 1px 0 rgba(30,40,90,.04); }
+:root[data-light] #side { background: rgba(255,255,255,.4); -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%); }
+:root[data-light] header.top #mainNav a.on, :root[data-light] header.top #mainNav a[aria-current="page"] { background: rgba(255,255,255,.7); box-shadow: inset 0 1px 0 #fff, 0 1px 3px rgba(30,40,90,.08); }
+:root[data-light] .jvt-tabs a.on { background: rgba(255,255,255,.82); border-color: rgba(255,255,255,.95); box-shadow: inset 0 1px 0 #fff, 0 2px 8px -2px rgba(30,40,90,.16); }
+:root[data-light] .jvt-tabs a:not(.on):hover { background: rgba(255,255,255,.45); }
+:root[data-light] .jvt-mode { background: rgba(255,255,255,.5); border-color: rgba(255,255,255,.85); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+
+/* Tabs & Segmente: Glas-Spur mit weißer Pille (überall, auch in der Backtest-App) */
+:root[data-light] :is(.seg, .jt .seg) {
+  background: rgba(255,255,255,.34); border: 1px solid rgba(255,255,255,.7); border-radius: 12px; padding: 3px; gap: 2px;
+  box-shadow: inset 0 1px 2px rgba(30,40,90,.06); -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%); overflow: visible;
+}
+:root[data-light] :is(.seg, .jt .seg) button { border: 0 !important; border-radius: 9px; background: transparent; transition: background-color .2s ease, color .2s ease, box-shadow .2s ease; }
+:root[data-light] :is(.seg, .jt .seg) button:hover:not(.on):not([aria-pressed="true"]) { background: rgba(255,255,255,.42); color: var(--ink, var(--text)); }
+:root[data-light] :is(.seg, .jt .seg) button:is(.on, [aria-pressed="true"], .active) { background: rgba(255,255,255,.92); color: var(--ink, var(--text)); box-shadow: 0 1px 2px rgba(30,40,90,.1), 0 3px 10px -4px rgba(30,40,90,.18), inset 0 1px 0 #fff; }
+
+/* Eingabefelder: Glas statt Weiß */
+:root[data-light] body :is(.jt input:not([type=checkbox]):not([type=range]):not([type=radio]), .jt select, .jt textarea, .page input:not([type=checkbox]):not([type=range]):not([type=radio]), .page select, .page textarea) {
+  background-color: rgba(255,255,255,.5); border-color: rgba(255,255,255,.85); box-shadow: inset 0 1px 2px rgba(30,40,90,.06);
+}
+:root[data-light] body :is(.jt, .page) :is(input, select, textarea):focus { background-color: rgba(255,255,255,.82); border-color: rgba(0,113,227,.55); box-shadow: 0 0 0 3px rgba(0,113,227,.15); outline: none; }
+
+/* Knöpfe: Glas für Standard, kräftig für Primär */
+:root[data-light] body :is(.jt .btn, .page .btn):not(.pri):not(.primary):not(.buy):not(.sell) { background: rgba(255,255,255,.55); border-color: rgba(255,255,255,.9); box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(30,40,90,.06); }
+:root[data-light] body :is(.jt .btn, .page .btn).ghost { background: rgba(255,255,255,.28); }
+:root[data-light] body :is(.jt .chip, .ak-quick .chip) { background: rgba(255,255,255,.45); border-color: rgba(255,255,255,.85); }
+
+/* Tabellen: Kopfzeile und Linien zarter */
+:root[data-light] .jt th { border-bottom-color: rgba(30,40,90,.08); }
+:root[data-light] .jt td { border-bottom-color: rgba(30,40,90,.06); }
+:root[data-light] .ak-sct thead th { background: rgba(246,247,252,.86); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+
+/* Modale Fenster & Menüs */
+:root[data-light] :is(.modal > .box, .modal .box, .more-menu, #indMenu, .jt .modal .box) { background: rgba(255,255,255,.72); -webkit-backdrop-filter: blur(36px) saturate(190%); backdrop-filter: blur(36px) saturate(190%); border-color: rgba(255,255,255,.9); }
+
+/* Handy-Leisten */
+@media (max-width: 860px) {
+  :root[data-light] header.top { background: rgba(248,249,253,.82); }
+  :root[data-light] #mainNav { background: rgba(255,255,255,.62); -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%); border-top-color: rgba(255,255,255,.8); }
+}
+
+/* Dunkler Modus: gleiche Tab-Pillen, etwas klareres Glas */
+:root:not([data-light]) .jt .seg { background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.08); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+:root:not([data-light]) .jt .seg button.on { background: rgba(255,255,255,.12); box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 2px 8px -2px rgba(0,0,0,.5); }
+:root:not([data-light]) .jt .card { box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 18px 40px -24px rgba(0,0,0,.7); }
+
+/* Seitenwechsel: sanftes Einblenden */
+@media (prefers-reduced-motion: no-preference) {
+  .jt > .page-hd, .jt > .card, .jt > .split, .jt > div > .card { animation: gIn .35s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes gIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+}
 </style>
 </head>
 <body>
@@ -13644,8 +13753,43 @@ V.copilot = el => {
   };
   const er = v => v == null ? '–' : (v >= 0 ? '+' : '') + num(v, 2) + ' R';
 
+
+  /* Heute im Kontext: heutige Kassa-Eröffnung (bzw. aktueller Kurs vor der Eröffnung) gegen ähnliche Tage seit 2020 */
+  NH.today = (d, agg) => {
+    if (!agg || !agg.c || !agg.c.length) return null;
+    const lp = t => Core.localParts(t, d.tz), dk = p => p.y * 10000 + p.m * 100 + p.d;
+    const last = agg.c[agg.c.length - 1], lpN = lp(Date.now() / 1000), today = dk(lpN);
+    const prevRow = [...d.R].reverse().find(r => r.d < today); if (!prevRow) return null;
+    // Vortag = letzter vollständiger Kassa-Tag vor heute (aus den 5-Min.-Kerzen, falls neuer als der Datensatz)
+    let pc = prevRow.c, ph = prevRow.h, pl = prevRow.l, pd = prevRow.d;
+    const byDay = {}; for (const b of agg.c) { const q = lp(b[0]), m = q.h * 60 + q.mi; if (m < d.open || m >= d.close) continue; const k = dk(q); const x = byDay[k] || (byDay[k] = { o: b[1], h: b[2], l: b[3], c: b[4], n: 0 }); x.h = Math.max(x.h, b[2]); x.l = Math.min(x.l, b[3]); x.c = b[4]; x.n++; }
+    const ks = Object.keys(byDay).map(Number).filter(k => k < today && byDay[k].n >= (d.close - d.open) / 5 * .6).sort();
+    const lk = ks[ks.length - 1]; if (lk && lk > pd) { const x = byDay[lk]; pc = x.c; ph = x.h; pl = x.l; pd = lk; }
+    const td = byDay[today], open = td ? td.o : null, mNow = lpN.h * 60 + lpN.mi, wdN = new Date(Date.UTC(lpN.y, lpN.m - 1, lpN.d)).getUTCDay();
+    const before = !td && wdN >= 1 && wdN <= 5 && mNow < d.open;
+    const ref = open ?? last[4], live = !open;
+    const gap = (ref - pc) / pc * 100, zone = ref > ph ? 'aboveH' : ref < pl ? 'belowL' : 'inside';
+    const g = Math.abs(gap), sim = d.R.filter(r => { const x = (r.o - r.pc) / r.pc * 100; return Math.sign(x) === Math.sign(gap) && Math.abs(Math.abs(x) - g) <= Math.max(.12, g * .35); });
+    const sz = d.R.filter(r => (zone === 'aboveH' ? r.o > r.ph : zone === 'belowL' ? r.o < r.pl : r.o <= r.ph && r.o >= r.pl));
+    const S1 = NH.setupStats(sim), S2 = NH.setupStats(sz);
+    return { live, before, open, ref, pc, ph, pl, pd, gap, zone, sim: S1, zoneS: S2, done: td ? { h: td.h, l: td.l, c: td.c, filled: gap > 0 ? td.l <= pc : td.h >= pc, tph: td.h >= ph, tpl: td.l <= pl } : null, mNow, at: last[0] };
+  };
+  const todayCard = (d, T) => {
+    if (!T) return '';
+    const ZN = { aboveH: 'über dem Vortageshoch', belowL: 'unter dem Vortagestief', inside: 'innerhalb der Vortagesspanne' };
+    const oT = `${String(Math.floor(d.open / 60)).padStart(2, '0')}:${String(d.open % 60).padStart(2, '0')}`;
+    const ok2 = (flag) => flag == null ? '' : flag ? ' <em class="su-yes">heute schon passiert</em>' : '';
+    const ds = String(T.pd); const pdS = ds.slice(6, 8) + '.' + ds.slice(4, 6) + '.';
+    return `<div class="card glass su-today"><div class="su-th"><div><span class="note">${!T.live ? 'Heute eröffnet' : T.before ? `Vor der Kassa-Eröffnung (${oT} Ortszeit) – aktueller Kurs` : 'Letzter Kurs – heute keine Kassa-Eröffnung in den Daten'}</span><h3>${num(T.ref, 2)} <small>${T.gap >= 0 ? '+' : ''}${num(T.gap, 2)} % zum Vortagesschluss ${num(T.pc, 2)} (${pdS})</small></h3><p class="note">Liegt ${ZN[T.zone]} (Vortag ${num(T.pl, 2)} – ${num(T.ph, 2)})</p></div></div>
+      <div class="su-ks">${Math.abs(T.gap) >= .05 ? big(T.sim.gap.f, `Gap schließt (${T.sim.n} ähnliche Gaps)`, `Vortagesschluss ${num(T.pc, 2)} wird erreicht` + ok2(T.done && T.done.filled)) : ''}
+        ${big(T.zoneS.pd.h, 'Vortageshoch wird erreicht', `${T.zoneS.n} Tage mit Eröffnung ${ZN[T.zone]}` + ok2(T.done && T.done.tph))}${big(T.zoneS.pd.l, 'Vortagestief wird erreicht', '' + ok2(T.done && T.done.tpl))}${big(T.zoneS.hl.green, 'Schluss über Eröffnung', '', T.zoneS.hl.green >= 50 ? 'u' : 'd')}</div>
+      <p class="note">Häufigkeiten aus allen Tagen seit 2020 mit ähnlicher Eröffnung – eine Orientierung, kein Signal. Kurs aus den 5-Minuten-Kerzen (stündlich aktualisiert), Stand ${new Date(T.at * 1000 + 300000).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' })} Uhr.</p></div>`;
+  };
+
   NH.setupsTab = async (B, id, srcEl) => {
     let d; try { d = await load(id); } catch { B.innerHTML = `<div class="card empty"><b>Setup-Statistik für ${esc(id)} nicht verfügbar</b><span>${id === 'XAUUSD' ? 'Für Gold gibt es keine feste Kassa-Session wie bei Aktienindizes – wähle Nasdaq, S&P, Dow oder DAX.' : 'Sie entsteht mit der GitHub-Aktion „Kursdaten-Archiv aktualisieren“.'}</span></div>`; if (srcEl) srcEl.textContent = ''; return; }
+    let agg = null; try { agg = await J.getJSON(`agg/${id}-5m.json`); } catch { }
+    let T = null; try { T = NH.today(d, agg); } catch (e) { console.warn(e); }
     const st = J.S.settings.setupF = Object.assign({ per: 0, wd: 0, op: 'alle' }, J.S.settings.setupF || {});
     const save = () => { try { J.store.save('settings'); } catch { } };
     const len = d.close - d.open, oT = `${String(Math.floor(d.open / 60)).padStart(2, '0')}:${String(d.open % 60).padStart(2, '0')}`, cT = `${String(Math.floor(d.close / 60)).padStart(2, '0')}:${String(d.close % 60).padStart(2, '0')}`;
@@ -13657,7 +13801,7 @@ V.copilot = el => {
       const R = d.R.filter(r => ymd(r.d) >= since && (!st.wd || r.wd === st.wd) && of(r));
       const S = NH.setupStats(R), g = S.gap, pd = S.pd, ib = S.ib;
       const tm = m => m == null ? '–' : m < 60 ? Math.round(m) + ' Min.' : num(m / 60, 1) + ' Std.';
-      B.innerHTML = `<div class="card su-f"><div class="row su-row"><span class="note">Zeitraum</span><div class="seg">${PER.map(([k, n]) => `<button data-p="${k}" class="${k === st.per ? 'on' : ''}">${n}</button>`).join('')}</div>
+      B.innerHTML = todayCard(d, T) + `<div class="card su-f"><div class="row su-row"><span class="note">Zeitraum</span><div class="seg">${PER.map(([k, n]) => `<button data-p="${k}" class="${k === st.per ? 'on' : ''}">${n}</button>`).join('')}</div>
         <span class="note">Wochentag</span><div class="seg">${[0, 1, 2, 3, 4, 5].map(k => `<button data-w="${k}" class="${k === st.wd ? 'on' : ''}">${k ? WD[k] : 'Alle'}</button>`).join('')}</div></div>
         <div class="row su-row"><span class="note">Eröffnung</span><div class="seg">${OPENS.map(([k, n]) => `<button data-o="${k}" class="${k === st.op ? 'on' : ''}">${n}</button>`).join('')}</div><span class="sp"></span><b class="su-n">${num(S.n, 0)} Handelstage</b></div></div>
       ${S.n < 20 ? `<div class="card empty"><b>Zu wenige Tage (${S.n})</b><span>Mit weniger als 20 Tagen ist die Statistik reiner Zufall – Filter lockern.</span></div>` : `
@@ -14979,7 +15123,7 @@ V.copilot = el => {
       </div>
       <div class="grid g2" style="margin-bottom:16px">
         <div class="card"><h3>Termine nächste 14 Tage <small class="mut">(ab 20 Mrd. $ Börsenwert)</small></h3>${Object.keys(byDay).length ? `<div class="scroll" style="max-height:340px"><table class="dm-tbl"><tbody>${Object.entries(byDay).map(([dt, E]) => `<tr><th colspan="4" style="padding-top:10px">${dt === today ? '<span class="chip acc">Heute</span> ' : ''}${new Date(dt + 'T12:00:00Z').toLocaleDateString('de-DE', { weekday: 'long', day: '2-digit', month: '2-digit', timeZone: 'UTC' })}</th></tr>${E.map(e => `<tr><td><b>${esc(e.sym)}</b> <span class="mut">${esc(e.name || '')}</span></td><td>${esc(e.time || '')}</td><td class="r">${e.est != null ? 'EPS-Erw. ' + J.num(e.est, 2) : ''}</td><td class="r mut">${e.mcap ? big(e.mcap) : ''}</td></tr>`).join('')}`).join('')}</tbody></table></div>` : '<p class="note">Keine Termine großer Firmen in den nächsten 14 Tagen gefunden.</p>'}</div>
-        <div class="card"><h3>Nächste Termine deiner Schwergewichte</h3>${upcoming.length ? `<table class="dm-tbl"><tbody>${upcoming.map(c => `<tr><td><b>${esc(c.sym)}</b> <span class="mut">${esc(c.name)}</span></td><td class="r">${J.date(c.next.date)}</td><td>${esc(c.next.time || '')}</td></tr>`).join('')}</tbody></table>` : ''}<p class="note">Für Firmen ohne Eintrag hat Nasdaq noch keinen Termin veröffentlicht.</p></div>
+        <div class="card"><h3>Nächste Termine deiner Schwergewichte</h3>${upcoming.length ? `<div class="scroll"><table class="dm-tbl"><tbody>${upcoming.map(c => `<tr><td><b>${esc(c.sym)}</b> <span class="mut">${esc(c.name)}</span></td><td class="r">${J.date(c.next.date)}</td><td>${esc(c.next.time || '')}</td></tr>`).join('')}</tbody></table></div>` : ''}<p class="note">Für Firmen ohne Eintrag hat Nasdaq noch keinen Termin veröffentlicht.</p></div>
       </div>
       <div class="er-grid">${L.map(([c, q]) => { const p = prevOf(c, q); const rs = c.q.filter(x => x.rev != null).slice(-6); const mx = Math.max(...rs.map(x => x.rev), 1); const beat = q.est && q.est.eps != null && q.est.cons != null ? q.est.eps > q.est.cons : null;
         return `<div class="card er-card" data-co="${esc(c.sym)}"><div class="row nw"><div><b class="er-sym">${esc(c.sym)}</b><div class="note">${esc(c.name)}</div></div><div class="sp"></div><div style="text-align:right"><span class="chip">${qLabel(q)}</span><div class="note">${qRange(q)}</div></div></div>

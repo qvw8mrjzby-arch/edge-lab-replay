@@ -27,3 +27,5 @@
 @media (max-width:600px){#palette{padding-top:8px}#palette .pal-g{width:80px}}
 @keyframes palin{from{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:none}}
 @keyframes palf{from{opacity:0}to{opacity:1}}
+@media (max-width:520px){.jvt-tabs a.jvt-minor{display:none}}
+@media (max-width:860px){html,body{overflow-x:clip}}
