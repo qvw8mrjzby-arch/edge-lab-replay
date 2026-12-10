@@ -106,7 +106,7 @@ with sync_playwright() as p:
     # ---------- Handbuch ----------
     pg = page(b, hash='#handbuch')
     toc = pg.evaluate('() => [...document.querySelectorAll("#hbToc > ol > li > a .hb-tt")].map(a => a.textContent)')
-    ok(len(toc) == 11 and toc[0] == 'Einleitung' and toc[-1] == 'Glossar', 'Handbuch: 11 Kapitel im Inhaltsverzeichnis')
+    ok(len(toc) == 16 and toc[0] == 'Einleitung' and toc[-1] == 'Glossar', 'Handbuch: 16 Kapitel im Inhaltsverzeichnis')
     ok('Anlageberatung' in pg.inner_text('#hbRead'), 'Handbuch: Hinweis im Einleitungs-Kapitel')
     pg.click('#hbToc a[href="#handbuch-vwap"]'); pg.wait_for_timeout(300)
     ok(pg.inner_text('#hbTitle') == 'VWAP' and pg.evaluate('() => location.hash') == '#handbuch-vwap', 'Handbuch: Kapitel-Navigation')
@@ -141,7 +141,7 @@ with sync_playwright() as p:
     go(pg, '#handbuch-vwap')
     pg.click('[data-hb-read]'); pg.wait_for_timeout(200)
     ok(pg.evaluate('() => JSON.parse(localStorage.getItem("elr.hb.read")).vwap') == 1 and pg.query_selector('#hbToc a[href="#handbuch-vwap"] .hb-ok') is not None, 'Lesefortschritt gespeichert und im Inhaltsverzeichnis')
-    ok('1 von 11' in pg.inner_text('#hbProgTxt'), 'Lesefortschritt-Anzeige')
+    ok('1 von 16' in pg.inner_text('#hbProgTxt'), 'Lesefortschritt-Anzeige')
     pg.screenshot(path=out + '/v4-handbuch-1440.png')
     # Im Chart zeigen
     pg.evaluate('() => { App.settings.ind.vwap = false; App.settings.ind.bands = false; App.saveSettings(); }')

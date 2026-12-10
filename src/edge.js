@@ -77,7 +77,7 @@
     const offs = [];
     el.innerHTML = `<div class="page-hd"><div><h1>Markt-Statistik</h1><p class="mut">Dein Edge aus echten 1-Minuten-Daten seit 2020 – Levels, News-Reaktionen, Tageszeiten, Saison</p></div></div>
       <div class="card es-bar"><div class="seg" id="esI">${INST.map(([k, n]) => `<button data-i="${k}" class="${k === S.id ? 'on' : ''}">${n}</button>`).join('')}</div><span class="sp"></span>
-      <div class="seg" id="esT">${[['heute', 'Heute'], ['news', 'News-Reaktion'], ['zeit', 'Tageszeiten'], ['saison', 'Saison'], ['korr', 'Korrelation'], ['cot', 'Positionierung']].map(([k, n]) => `<button data-t="${k}" class="${k === S.tab ? 'on' : ''}">${n}</button>`).join('')}</div></div>
+      <div class="seg" id="esT">${[['heute', 'Heute'], ['setups', 'Setups'], ['news', 'News-Reaktion'], ['zeit', 'Tageszeiten'], ['saison', 'Saison'], ['korr', 'Korrelation'], ['cot', 'Positionierung']].map(([k, n]) => `<button data-t="${k}" class="${k === S.tab ? 'on' : ''}">${n}</button>`).join('')}</div></div>
       <div id="esB" style="margin-top:16px"></div><p class="note" id="esSrc" style="margin-top:12px"></p>`;
     const save = () => { J.S.settings.edgeId = S.id; J.S.settings.edgeTab = S.tab; try { J.store.save('settings'); } catch { } };
     $$('#esI button', el).forEach(b => b.onclick = () => { S.id = b.dataset.i; $$('#esI button', el).forEach(x => x.classList.toggle('on', x === b)); save(); render(); });
@@ -87,6 +87,7 @@
     const render = async () => {
       clearInterval(tick); const B = $('#esB', el); B.innerHTML = '<div class="card"><p class="note"><span class="spin"></span> Lade Statistik …</p></div>';
       if (S.tab === 'cot') { $('#esSrc', el).textContent = ''; return cotTab(B); }
+      if (S.tab === 'setups') return NH.setupsTab ? NH.setupsTab(B, S.id, $('#esSrc', el)) : null;
       if (S.tab === 'korr') { $('#esSrc', el).textContent = 'Quelle: Tageskerzen aus deinen Marktdaten (Yahoo Finance, stündlich) und dem Archiv. Korrelation der täglichen Renditen (Pearson).'; return korr(B); }
       let d; try { d = await NH.get(S.id); } catch (e) { B.innerHTML = `<div class="card empty"><b>Statistik noch nicht da</b><span>Sie entsteht mit der GitHub-Aktion „Kursdaten-Archiv aktualisieren“ (stündlich).</span></div>`; return; }
       $('#esSrc', el).textContent = `Quelle: ${d.src} · ${num(d.days, 0)} Handelstage · berechnet ${J.dt(Date.parse(d.built))}. Vergangene Statistik ist keine Garantie für die Zukunft.`;

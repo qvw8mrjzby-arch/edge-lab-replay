@@ -31,6 +31,8 @@ jobs:
         run: node tools/build-agg.mjs
       - name: Statistiken für die Markt-Statistik bauen
         run: node tools/build-edge.mjs
+      - name: Setup-Statistik bauen
+        run: node tools/build-setups.mjs
       - name: Speichern
         run: |
           git config user.name "kursdaten-bot"

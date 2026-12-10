@@ -55,6 +55,7 @@ J.addXP = () => { /* Fortschritt läuft über deinen Pass (XP aus Journal & Sess
   demo: { trades: [], start: 100000, pv: {}, tz: 'local' },
   propSim: {},
   aktie: {},
+  rechner: {},
   risk: { maxDayLoss: 0, maxTrades: 0, maxRiskPct: 1, maxLossStreak: 3, rules: '' },
   watch: ['ar:NAS100', 'ar:US500', 'ar:US30', 'ar:GER40', 'ar:XAUUSD', 'BTCUSDT', 'ETHUSDT', '^VIX', '^TNX', 'DX-Y.NYB', 'CL=F', 'EURUSD=X']
 };

@@ -1,0 +1,30 @@
+/* ===== Setup-Statistik (v41) ===== */
+.jt .su-f{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.jt .su-row{gap:10px;align-items:center;flex-wrap:wrap}
+.jt .su-row .seg button{min-height:30px;padding:5px 10px;font-size:12.5px}
+.jt .su-n{font-size:13px}
+.jt .su-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px}
+.jt .su-c h3{margin-bottom:10px}
+.jt .su-wide{grid-column:1/-1}
+.jt .su-ks{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:12px}
+.jt .su-k{display:flex;flex-direction:column;min-width:120px}
+.jt .su-k b{font-size:34px;line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.jt .su-k.u b{color:var(--bull)}.jt .su-k.d b{color:var(--bear)}
+.jt .su-k span{font-size:12.5px;font-weight:600}.jt .su-k small{font-size:11.5px;color:var(--mut)}
+.jt .su-ls{display:grid;gap:7px;margin-bottom:8px}
+.jt .su-ls p{display:grid;grid-template-columns:minmax(150px,1fr) 1.2fr 46px;gap:10px;align-items:center;margin:0;font-size:13px}
+.jt .su-ls b{text-align:right;font-variant-numeric:tabular-nums}
+.jt .su-bar{display:block;height:9px;border-radius:5px;background:var(--hover);overflow:hidden}
+.jt .su-bar em{display:block;height:100%;border-radius:5px;background:var(--acc)}
+.jt .su-bar em.u{background:var(--bull)}.jt .su-bar em.d{background:var(--bear)}.jt .su-bar em.m{background:color-mix(in srgb,var(--acc) 60%,var(--bull))}
+.jt .su-cv{display:grid;grid-template-columns:140px 1fr;gap:10px;align-items:center;font-size:12px;color:var(--mut);margin-bottom:4px}
+.jt .su-curve{width:100%;height:46px}
+.jt .su-curve polyline{fill:none;stroke-width:1.8;vector-effect:non-scaling-stroke}
+.jt .su-curve polyline.up{stroke:var(--bull)}.jt .su-curve polyline.dn{stroke:var(--bear)}
+.jt .su-curve line.z{stroke:var(--line2);stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+.jt .su-hist{display:flex;gap:4px;align-items:flex-end;height:130px;padding:0 2px;border-bottom:1px solid var(--line)}
+.jt .su-hist>div{flex:1;display:flex;gap:2px;align-items:flex-end;height:100%}
+.jt .su-hist i{flex:1;border-radius:3px 3px 0 0;min-height:1px}
+.jt .su-hist i.h{background:var(--bull)}.jt .su-hist i.l{background:var(--bear)}
+.jt .su-ax{position:relative;height:16px;font-size:10.5px;color:var(--mut);margin:4px 8px 6px}.jt .su-ax span{position:absolute;transform:translateX(-50%)}
+@media (max-width:760px){.jt .su-ks{gap:12px}.jt .su-k{flex:1 1 40%;min-width:0}.jt .su-grid{grid-template-columns:1fr}.jt .su-ls p{grid-template-columns:1fr 80px 42px}.jt .su-k b{font-size:28px}}

@@ -1,0 +1,48 @@
+/* ===== Trading-Rechner (v41) ===== */
+.jt .rc-tabs{margin-bottom:14px;max-width:100%;overflow-x:auto}
+.jt .rc-two{margin-bottom:14px;align-items:stretch}
+.jt .rc-kind{margin-bottom:12px}
+.jt .rc-form{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.jt .rc-inl{display:flex;gap:6px}.jt .rc-inl input{flex:1;min-width:0}.jt .rc-inl select{width:auto}
+.jt .rc-res{display:flex;flex-direction:column;gap:12px;min-height:220px}
+.jt .rc-res .empty{margin:auto;text-align:center;display:flex;flex-direction:column;gap:4px;color:var(--mut)}
+.jt .rc-big{display:flex;flex-direction:column;gap:2px}
+.jt .rc-big span{font-size:12.5px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.jt .rc-big b{font-size:44px;line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.jt .rc-big.sm b{font-size:26px}
+.jt .rc-big em{font-style:normal;color:var(--mut);font-size:13px}
+.jt .rc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border-radius:12px;overflow:hidden}
+.jt .rc-grid>div{background:var(--card,var(--side));padding:10px 12px;display:flex;flex-direction:column;gap:1px}
+.jt .rc-grid span{font-size:11.5px;color:var(--mut)}.jt .rc-grid b{font-size:17px;font-variant-numeric:tabular-nums}.jt .rc-grid small{font-size:11px;color:var(--mut)}
+.jt .rc-warn{margin:0;padding:9px 12px;border-radius:10px;border-left:4px solid var(--bear);background:color-mix(in srgb,var(--bear) 10%,transparent);font-size:13px}
+.jt .rc-list{margin:0;padding-left:18px;display:grid;gap:6px;font-size:13.5px}
+.jt .rc-be{display:grid;grid-template-columns:repeat(9,1fr);gap:6px}
+.jt .rc-be>div{border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center;display:flex;flex-direction:column}
+.jt .rc-be span{font-size:11.5px;color:var(--mut)}.jt .rc-be b{font-size:16px}
+.jt .rc-be>div.ok{background:color-mix(in srgb,var(--bull) 14%,transparent);border-color:color-mix(in srgb,var(--bull) 40%,transparent)}
+.jt .rc-be>div.me{box-shadow:0 0 0 2px var(--acc)}
+.jt .rc-bars{display:grid;gap:6px}
+.jt .rc-bars>div{display:grid;grid-template-columns:42px 1fr 56px;gap:10px;align-items:center;font-size:13px}
+.jt .rc-bars i{height:12px;background:var(--hover);border-radius:6px;overflow:hidden;display:block}
+.jt .rc-bars em{display:block;height:100%;background:var(--acc);border-radius:6px}
+.jt .rc-bars em.md{background:var(--warn)}.jt .rc-bars em.hi{background:var(--bear)}
+.jt .rc-bars b{text-align:right;font-variant-numeric:tabular-nums}
+.jt .rc-tbl{overflow-x:auto}.jt .rc-tbl td,.jt .rc-tbl th{white-space:nowrap;font-variant-numeric:tabular-nums}
+.jt .rc-svg{width:100%;height:auto}
+.jt .rc-svg .a{fill:color-mix(in srgb,var(--acc) 14%,transparent)}
+.jt .rc-svg .p{fill:none;stroke:var(--acc);stroke-width:2.2;vector-effect:non-scaling-stroke}
+.jt .rc-svg .d{fill:none;stroke:var(--mut);stroke-width:1.4;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}
+.jt .rc-svg .g{stroke:var(--bull);stroke-dasharray:3 3}
+.jt .rc-svg text{fill:var(--mut);font-size:11px}.jt .rc-svg text.r{text-anchor:end}
+.jt .rc-auto{gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.jt .rc-piv{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.jt .rc-fib{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+.jt .rc-piv h4,.jt .rc-fib h4{margin:0 0 6px;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.jt .rc-piv p,.jt .rc-fib p{display:flex;justify-content:space-between;margin:0;padding:5px 8px;border-radius:7px;font-size:13px;font-variant-numeric:tabular-nums}
+.jt .rc-piv p:nth-child(odd),.jt .rc-fib p:nth-child(odd){background:var(--hover)}
+.jt .rc-piv p.r span{color:var(--bear)}.jt .rc-piv p.s span{color:var(--bull)}.jt .rc-piv p.p{font-weight:700}
+.jt .rc-fib p.gold{box-shadow:inset 3px 0 0 var(--warn);font-weight:700}
+@media (max-width:760px){.jt .rc-form,.jt .rc-grid{grid-template-columns:1fr 1fr}.jt .rc-be{grid-template-columns:repeat(3,1fr)}.jt .rc-piv{grid-template-columns:repeat(2,1fr)}.jt .rc-big b{font-size:36px}}
+.jt .rc-grid>div:last-child:nth-child(odd),.jt .ak-rk>div:last-child:nth-child(odd){grid-column:span 2}
+.jt .rc-inl input{min-width:56px}
+@media (max-width:560px){.jt .rc-form{grid-template-columns:1fr}.jt .rc-inl select{max-width:55%}}
