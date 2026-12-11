@@ -43,6 +43,7 @@ const UI = {
       const st = await Store.load('strategies', null);
       App.strategies = Array.isArray(st) ? st : App.defaultStrategies();
       App.dataOk = true;
+      try { App.addPresetStrategies(); } catch (e) { console.error(e); }
     } catch (e) { console.error(e); App.toast('Gespeicherte Daten konnten nicht geladen werden: ' + e.message, 'bad'); }
     if (Store.migrated.length) console.info('Daten in IndexedDB übernommen:', Store.migrated.join(', '));
     App.renderStratSelects();

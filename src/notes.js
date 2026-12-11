@@ -7,6 +7,34 @@ Object.assign(App, {
     id: 's1', name: 'Beispiel: VWAP-Rückeroberung', desc: 'Rückeroberung des Session-VWAP nach einem Fehlausbruch nach unten.',
     rules: 'Kurs war unter dem VWAP und schließt wieder darüber\nDelta der Signalkerze positiv\nStop unter das Tief der Signalkerze\nZiel: ±1σ-Band oder 2R\nNur 15:30–18:00 Uhr (NY-Eröffnung)'
   }],
+  /* Getestete Strategien aus dem Claude-Backtest (11.12.2026, 1-Min-Daten 2020–2026, Kosten abgezogen).
+     Werden einmalig ergänzt; gelöschte kommen nicht wieder (Merker elr.presets). */
+  presetStrategies: () => [{
+    id: 'bt-gapfill', name: 'Gap-Fill (getestet)',
+    desc: 'Eröffnungslücke Richtung Vortagesschluss schließen. Backtest 2020–2026: NAS100 913 Trades, Winrate 52,8 %, Ø +0,04 R, PF 1,10, Max-DD −24,7 R (2020–23 und 2024–26 positiv). US500: 1007 Trades, Winrate 51,5 %, Ø +0,03 R, PF 1,07, Max-DD −12 R.',
+    rules: 'Lücke zwischen Vortagesschluss (16:00 NY) und Eröffnung 9:30 NY zwischen 0,15 % und 0,8 %\nEinstieg zur Eröffnung 9:30 NY (15:30 dt. Zeit) GEGEN die Lücke\nZiel = Vortagesschluss\nStop = eine Lückengröße über/unter dem Eröffnungskurs (1R = Lücke)\nSpätestens 12:00 NY (18:00 dt.) raus, wenn weder Ziel noch Stop\nMax. 1 Trade pro Tag'
+  }, {
+    id: 'bt-ib', name: 'Initial-Balance-Ausbruch (getestet)',
+    desc: 'Ausbruch aus der ersten Handelsstunde. Backtest 2020–2026: US500 1541 Trades, Winrate 42,4 %, Ø +0,06 R, PF 1,11, Max-DD −36,9 R (2020–23 und 2024–26 positiv). NAS100 schwächer: Winrate 43,5 %, Ø +0,02 R, 2024–26 negativ.',
+    rules: 'Initial Balance = Hoch und Tief von 9:30–10:30 NY (15:30–16:30 dt.)\nEinstieg nach dem ersten 1-Min-Schlusskurs außerhalb der IB (nur bis 13:00 NY / 19:00 dt.)\nRichtung = Ausbruchsrichtung\nStop = Mitte der IB\nZiel = 2R\nSonst Ausstieg 15:59 NY\nMax. 1 Trade pro Tag'
+  }, {
+    id: 'bt-orb15', name: 'ORB 15 Min – Stop Mitte, 2R (getestet)',
+    desc: 'Opening-Range-Breakout der ersten 15 Minuten. Backtest 2020–2026: NAS100 1716 Trades, Winrate 36,1 %, Ø +0,02 R, PF 1,03, Max-DD −49 R (2020–23 und 2024–26 positiv). US500 ähnlich (Winrate 35,9 %, Ø +0,03 R), dort 2020–23 leicht negativ.',
+    rules: 'Opening Range = Hoch und Tief von 9:30–9:45 NY (15:30–15:45 dt.)\nEinstieg nach dem ersten 1-Min-Schlusskurs außerhalb der Range (nur bis 12:00 NY / 18:00 dt.)\nRichtung = Ausbruchsrichtung\nStop = Mitte der Opening Range\nZiel = 2R\nSonst Ausstieg 15:59 NY\nMax. 1 Trade pro Tag'
+  }],
+  addPresetStrategies() {
+    let done = [];
+    try { done = JSON.parse(localStorage.getItem('elr.presets') || '[]'); } catch (e) { done = []; }
+    let added = 0;
+    for (const s of this.presetStrategies()) {
+      if (done.includes(s.id)) continue;
+      if (!this.strategies.some((x) => x.id === s.id || x.name === s.name)) { this.strategies.push(s); added++; }
+      done.push(s.id);
+    }
+    try { localStorage.setItem('elr.presets', JSON.stringify(done)); } catch (e) { /* egal */ }
+    if (added) this.saveStrategies();
+    return added;
+  },
   saveSessions() { return Store.save('sessions', this.sessions); },
   saveStrategies() { const p = Store.save('strategies', this.strategies); this.renderStratSelects(); return p; },
   renderStratSelects() {
