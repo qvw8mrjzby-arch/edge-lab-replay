@@ -103,7 +103,7 @@ Object.assign(App, {
     f.result.value = e.result || 'auto';
     $$('#sessDisc input').forEach((r) => { r.checked = +r.value === (e.discipline || 0); });
     $('#sessMistakes').innerHTML = MISTAKES.map((m, i) => '<label class="chip"><input type="checkbox" value="' + esc(m) + '" id="mk' + i + '"' + ((e.mistakes || []).includes(m) ? ' checked' : '') + '><span>' + esc(m) + '</span></label>').join('');
-    f.good.value = e.good || ''; f.bad.value = e.bad || ''; f.note.value = e.note || '';
+    f.good.value = e.good || ''; f.bad.value = e.bad || ''; f.note.value = e.note || ''; f.byClaude.checked = !!e.byClaude;
     const tr = e.replayId ? this.journal.filter((j) => j.replay === e.replayId) : [];
     $('#sessTradesBox').hidden = !tr.length;
     $('#sessTrades').innerHTML = tr.map((j) => '<div><span>' + (j.side > 0 ? 'Long' : 'Short') + ' ' + esc(j.setup || '') + ' · ' + this.fmtT(j.entryT, 60) + '</span><span class="' + (j.pnl >= 0 ? 'up' : 'dn') + '">' + this.fmtMoney(j.pnl, true) + ' · ' + this.fmtR(j.r) + '</span></div>').join('');
@@ -125,7 +125,7 @@ Object.assign(App, {
     e.result = f.result.value;
     const disc = $$('#sessDisc input').find((r) => r.checked); e.discipline = disc ? +disc.value : 0;
     e.mistakes = $$('#sessMistakes input').filter((c) => c.checked).map((c) => c.value);
-    e.good = f.good.value.trim(); e.bad = f.bad.value.trim(); e.note = f.note.value.trim();
+    e.good = f.good.value.trim(); e.bad = f.bad.value.trim(); e.note = f.note.value.trim(); e.byClaude = f.byClaude.checked || undefined;
     e.updated = Math.floor(Date.now() / 1000);
     if (isNew) this.sessions.push(e);
     this.saveSessions(); closeModal('#sessModal');
@@ -175,7 +175,7 @@ Object.assign(App, {
       const date = running && e.blind ? 'Datum verborgen' : e.realDay || this.fmtDate(e.from || e.created);
       const ph = thumbs.get('sess:' + e.id);
       return '<article class="sess" data-id="' + esc(e.id) + '" tabindex="0"><div class="sess-top"><span class="sess-res ' + cls + '">' + esc(res) + '</span>' +
-        '<span class="sess-date">' + esc(date) + '</span><span class="sess-sym">' + esc(e.sym || '') + '</span></div>' +
+        '<span class="sess-date">' + esc(date) + '</span><span class="sess-sym">' + esc(e.sym || '') + '</span>' + (e.byClaude ? '<span class="tag">von Claude</span>' : '') + '</div>' +
         '<div class="sess-strat">' + esc(e.strategy || '(ohne Strategie)') + '</div>' +
         '<div class="sess-nums"><span class="num ' + (cls === 'run' ? '' : cls) + '">' + (e.net != null ? this.fmtMoney(e.net, true) : '–') + '</span><span class="num">' + (e.r != null ? this.fmtR(e.r) : '–') + '</span><span>' + (e.trades != null ? e.trades + ' Trades' : '') + '</span>' +
         '<span class="disc" title="Disziplin ' + (e.discipline || 0) + '/5">' + dots + '</span></div>' +

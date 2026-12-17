@@ -173,3 +173,8 @@ Bereiche: Übersicht · Charts · Journal · Backtests · Statistik · Analyse �
 - `src/sound.js` (`Sfx`, Web Audio, keine Dateien): kurzer Klick + zwei aufsteigende Töne beim Füllen einer Order; Long etwas heller, Short etwas tiefer. AudioContext wird beim ersten Klick/Tastendruck freigeschaltet (Browser-Regel).
 - Ausgelöst in `App.handleEvents` (Limit/Stop-Fill beim Replay) und `App.placeOrder` (Market sofort). Ausstiege (TP/SL) machen bewusst keinen Ton.
 - Einstellungen → Chart & Indikatoren → Replay: Ein/Aus (`settings.sound.fill`), Lautstärke 0–100 (`settings.sound.vol`), Knopf „Sound testen“.
+
+## 17.12.2026 – „Von Claude gehandelt“ (v46, live, Cache v46)
+- Session-Dialog (Backtests → Session öffnen): Häkchen „Von Claude gehandelt“ (`session.byClaude`). Die Trades dieser Session bleiben im Journal (nichts gelöscht), zählen aber nicht in Statistik, Analyse, Dashboard, Pass/XP und Shop-Payout.
+- Helfer in app.js: `App.claudeReplays()`, `App.isClaude(j)`, `App.ownJournal()` (= sichtbares Journal ohne Claude-Trades). Statistik-Filter: „Alle meine Trades“ und „Nur von Claude gehandelt (n)“. Session-Karte zeigt Badge „von Claude“.
+- Journal-Liste und Backtest-Liste zeigen weiterhin alles.

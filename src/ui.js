@@ -409,14 +409,14 @@ const UI = {
 
   /* ---------- Statistik ---------- */
   statsList() {
-    const f = App.settings.statsFilter, J = App.visibleJournal();
-    return J.filter((j) => f === 'all' || (f === 'sym' && j.sym === App.symbol) || (f === 'replay' && j.replay === App.replay.id) || (f.startsWith('setup:') && j.setup === f.slice(6)) || (f.startsWith('sess:') && String(j.replay) === f.slice(5)));
+    const f = App.settings.statsFilter, J = f === 'claude' ? App.visibleJournal().filter((j) => App.isClaude(j)) : App.ownJournal();
+    return J.filter((j) => f === 'all' || f === 'claude' || (f === 'sym' && j.sym === App.symbol) || (f === 'replay' && j.replay === App.replay.id) || (f.startsWith('setup:') && j.setup === f.slice(6)) || (f.startsWith('sess:') && String(j.replay) === f.slice(5)));
   },
   fillStatsFilter() {
-    const sel = $('#sFilter'), J = App.visibleJournal();
+    const sel = $('#sFilter'), J = App.ownJournal(), nCl = App.visibleJournal().length - J.length;
     const setups = [...new Set(J.map((j) => j.setup).filter(Boolean))];
     const rs = [...new Set(J.map((j) => j.replay))].reverse().slice(0, 40);
-    const opts = [['all', 'Alle Trades'], ['sym', 'Nur ' + (App.symbol || 'Symbol')]].concat(App.replay.active ? [['replay', 'Laufende Session']] : []).concat(setups.map((s) => ['setup:' + s, 'Strategie: ' + s])).concat(rs.map((r) => ['sess:' + r, 'Session: ' + this.sessLabel(r)]));
+    const opts = [['all', 'Alle meine Trades'], ['sym', 'Nur ' + (App.symbol || 'Symbol')]].concat(nCl ? [['claude', 'Nur von Claude gehandelt (' + nCl + ')']] : []).concat(App.replay.active ? [['replay', 'Laufende Session']] : []).concat(setups.map((s) => ['setup:' + s, 'Strategie: ' + s])).concat(rs.map((r) => ['sess:' + r, 'Session: ' + this.sessLabel(r)]));
     sel.innerHTML = opts.map(([v, l]) => '<option value="' + esc(v) + '">' + esc(l) + '</option>').join('');
     if (!opts.some((o) => o[0] === App.settings.statsFilter)) App.settings.statsFilter = 'all';
     sel.value = App.settings.statsFilter;

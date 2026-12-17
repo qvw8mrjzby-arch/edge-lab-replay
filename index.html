@@ -3586,6 +3586,7 @@ html.mode-anim, html.mode-anim * { transition: background-color .35s ease, borde
       <label class="fld"><span>Was lief gut?</span><textarea name="good" rows="2" maxlength="1000"></textarea></label>
       <label class="fld"><span>Was lief schlecht – was lerne ich daraus?</span><textarea name="bad" rows="2" maxlength="1000"></textarea></label>
       <label class="fld"><span>Notizen</span><textarea name="note" rows="3" maxlength="3000"></textarea></label>
+      <label class="ck"><input type="checkbox" name="byClaude"> Von Claude gehandelt – bleibt im Journal, zählt aber nicht in meiner Statistik, Analyse und im Pass</label>
       <div class="fld" id="sessTradesBox"><span>Trades dieser Session</span><div class="mini-list" id="sessTrades"></div></div>
       <div class="fld"><span>Fotos</span><div class="ph-drop" data-owner-box id="sessPhotos"></div></div>
     </div>
@@ -6603,6 +6604,10 @@ const App = {
     return j.exitT <= this.nowT();
   },
   visibleJournal() { return this.journal.filter((j) => this.seen(j)); },
+  /* Von Claude gehandelte Sessions: bleiben im Journal, zählen aber nicht in deiner Statistik/Analyse/Pass */
+  claudeReplays() { return new Set((this.sessions || []).filter((s) => s && s.byClaude && s.replayId != null).map((s) => s.replayId)); },
+  isClaude(j) { return !!(j && (j.byClaude || this.claudeReplays().has(j.replay))); },
+  ownJournal() { const c = this.claudeReplays(); return this.visibleJournal().filter((j) => !j.byClaude && !c.has(j.replay)); },
   visibleDrawings() {
     if (!this.replay.active) return this.drawings;
     const tNow = this.nowT(), blind = this.replay.blind, rid = this.replay.id;
@@ -8419,7 +8424,7 @@ Object.assign(App, {
     f.result.value = e.result || 'auto';
     $$('#sessDisc input').forEach((r) => { r.checked = +r.value === (e.discipline || 0); });
     $('#sessMistakes').innerHTML = MISTAKES.map((m, i) => '<label class="chip"><input type="checkbox" value="' + esc(m) + '" id="mk' + i + '"' + ((e.mistakes || []).includes(m) ? ' checked' : '') + '><span>' + esc(m) + '</span></label>').join('');
-    f.good.value = e.good || ''; f.bad.value = e.bad || ''; f.note.value = e.note || '';
+    f.good.value = e.good || ''; f.bad.value = e.bad || ''; f.note.value = e.note || ''; f.byClaude.checked = !!e.byClaude;
     const tr = e.replayId ? this.journal.filter((j) => j.replay === e.replayId) : [];
     $('#sessTradesBox').hidden = !tr.length;
     $('#sessTrades').innerHTML = tr.map((j) => '<div><span>' + (j.side > 0 ? 'Long' : 'Short') + ' ' + esc(j.setup || '') + ' · ' + this.fmtT(j.entryT, 60) + '</span><span class="' + (j.pnl >= 0 ? 'up' : 'dn') + '">' + this.fmtMoney(j.pnl, true) + ' · ' + this.fmtR(j.r) + '</span></div>').join('');
@@ -8441,7 +8446,7 @@ Object.assign(App, {
     e.result = f.result.value;
     const disc = $$('#sessDisc input').find((r) => r.checked); e.discipline = disc ? +disc.value : 0;
     e.mistakes = $$('#sessMistakes input').filter((c) => c.checked).map((c) => c.value);
-    e.good = f.good.value.trim(); e.bad = f.bad.value.trim(); e.note = f.note.value.trim();
+    e.good = f.good.value.trim(); e.bad = f.bad.value.trim(); e.note = f.note.value.trim(); e.byClaude = f.byClaude.checked || undefined;
     e.updated = Math.floor(Date.now() / 1000);
     if (isNew) this.sessions.push(e);
     this.saveSessions(); closeModal('#sessModal');
@@ -8491,7 +8496,7 @@ Object.assign(App, {
       const date = running && e.blind ? 'Datum verborgen' : e.realDay || this.fmtDate(e.from || e.created);
       const ph = thumbs.get('sess:' + e.id);
       return '<article class="sess" data-id="' + esc(e.id) + '" tabindex="0"><div class="sess-top"><span class="sess-res ' + cls + '">' + esc(res) + '</span>' +
-        '<span class="sess-date">' + esc(date) + '</span><span class="sess-sym">' + esc(e.sym || '') + '</span></div>' +
+        '<span class="sess-date">' + esc(date) + '</span><span class="sess-sym">' + esc(e.sym || '') + '</span>' + (e.byClaude ? '<span class="tag">von Claude</span>' : '') + '</div>' +
         '<div class="sess-strat">' + esc(e.strategy || '(ohne Strategie)') + '</div>' +
         '<div class="sess-nums"><span class="num ' + (cls === 'run' ? '' : cls) + '">' + (e.net != null ? this.fmtMoney(e.net, true) : '–') + '</span><span class="num">' + (e.r != null ? this.fmtR(e.r) : '–') + '</span><span>' + (e.trades != null ? e.trades + ' Trades' : '') + '</span>' +
         '<span class="disc" title="Disziplin ' + (e.discipline || 0) + '/5">' + dots + '</span></div>' +
@@ -9191,8 +9196,8 @@ Object.assign(App, {
       bk.innerHTML = '<b>Zeit für eine Sicherung.</b> ' + (this.journal.length - (b.n || 0)) + ' neue Trades seit ' + (b.t ? 'der letzten Sicherung am ' + this.fmtDate(b.t / 1000) : 'Beginn') + '. Deine Daten liegen nur in diesem Browser. <button type="button" class="linkbtn" id="stBackupBtn" style="color:var(--accent)">Jetzt sichern</button>';
     }
     const body = $('#stBody');
-    const J = this.visibleJournal().filter((j) => j.status === 'closed' || j.status == null);
-    const sessions = this.sessions.slice().sort((a, b) => (b.created || 0) - (a.created || 0));
+    const J = this.ownJournal().filter((j) => j.status === 'closed' || j.status == null);
+    const sessions = this.sessions.filter((s) => !s.byClaude).slice().sort((a, b) => (b.created || 0) - (a.created || 0));
     $('#stSub').textContent = J.length ? J.length + ' Trades in ' + sessions.length + ' Sessions' + (this.isBlind() ? ' · laufende Blind-Session ausgeblendet' : '') : 'Dein Backtesting auf einen Blick.';
     if (!J.length && !sessions.length) { body.innerHTML = this.startGuide(); return; }
     const s = Core.stats(J, this.settings.account.start);
@@ -9516,7 +9521,7 @@ Object.assign(App, {
     const T = this.settings.ticket;
     return Object.assign({ tz: this.settings.tz, riskTarget: T.riskMode === 'money' && +T.risk > 0 ? +T.risk : null, hideWeekdayReplay: this.isBlind() ? this.replay.id : null }, extra || {});
   },
-  analysisBase() { return this.visibleJournal().filter((j) => j.status === 'closed' || j.status == null); },
+  analysisBase() { return this.ownJournal().filter((j) => j.status === 'closed' || j.status == null); },
   /* Filter: alle / strat:<Name> / last:<N> (letzte N Sessions nach Zeit) */
   analysisList(f) {
     const J = this.analysisBase();
@@ -10768,7 +10773,7 @@ const Pass = {
   refresh() {
     this.state();
     const hw = this.loc().hw;
-    const c = PassCore.calc(App.journal, App.sessions, App.strategies, { dayKey: this.dayKey() });
+    const c = PassCore.calc(App.journal.filter((j) => !App.isClaude(j)), (App.sessions || []).filter((s) => !s.byClaude), App.strategies, { dayKey: this.dayKey() });
     c.legacy = Math.max(0, hw - c.total); /* Bestand aus inzwischen gelöschten Daten */
     if (c.total < hw) { c.total = hw; c.level = PassCore.levelOf(hw); c.from = PassCore.need(c.level); c.to = c.level >= PassCore.LEVEL_MAX ? null : PassCore.need(c.level + 1); }
     this.last = c;
@@ -11155,7 +11160,7 @@ const Shop = {
   /* Sessions mit Payout-Stand. Die laufende Session bleibt außen vor (Blind-Modus). */
   data() {
     const running = new Set((App.sessions || []).filter((s) => s && s.replayId != null && App.isRunning(s)).map((s) => s.replayId));
-    const rows = ShopCore.plan(App.journal || [], App.propCfg(), this.state().claims, {
+    const rows = ShopCore.plan((App.journal || []).filter((j) => !App.isClaude(j)), App.propCfg(), this.state().claims, {
       Core, sess: App.sess, activeId: App.replay && App.replay.active ? App.replay.id : null, runningIds: running, fmt: (v) => App.fmtMoney(v)
     });
     return { rows, on: !!App.settings.prop.on, cfg: App.propCfg() };
@@ -15704,7 +15709,7 @@ const Dash = (() => {
   function data() {
     const S = (typeof J !== 'undefined' && J.S) || {};
     const sess = App.sessions || [], strat = App.strategies || [];
-    const journal = (App.journal || []).filter((t) => t && t.status !== 'open' && isFinite(t.pnl));
+    const journal = (App.journal || []).filter((t) => t && t.status !== 'open' && isFinite(t.pnl) && !App.isClaude(t));
     const created = new Map(sess.map((s) => [s.replayId, s.created]));
     const when = (t) => (t.src === 'desk' ? t.exitT : created.get(t.replay)) || null; // Zeitpunkt, an dem DU gehandelt hast (nicht die Replay-Zeit)
     const notes = S.notes || [], briefs = S.briefings || [], funded = S.funded || [];
@@ -16359,14 +16364,14 @@ const UI = {
 
   /* ---------- Statistik ---------- */
   statsList() {
-    const f = App.settings.statsFilter, J = App.visibleJournal();
-    return J.filter((j) => f === 'all' || (f === 'sym' && j.sym === App.symbol) || (f === 'replay' && j.replay === App.replay.id) || (f.startsWith('setup:') && j.setup === f.slice(6)) || (f.startsWith('sess:') && String(j.replay) === f.slice(5)));
+    const f = App.settings.statsFilter, J = f === 'claude' ? App.visibleJournal().filter((j) => App.isClaude(j)) : App.ownJournal();
+    return J.filter((j) => f === 'all' || f === 'claude' || (f === 'sym' && j.sym === App.symbol) || (f === 'replay' && j.replay === App.replay.id) || (f.startsWith('setup:') && j.setup === f.slice(6)) || (f.startsWith('sess:') && String(j.replay) === f.slice(5)));
   },
   fillStatsFilter() {
-    const sel = $('#sFilter'), J = App.visibleJournal();
+    const sel = $('#sFilter'), J = App.ownJournal(), nCl = App.visibleJournal().length - J.length;
     const setups = [...new Set(J.map((j) => j.setup).filter(Boolean))];
     const rs = [...new Set(J.map((j) => j.replay))].reverse().slice(0, 40);
-    const opts = [['all', 'Alle Trades'], ['sym', 'Nur ' + (App.symbol || 'Symbol')]].concat(App.replay.active ? [['replay', 'Laufende Session']] : []).concat(setups.map((s) => ['setup:' + s, 'Strategie: ' + s])).concat(rs.map((r) => ['sess:' + r, 'Session: ' + this.sessLabel(r)]));
+    const opts = [['all', 'Alle meine Trades'], ['sym', 'Nur ' + (App.symbol || 'Symbol')]].concat(nCl ? [['claude', 'Nur von Claude gehandelt (' + nCl + ')']] : []).concat(App.replay.active ? [['replay', 'Laufende Session']] : []).concat(setups.map((s) => ['setup:' + s, 'Strategie: ' + s])).concat(rs.map((r) => ['sess:' + r, 'Session: ' + this.sessLabel(r)]));
     sel.innerHTML = opts.map(([v, l]) => '<option value="' + esc(v) + '">' + esc(l) + '</option>').join('');
     if (!opts.some((o) => o[0] === App.settings.statsFilter)) App.settings.statsFilter = 'all';
     sel.value = App.settings.statsFilter;

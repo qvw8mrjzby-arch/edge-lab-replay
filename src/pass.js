@@ -249,7 +249,7 @@ const Pass = {
   refresh() {
     this.state();
     const hw = this.loc().hw;
-    const c = PassCore.calc(App.journal, App.sessions, App.strategies, { dayKey: this.dayKey() });
+    const c = PassCore.calc(App.journal.filter((j) => !App.isClaude(j)), (App.sessions || []).filter((s) => !s.byClaude), App.strategies, { dayKey: this.dayKey() });
     c.legacy = Math.max(0, hw - c.total); /* Bestand aus inzwischen gelöschten Daten */
     if (c.total < hw) { c.total = hw; c.level = PassCore.levelOf(hw); c.from = PassCore.need(c.level); c.to = c.level >= PassCore.LEVEL_MAX ? null : PassCore.need(c.level + 1); }
     this.last = c;

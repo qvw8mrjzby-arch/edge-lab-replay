@@ -9,7 +9,7 @@ Object.assign(App, {
     const T = this.settings.ticket;
     return Object.assign({ tz: this.settings.tz, riskTarget: T.riskMode === 'money' && +T.risk > 0 ? +T.risk : null, hideWeekdayReplay: this.isBlind() ? this.replay.id : null }, extra || {});
   },
-  analysisBase() { return this.visibleJournal().filter((j) => j.status === 'closed' || j.status == null); },
+  analysisBase() { return this.ownJournal().filter((j) => j.status === 'closed' || j.status == null); },
   /* Filter: alle / strat:<Name> / last:<N> (letzte N Sessions nach Zeit) */
   analysisList(f) {
     const J = this.analysisBase();

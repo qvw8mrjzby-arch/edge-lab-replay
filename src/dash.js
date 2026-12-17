@@ -35,7 +35,7 @@ const Dash = (() => {
   function data() {
     const S = (typeof J !== 'undefined' && J.S) || {};
     const sess = App.sessions || [], strat = App.strategies || [];
-    const journal = (App.journal || []).filter((t) => t && t.status !== 'open' && isFinite(t.pnl));
+    const journal = (App.journal || []).filter((t) => t && t.status !== 'open' && isFinite(t.pnl) && !App.isClaude(t));
     const created = new Map(sess.map((s) => [s.replayId, s.created]));
     const when = (t) => (t.src === 'desk' ? t.exitT : created.get(t.replay)) || null; // Zeitpunkt, an dem DU gehandelt hast (nicht die Replay-Zeit)
     const notes = S.notes || [], briefs = S.briefings || [], funded = S.funded || [];

@@ -86,8 +86,8 @@ Object.assign(App, {
       bk.innerHTML = '<b>Zeit für eine Sicherung.</b> ' + (this.journal.length - (b.n || 0)) + ' neue Trades seit ' + (b.t ? 'der letzten Sicherung am ' + this.fmtDate(b.t / 1000) : 'Beginn') + '. Deine Daten liegen nur in diesem Browser. <button type="button" class="linkbtn" id="stBackupBtn" style="color:var(--accent)">Jetzt sichern</button>';
     }
     const body = $('#stBody');
-    const J = this.visibleJournal().filter((j) => j.status === 'closed' || j.status == null);
-    const sessions = this.sessions.slice().sort((a, b) => (b.created || 0) - (a.created || 0));
+    const J = this.ownJournal().filter((j) => j.status === 'closed' || j.status == null);
+    const sessions = this.sessions.filter((s) => !s.byClaude).slice().sort((a, b) => (b.created || 0) - (a.created || 0));
     $('#stSub').textContent = J.length ? J.length + ' Trades in ' + sessions.length + ' Sessions' + (this.isBlind() ? ' · laufende Blind-Session ausgeblendet' : '') : 'Dein Backtesting auf einen Blick.';
     if (!J.length && !sessions.length) { body.innerHTML = this.startGuide(); return; }
     const s = Core.stats(J, this.settings.account.start);

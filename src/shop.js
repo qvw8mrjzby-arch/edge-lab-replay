@@ -191,7 +191,7 @@ const Shop = {
   /* Sessions mit Payout-Stand. Die laufende Session bleibt außen vor (Blind-Modus). */
   data() {
     const running = new Set((App.sessions || []).filter((s) => s && s.replayId != null && App.isRunning(s)).map((s) => s.replayId));
-    const rows = ShopCore.plan(App.journal || [], App.propCfg(), this.state().claims, {
+    const rows = ShopCore.plan((App.journal || []).filter((j) => !App.isClaude(j)), App.propCfg(), this.state().claims, {
       Core, sess: App.sess, activeId: App.replay && App.replay.active ? App.replay.id : null, runningIds: running, fmt: (v) => App.fmtMoney(v)
     });
     return { rows, on: !!App.settings.prop.on, cfg: App.propCfg() };

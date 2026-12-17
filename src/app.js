@@ -110,6 +110,10 @@ const App = {
     return j.exitT <= this.nowT();
   },
   visibleJournal() { return this.journal.filter((j) => this.seen(j)); },
+  /* Von Claude gehandelte Sessions: bleiben im Journal, zählen aber nicht in deiner Statistik/Analyse/Pass */
+  claudeReplays() { return new Set((this.sessions || []).filter((s) => s && s.byClaude && s.replayId != null).map((s) => s.replayId)); },
+  isClaude(j) { return !!(j && (j.byClaude || this.claudeReplays().has(j.replay))); },
+  ownJournal() { const c = this.claudeReplays(); return this.visibleJournal().filter((j) => !j.byClaude && !c.has(j.replay)); },
   visibleDrawings() {
     if (!this.replay.active) return this.drawings;
     const tNow = this.nowT(), blind = this.replay.blind, rid = this.replay.id;
