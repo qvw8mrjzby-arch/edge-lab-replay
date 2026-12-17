@@ -168,3 +168,8 @@ Bereiche: Übersicht · Charts · Journal · Backtests · Statistik · Analyse �
 - Fix: Short-Trades hatten kein sichtbares Richtungs-Badge (Klasse `.short` ist global versteckt) → jetzt `.d-long/.d-short`. KPI „Bester/schlechtester Tag“ bei nur einem Tag → „Tagesergebnis“.
 - Handy: Filter + CSV/Sicherung hinter Knopf „Filter & Export“ (`#view-journal.jx-tb-open`), Jarvis-Hinweis kompakter.
 - Getestete Strategien (Claude-Backtest 11.12.2026): `App.presetStrategies()` in src/notes.js (Gap-Fill, Initial-Balance-Ausbruch, ORB 15 Min Stop Mitte 2R, je mit Regeln + Backtest-Zahlen). `addPresetStrategies()` (aufgerufen in ui.js nach dem Laden) ergänzt sie einmalig; Merker localStorage `elr.presets`, gelöschte kommen nicht wieder.
+
+## 17.12.2026 – Sound „Order Filled“ (v45, live, Cache v45)
+- `src/sound.js` (`Sfx`, Web Audio, keine Dateien): kurzer Klick + zwei aufsteigende Töne beim Füllen einer Order; Long etwas heller, Short etwas tiefer. AudioContext wird beim ersten Klick/Tastendruck freigeschaltet (Browser-Regel).
+- Ausgelöst in `App.handleEvents` (Limit/Stop-Fill beim Replay) und `App.placeOrder` (Market sofort). Ausstiege (TP/SL) machen bewusst keinen Ton.
+- Einstellungen → Chart & Indikatoren → Replay: Ein/Aus (`settings.sound.fill`), Lautstärke 0–100 (`settings.sound.vol`), Knopf „Sound testen“.

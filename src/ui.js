@@ -803,6 +803,7 @@ const UI = {
     bindTabs($('#helpTabs'));
     $('#setInstall').addEventListener('click', () => Install.prompt());
     $('#setOnboard').addEventListener('click', () => { closeModal('#settingsModal'); Onboard.open(); });
+    $('#sndTest').addEventListener('click', () => { const S = App.settings.sound, f = $('#settingsModal [data-s="sound.fill"]'), v = $('#settingsModal [data-s="sound.vol"]'); const keep = { fill: S.fill, vol: S.vol }; S.fill = f.checked; S.vol = Math.max(0, Math.min(100, parseFloat(v.value) || 0)); Sfx.unlock(); Sfx.fill(1); setTimeout(() => Sfx.fill(-1), 420); Object.assign(S, keep); });
     $('#setHelp').addEventListener('click', () => { closeModal('#settingsModal'); this.openHelp(); });
     $('#helpOnboard').addEventListener('click', () => { closeModal('#helpModal'); Onboard.open(); });
   },

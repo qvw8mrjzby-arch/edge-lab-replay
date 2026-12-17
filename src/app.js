@@ -26,6 +26,7 @@ const DEFAULTS = {
   prop: { on: true, maxDD: 2000, dailyLoss: 1000, target: 3000 },
   ticket: { type: 'market', slPts: 10, tpR: 2, riskMode: 'money', risk: 500, qtyMode: 'risk', qty: 1, setup: '', note: '', price: '', tp1R: 0, tp1Pct: 50, beR: 0, trail: 0 },
   replay: { speed: 4, unit: 'base', pauseOnFill: true },
+  sound: { fill: true, vol: 70 },
   statsFilter: 'all',
   aFilter: 'all',
   jf: { sym: '', strat: '', res: '', sess: '' },
@@ -434,7 +435,7 @@ const App = {
   handleEvents(ev) {
     for (const e of ev) {
       const o = e.o;
-      if (e.type === 'fill') { this.setStatus((o.side > 0 ? 'Long' : 'Short') + ' gefüllt @ ' + this.fmtP(o.entryPrice)); this.autoPhoto(o, 'auto-entry'); }
+      if (e.type === 'fill') { Sfx.fill(o.side); this.setStatus((o.side > 0 ? 'Long' : 'Short') + ' gefüllt @ ' + this.fmtP(o.entryPrice)); this.autoPhoto(o, 'auto-entry'); }
       if (e.type === 'partial') this.setStatus('TP1: ' + this.fmtQ(e.p.qty) + ' geschlossen @ ' + this.fmtP(e.p.price) + ' (' + this.fmtMoney(e.p.pnl, true) + ')');
       if (e.type === 'be') this.setStatus('Stop auf Einstand nachgezogen.');
       if (e.type === 'exit') {
@@ -542,7 +543,7 @@ const App = {
     if (boxes.length) Object.assign(extra, { rulesTotal: boxes.length, rulesChecked: boxes.filter((c) => c.checked).length, rulesOk: boxes.every((c) => c.checked) });
     const o = this.engine.place(Object.assign({ side, type: b.type, price: b.price, qty: b.qty, sl: b.sl, tp: b.tp, setup: T.setup, note: T.note, mgmt: this.mgmt() }, extra), this.base[this.cursor], this.cursor);
     o.slInit = o.sl;
-    if (b.type === 'market') { this.setStatus((side > 0 ? 'Long' : 'Short') + ' ' + this.fmtQ(o.qty) + ' @ ' + this.fmtP(o.entryPrice) + (o.risk ? ' · Risiko ' + this.fmtMoney(o.risk) : '')); this.autoPhoto(o, 'auto-entry'); }
+    if (b.type === 'market') { Sfx.fill(side); this.setStatus((side > 0 ? 'Long' : 'Short') + ' ' + this.fmtQ(o.qty) + ' @ ' + this.fmtP(o.entryPrice) + (o.risk ? ' · Risiko ' + this.fmtMoney(o.risk) : '')); this.autoPhoto(o, 'auto-entry'); }
     else this.setStatus((side > 0 ? 'Buy ' : 'Sell ') + (b.type === 'limit' ? 'Limit' : 'Stop') + ' ' + this.fmtQ(o.qty) + ' @ ' + this.fmtP(o.price) + ' platziert');
     this.updatePanels(); this.requestRender();
     return o;

@@ -3519,6 +3519,11 @@ html.mode-anim, html.mode-anim * { transition: background-color .35s ease, borde
           <label class="fld"><span>Schritt je Klick</span><select data-s="replay.unit"><option value="base">Basis-Kerze</option><option value="chart">Chart-Kerze</option><option value="300">5 Minuten</option><option value="900">15 Minuten</option><option value="3600">1 Stunde</option></select></label>
         </div>
         <label class="ck"><input type="checkbox" data-s="replay.pauseOnFill"> Auto-Pause: Abspielen stoppt, wenn eine Order gefüllt oder geschlossen wird</label>
+        <label class="ck"><input type="checkbox" data-s="sound.fill"> Sound „Order Filled“, wenn eine Order gefüllt wird (Long heller, Short tiefer)</label>
+        <div class="grid3">
+          <label class="fld"><span>Lautstärke (0–100)</span><input type="number" min="0" max="100" step="5" data-s="sound.vol"></label>
+          <div class="fld"><span>&nbsp;</span><button type="button" class="btn" id="sndTest">Sound testen</button></div>
+        </div>
       </fieldset>
       <fieldset><legend>Indikatoren</legend>
         <div class="grid3">
@@ -6514,6 +6519,7 @@ const DEFAULTS = {
   prop: { on: true, maxDD: 2000, dailyLoss: 1000, target: 3000 },
   ticket: { type: 'market', slPts: 10, tpR: 2, riskMode: 'money', risk: 500, qtyMode: 'risk', qty: 1, setup: '', note: '', price: '', tp1R: 0, tp1Pct: 50, beR: 0, trail: 0 },
   replay: { speed: 4, unit: 'base', pauseOnFill: true },
+  sound: { fill: true, vol: 70 },
   statsFilter: 'all',
   aFilter: 'all',
   jf: { sym: '', strat: '', res: '', sess: '' },
@@ -6922,7 +6928,7 @@ const App = {
   handleEvents(ev) {
     for (const e of ev) {
       const o = e.o;
-      if (e.type === 'fill') { this.setStatus((o.side > 0 ? 'Long' : 'Short') + ' gefüllt @ ' + this.fmtP(o.entryPrice)); this.autoPhoto(o, 'auto-entry'); }
+      if (e.type === 'fill') { Sfx.fill(o.side); this.setStatus((o.side > 0 ? 'Long' : 'Short') + ' gefüllt @ ' + this.fmtP(o.entryPrice)); this.autoPhoto(o, 'auto-entry'); }
       if (e.type === 'partial') this.setStatus('TP1: ' + this.fmtQ(e.p.qty) + ' geschlossen @ ' + this.fmtP(e.p.price) + ' (' + this.fmtMoney(e.p.pnl, true) + ')');
       if (e.type === 'be') this.setStatus('Stop auf Einstand nachgezogen.');
       if (e.type === 'exit') {
@@ -7030,7 +7036,7 @@ const App = {
     if (boxes.length) Object.assign(extra, { rulesTotal: boxes.length, rulesChecked: boxes.filter((c) => c.checked).length, rulesOk: boxes.every((c) => c.checked) });
     const o = this.engine.place(Object.assign({ side, type: b.type, price: b.price, qty: b.qty, sl: b.sl, tp: b.tp, setup: T.setup, note: T.note, mgmt: this.mgmt() }, extra), this.base[this.cursor], this.cursor);
     o.slInit = o.sl;
-    if (b.type === 'market') { this.setStatus((side > 0 ? 'Long' : 'Short') + ' ' + this.fmtQ(o.qty) + ' @ ' + this.fmtP(o.entryPrice) + (o.risk ? ' · Risiko ' + this.fmtMoney(o.risk) : '')); this.autoPhoto(o, 'auto-entry'); }
+    if (b.type === 'market') { Sfx.fill(side); this.setStatus((side > 0 ? 'Long' : 'Short') + ' ' + this.fmtQ(o.qty) + ' @ ' + this.fmtP(o.entryPrice) + (o.risk ? ' · Risiko ' + this.fmtMoney(o.risk) : '')); this.autoPhoto(o, 'auto-entry'); }
     else this.setStatus((side > 0 ? 'Buy ' : 'Sell ') + (b.type === 'limit' ? 'Limit' : 'Stop') + ' ' + this.fmtQ(o.qty) + ' @ ' + this.fmtP(o.price) + ' platziert');
     this.updatePanels(); this.requestRender();
     return o;
@@ -15891,6 +15897,57 @@ const Dash = (() => {
   return { render, mount, html };
 })();
 
+/* Sound-Effekte (Web Audio, keine Dateien). „Order Filled“: kurzer Klick + zwei aufsteigende Töne.
+   Browser erlauben Ton erst nach einer Berührung der Seite – darum wird der AudioContext beim ersten Klick/Tastendruck freigeschaltet. */
+const Sfx = {
+  ctx: null,
+  unlocked: false,
+  get() {
+    if (this.ctx) return this.ctx;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try { this.ctx = new AC(); } catch (_) { this.ctx = null; }
+    return this.ctx;
+  },
+  unlock() {
+    const c = this.get(); if (!c) return;
+    if (c.state === 'suspended') c.resume().catch(() => {});
+    this.unlocked = true;
+  },
+  vol() {
+    const s = (typeof App !== 'undefined' && App.settings && App.settings.sound) || {};
+    const v = Number(s.vol); return isFinite(v) ? Math.max(0, Math.min(100, v)) / 100 : 0.7;
+  },
+  enabled(kind) {
+    const s = (typeof App !== 'undefined' && App.settings && App.settings.sound) || {};
+    return s[kind] !== false;
+  },
+  /* einzelner Ton mit weicher Hüllkurve */
+  tone(c, t0, freq, dur, gain, type) {
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain), t0 + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(c.destination);
+    o.start(t0); o.stop(t0 + dur + 0.03);
+  },
+  /* Order gefüllt: Long etwas heller, Short etwas tiefer – so hört man die Richtung */
+  fill(side) {
+    if (!this.enabled('fill')) return false;
+    const c = this.get(); if (!c) return false;
+    if (c.state === 'suspended') c.resume().catch(() => {});
+    const v = this.vol(); if (v <= 0) return false;
+    const t = c.currentTime + 0.01, k = side < 0 ? 0.84 : 1;
+    this.tone(c, t, 1760 * k, 0.03, 0.10 * v, 'square');          /* Klick */
+    this.tone(c, t + 0.015, 880 * k, 0.16, 0.28 * v, 'sine');     /* erster Ton */
+    this.tone(c, t + 0.095, 1318.5 * k, 0.26, 0.30 * v, 'sine');  /* zweiter Ton, höher */
+    this.tone(c, t + 0.095, 2637 * k, 0.18, 0.06 * v, 'sine');    /* Glanz */
+    return true;
+  }
+};
+['pointerdown', 'keydown', 'touchstart'].forEach((ev) => document.addEventListener(ev, () => { if (!Sfx.unlocked) Sfx.unlock(); }, { passive: true, capture: true }));
+
 /* Edge Lab Replay — Bedienung, Bereiche, Routing */
 'use strict';
 let lastFocus = null;
@@ -16696,6 +16753,7 @@ const UI = {
     bindTabs($('#helpTabs'));
     $('#setInstall').addEventListener('click', () => Install.prompt());
     $('#setOnboard').addEventListener('click', () => { closeModal('#settingsModal'); Onboard.open(); });
+    $('#sndTest').addEventListener('click', () => { const S = App.settings.sound, f = $('#settingsModal [data-s="sound.fill"]'), v = $('#settingsModal [data-s="sound.vol"]'); const keep = { fill: S.fill, vol: S.vol }; S.fill = f.checked; S.vol = Math.max(0, Math.min(100, parseFloat(v.value) || 0)); Sfx.unlock(); Sfx.fill(1); setTimeout(() => Sfx.fill(-1), 420); Object.assign(S, keep); });
     $('#setHelp').addEventListener('click', () => { closeModal('#settingsModal'); this.openHelp(); });
     $('#helpOnboard').addEventListener('click', () => { closeModal('#helpModal'); Onboard.open(); });
   },
@@ -17482,7 +17540,7 @@ const JarvisBridge = (() => {
 })();
 
 
-Object.assign(window, {$, $$, APP_VERSION, Analysis, App, Archive, Binance, COL, CRYPTO_START, Chart, DEFAULTS, Dash, EMPTY_ART, FONT_MONO, FONT_UI, GLOSSARY, Gallery, Guard, HB, HBFig, HB_GLOSSAR, HB_SHOW, Handbook, IDB, Install, JAI, JT_VIEWS, JX, JarvisBridge, Lightbox, Loader, MIN_BAR_W, MISTAKES, MORE_VIEWS, Mode, NewSess, Onboard, Palette, Pass, PassCore, Photos, RIGHT_PAD_BARS, SESS_FLAGS, SEV_LBL, Sheet, Shop, ShopCore, Start, Store, TV, TW, Tips, UI, Update, VIEWS, WD, alpha, bindTabs, closeModal, deepMerge, emptyState, esc, fmtVol, freshDefaults, getPath, hbBox, hbBtns, hbL, hbSetup, lastFocus, localMinute, openModal, raf2, readColors, selectTab, sessionFlagBits, setBusy, setPath, skeleton, store, syncModalState, textW});
+Object.assign(window, {$, $$, APP_VERSION, Analysis, App, Archive, Binance, COL, CRYPTO_START, Chart, DEFAULTS, Dash, EMPTY_ART, FONT_MONO, FONT_UI, GLOSSARY, Gallery, Guard, HB, HBFig, HB_GLOSSAR, HB_SHOW, Handbook, IDB, Install, JAI, JT_VIEWS, JX, JarvisBridge, Lightbox, Loader, MIN_BAR_W, MISTAKES, MORE_VIEWS, Mode, NewSess, Onboard, Palette, Pass, PassCore, Photos, RIGHT_PAD_BARS, SESS_FLAGS, SEV_LBL, Sfx, Sheet, Shop, ShopCore, Start, Store, TV, TW, Tips, UI, Update, VIEWS, WD, alpha, bindTabs, closeModal, deepMerge, emptyState, esc, fmtVol, freshDefaults, getPath, hbBox, hbBtns, hbL, hbSetup, lastFocus, localMinute, openModal, raf2, readColors, selectTab, sessionFlagBits, setBusy, setPath, skeleton, store, syncModalState, textW});
 </script>
 <script>
 if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => {

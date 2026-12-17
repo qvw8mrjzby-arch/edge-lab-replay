@@ -1734,6 +1734,11 @@ button, a, select, input, label, [role="tab"] { touch-action: manipulation; }
           <label class="fld"><span>Schritt je Klick</span><select data-s="replay.unit"><option value="base">Basis-Kerze</option><option value="chart">Chart-Kerze</option><option value="300">5 Minuten</option><option value="900">15 Minuten</option><option value="3600">1 Stunde</option></select></label>
         </div>
         <label class="ck"><input type="checkbox" data-s="replay.pauseOnFill"> Auto-Pause: Abspielen stoppt, wenn eine Order gefüllt oder geschlossen wird</label>
+        <label class="ck"><input type="checkbox" data-s="sound.fill"> Sound „Order Filled“, wenn eine Order gefüllt wird (Long heller, Short tiefer)</label>
+        <div class="grid3">
+          <label class="fld"><span>Lautstärke (0–100)</span><input type="number" min="0" max="100" step="5" data-s="sound.vol"></label>
+          <div class="fld"><span>&nbsp;</span><button type="button" class="btn" id="sndTest">Sound testen</button></div>
+        </div>
       </fieldset>
       <fieldset><legend>Indikatoren</legend>
         <div class="grid3">
