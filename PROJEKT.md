@@ -178,3 +178,7 @@ Bereiche: Übersicht · Charts · Journal · Backtests · Statistik · Analyse �
 - Session-Dialog (Backtests → Session öffnen): Häkchen „Von Claude gehandelt“ (`session.byClaude`). Die Trades dieser Session bleiben im Journal (nichts gelöscht), zählen aber nicht in Statistik, Analyse, Dashboard, Pass/XP und Shop-Payout.
 - Helfer in app.js: `App.claudeReplays()`, `App.isClaude(j)`, `App.ownJournal()` (= sichtbares Journal ohne Claude-Trades). Statistik-Filter: „Alle meine Trades“ und „Nur von Claude gehandelt (n)“. Session-Karte zeigt Badge „von Claude“.
 - Journal-Liste und Backtest-Liste zeigen weiterhin alles.
+
+## 17.12.2026 – Planet 2.0 (v47, live, Cache v47)
+- `NH.planet` in `src/news-hub.js` (News Intelligence): Planet etwas kleiner, damit Atmosphäre, Mond und Bahnen Platz haben. Neu: Einflug beim Öffnen, Sternenhimmel als Bild (Milchstraße, farbige Sterne, wenige funkelnde, gelegentlich Sternschnuppe), Nachtlichter der Städte (zufällige Landpunkte auf der Nachtseite, funkeln), warmer Dämmerungs-Saum an der Tag/Nacht-Grenze, Sonnenglanz auf dem Meer, hellerer Rand auf der Sonnenseite, zweilagige Atmosphäre, Längen- und Breitengrade, Mond mit Phase zur Sonne, zwei Umlaufbahnen mit Satelliten, animierte Datenbögen der heißesten Brennpunkte zur Wall Street (mit Lichtpuls), additiv leuchtende Lichtsäulen, Wellen an offenen Börsen.
+- Schwache Geräte (≤4 Kerne oder Touch): weniger Bögen, keine Sternschnuppen, halb so viele Nachtlichter.

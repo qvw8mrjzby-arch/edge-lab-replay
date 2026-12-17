@@ -164,7 +164,8 @@
     const j = await J.getJSON('globe.json', 1);
     const n = j.d.length / 3, P = new Float32Array(n * 3), C = new Uint16Array(n);
     for (let i = 0; i < n; i++) { const la = j.d[i * 3] / 10 * Math.PI / 180, lo = j.d[i * 3 + 1] / 10 * Math.PI / 180; P[i * 3] = Math.cos(la) * Math.sin(lo); P[i * 3 + 1] = Math.sin(la); P[i * 3 + 2] = Math.cos(la) * Math.cos(lo); C[i] = j.d[i * 3 + 2]; }
-    GLOBE = { P, C, ids: j.ids, n };
+    const H = new Uint8Array(n); for (let i = 0; i < n; i++) H[i] = ((Math.imul(i + 1, 2654435761) >>> 0) / 4294967296) * 255;
+    GLOBE = { P, C, H, ids: j.ids, n };
     return GLOBE;
   };
   const SEVC = { krit: [255, 77, 94], beob: [255, 184, 77], ruhig: [86, 214, 190] };
@@ -180,22 +181,44 @@
     const cv = document.createElement('canvas'); cv.className = 'nh-cv'; host.prepend(cv);
     const ctx = cv.getContext('2d');
     const st = { lon0: 10 * Math.PI / 180, lat0: 22 * Math.PI / 180, vlon: 0, zoom: 1, spots: [], hiIso: {}, sel: null, hover: null, auto: true, last: 0, anim: null, W: 0, H: 0, dpr: 1, R: 0, cx: 0, cy: 0, run: true, vis: true, t0: performance.now() };
-    let data = null, raf = 0, stars = [], sun = sunDir(), sunT = 0;
+    let data = null, raf = 0, sun = sunDir(), sunT = 0;
     const lowPower = (navigator.hardwareConcurrency || 8) <= 4 || matchMedia('(pointer:coarse)').matches;
     globeData().then(d => { data = d; recolor(); }).catch(() => { host.classList.add('nh-nodata'); });
 
+    /* Sternenhimmel einmal pro Größe in ein Bild malen (Milchstraße + bunte Sterne), pro Bild funkeln nur wenige */
+    let starCv = null, twinkle = [];
+    const buildStars = (w, h) => {
+      starCv = document.createElement('canvas'); starCv.width = Math.round(w * st.dpr); starCv.height = Math.round(h * st.dpr);
+      const c = starCv.getContext('2d'); c.scale(st.dpr, st.dpr);
+      let sd = 1337; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+      c.save(); c.translate(w * .5, h * .5); c.rotate(-.45);
+      for (const [off, hgt, col, al] of [[0, .34, '140,120,255', .085], [h * .04, .18, '110,160,255', .07], [-h * .05, .1, '255,170,210', .04]]) {
+        const g = c.createLinearGradient(0, off - h * hgt, 0, off + h * hgt); g.addColorStop(0, `rgba(${col},0)`); g.addColorStop(.5, `rgba(${col},${al})`); g.addColorStop(1, `rgba(${col},0)`);
+        c.fillStyle = g; c.fillRect(-w, off - h * hgt, w * 2, h * hgt * 2);
+      }
+      c.restore();
+      const TINT = [[225, 235, 255], [255, 238, 215], [190, 210, 255], [255, 205, 190]];
+      const n = Math.round(w * h / 2000); twinkle = [];
+      for (let i = 0; i < n; i++) {
+        const x = rnd() * w, y = rnd() * h, big = rnd() ** 4, r = big * 1.6 + .3, col = TINT[Math.floor(rnd() * 4)];
+        // mehr Sterne im Band der Milchstraße
+        c.fillStyle = `rgba(${col},${.35 + rnd() * .5})`; c.beginPath(); c.arc(x, y, r, 0, 6.283); c.fill();
+        if (big > .5) { const g = c.createRadialGradient(x, y, 0, x, y, r * 5); g.addColorStop(0, `rgba(${col},.35)`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.fillRect(x - r * 5, y - r * 5, r * 10, r * 10); }
+        if (i % 9 === 0) twinkle.push({ x, y, r: r + .4, col, p: rnd() * 6.28, s: .6 + rnd() * 1.6 });
+      }
+    };
     const resize = () => {
       const r = host.getBoundingClientRect(); if (!r.width) return;
       st.dpr = Math.min(window.devicePixelRatio || 1, lowPower ? 1.5 : 2); st.W = r.width; st.H = r.height;
       cv.width = Math.round(r.width * st.dpr); cv.height = Math.round(r.height * st.dpr); cv.style.width = r.width + 'px'; cv.style.height = r.height + 'px';
       // Planet rechts neben die Text-Tafel setzen, damit nichts übereinanderliegt (nur wenn die Tafel über dem Bild schwebt)
+      // etwas kleiner als früher, damit Mond, Umlaufbahnen und Atmosphäre im Bild Platz haben
       const ov = opt.overlay && opt.overlay(), side = ov && getComputedStyle(ov).position === 'absolute';
       if (side) {
         const xo = ov.getBoundingClientRect().right - r.left + 16, avail = Math.max(r.width * .4, r.width - xo);
-        st.R0 = Math.max(120, Math.min(r.height * 0.43, avail * 0.47)); st.cx = r.width - avail / 2; st.cy = r.height * 0.47;
-      } else { st.R0 = Math.min(r.width, r.height) * 0.42; st.cx = r.width / 2; st.cy = r.height / 2; }
-      let s = 1337; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-      stars = Array.from({ length: Math.round(r.width * r.height / 2600) }, () => ({ x: rnd() * r.width, y: rnd() * r.height, r: rnd() ** 3 * 1.5 + .25, p: rnd() * 6.28, s: .5 + rnd() * 1.5 }));
+        st.R0 = Math.max(110, Math.min(r.height * 0.37, avail * 0.385)); st.cx = r.width - avail / 2; st.cy = r.height * 0.5;
+      } else { st.R0 = Math.min(r.width, r.height) * 0.35; st.cx = r.width / 2; st.cy = r.height / 2; }
+      buildStars(r.width, r.height);
     };
     const ro = new ResizeObserver(resize); ro.observe(host); resize();
     const io = new IntersectionObserver(es => { st.vis = es[0].isIntersecting; if (st.vis) loop(); }); io.observe(host);
@@ -216,28 +239,44 @@
     const scr = (v, r = 1) => [st.cx + v[0] * st.R * r, st.cy - v[1] * st.R * r];
     const hidden = (v, r = 1) => v[2] < 0 && Math.hypot(v[0] * r, v[1] * r) < 1;
 
-    const BUCK = 10;
+    const BUCK = 10, NSEV = 5; // 0 Land, 1 ruhig, 2 beobachten, 3 kritisch, 4 Dämmerung (warmer Saum an der Tag/Nacht-Grenze)
+    const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+    const NIGHT_C = [30, 52, 118], DAY_C = [175, 232, 255], TWI_C = [255, 150, 105];
     function drawDots(t) {
-      const { P } = data, n = data.n, cl = Math.cos(st.lon0), sl = Math.sin(st.lon0), cp = Math.cos(st.lat0), sp = Math.sin(st.lat0);
+      const { P, H } = data, n = data.n, cl = Math.cos(st.lon0), sl = Math.sin(st.lon0), cp = Math.cos(st.lat0), sp = Math.sin(st.lat0);
       const sv = rot(sun[0], sun[1], sun[2]);
-      const R = st.R, cx = st.cx, cy = st.cy, base = Math.max(1.05, R / 190); // Canvas ist schon mit dpr skaliert (setTransform) – hier in CSS-Pixeln rechnen
-      const buckets = Array.from({ length: 4 * BUCK }, () => []);
+      const R = st.R, cx = st.cx, cy = st.cy, base = Math.max(1.25, R / 150); // Canvas ist schon mit dpr skaliert (setTransform) – hier in CSS-Pixeln rechnen
+      const buckets = Array.from({ length: NSEV * BUCK }, () => []), lights = [];
       for (let i = 0; i < n; i++) {
         const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2];
         const x1 = x * cl - z * sl, z1 = x * sl + z * cl, y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp;
         if (z2 < 0.02) continue;
-        const day = x1 * sv[0] + y2 * sv[1] + z2 * sv[2];
-        const lum = Math.min(1, .46 + Math.max(0, day) * .54 + (1 - z2) * .1);
-        const k = (dotSev ? dotSev[i] : 0) * BUCK + Math.min(BUCK - 1, Math.floor(lum * BUCK));
-        const b = buckets[k]; b.push(cx + x1 * R, cy - y2 * R, base * (.55 + z2 * .55));
+        const day = x1 * sv[0] + y2 * sv[1] + z2 * sv[2], sev = dotSev ? dotSev[i] : 0;
+        let k, lum = Math.min(1, .42 + Math.max(0, day) * .58 + (1 - z2) * .12);
+        if (sev) k = sev * BUCK + Math.min(BUCK - 1, Math.floor(lum * BUCK));
+        else if (day > -.03 && day < .2) k = 4 * BUCK + Math.min(BUCK - 1, Math.floor((1 - Math.abs(day - .08) / .13) * BUCK)); // Dämmerungs-Saum
+        else k = Math.min(BUCK - 1, Math.floor(lum * BUCK));
+        buckets[k].push(cx + x1 * R, cy - y2 * R, base * (.55 + z2 * .6));
+        if (day < -.06 && H[i] < (lowPower ? 13 : 26)) lights.push(cx + x1 * R, cy - y2 * R, Math.min(1, -day * 2.4) * z2, i, H[i]);
       }
-      const COL = [[150, 190, 255], SEVC.ruhig, SEVC.beob, SEVC.krit];
-      for (let s = 0; s < 4; s++) for (let l = 0; l < BUCK; l++) {
+      const COL = [null, SEVC.ruhig, SEVC.beob, SEVC.krit, TWI_C];
+      for (let s = 0; s < NSEV; s++) for (let l = 0; l < BUCK; l++) {
         const b = buckets[s * BUCK + l]; if (!b.length) continue;
-        const lum = (l + .5) / BUCK, c = COL[s];
-        const pulse = s === 3 ? .85 + .15 * Math.sin(t / 380) : 1;
-        ctx.fillStyle = s ? rgba(c, Math.min(1, (.22 + lum * .5) * pulse)) : `rgba(${Math.round(c[0] * lum + 40 * (1 - lum))},${Math.round(c[1] * lum + 60 * (1 - lum))},${Math.round(c[2] * lum + 120 * (1 - lum))},${.38 + lum * .6})`;
+        const lum = (l + .5) / BUCK;
+        if (s === 0) { const c = mix(NIGHT_C, DAY_C, lum); ctx.fillStyle = `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${.42 + lum * .58})`; }
+        else if (s === 4) ctx.fillStyle = rgba(TWI_C, .25 + lum * .6);
+        else { const pulse = s === 3 ? .85 + .15 * Math.sin(t / 380) : 1; ctx.fillStyle = rgba(COL[s], Math.min(1, (.3 + lum * .55) * pulse)); }
         for (let i = 0; i < b.length; i += 3) { const r = b[i + 2]; ctx.fillRect(b[i] - r / 2, b[i + 1] - r / 2, r, r); }
+      }
+      // Nachtseite: Lichter der Städte (zufällige Auswahl der Landpunkte, funkelnd)
+      if (lights.length) {
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < lights.length; i += 5) {
+          const tw = .55 + .45 * Math.sin(t / 620 + lights[i + 3] * 1.7), a = lights[i + 2] * tw, big = lights[i + 4] < 5;
+          ctx.fillStyle = `rgba(255,196,110,${a * .9})`; const r = base * (big ? 1.5 : 1); ctx.fillRect(lights[i] - r / 2, lights[i + 1] - r / 2, r, r);
+          if (big) { ctx.fillStyle = `rgba(255,150,60,${a * .16})`; const q = base * 5; ctx.fillRect(lights[i] - q / 2, lights[i + 1] - q / 2, q, q); }
+        }
+        ctx.globalCompositeOperation = 'source-over';
       }
     }
 
@@ -248,6 +287,54 @@
     exchOpen(); const exT = setInterval(exchOpen, 60000);
     const slerp = (a, b, t) => { const d = Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))); if (d < 1e-4) return a; const s = Math.sin(d), u = Math.sin((1 - t) * d) / s, w = Math.sin(t * d) / s; return [a[0] * u + b[0] * w, a[1] * u + b[1] * w, a[2] * u + b[2] * w]; };
 
+    /* Bahnen: zwei dünne Umlaufbahnen mit Satelliten (Datenströme) und der Mond. Alles im Blickfeld, unabhängig von der Drehung des Planeten. */
+    const ORB = [{ r: 1.13, tilt: 1.05, rot: -.5, sats: [0, 2.1, 4.2], sp: .00032, col: [120, 190, 255] }, { r: 1.2, tilt: .62, rot: .9, sats: [1.3, 4.6], sp: -.00022, col: [190, 150, 255] }];
+    const orbPt = (o, a) => { const x = o.r * Math.cos(a), y = o.r * Math.sin(a) * Math.cos(o.tilt), z = o.r * Math.sin(a) * Math.sin(o.tilt), c = Math.cos(o.rot), s = Math.sin(o.rot); return [x * c - y * s, x * s + y * c, z]; };
+    const MOON = { r: .105, a: 1.33, b: .96, tilt: .5, rot: -.55 };
+    const moonPos = t => { const a = t / 46000 + 1.2, x = MOON.a * Math.cos(a), y = MOON.b * Math.sin(a), c = Math.cos(MOON.rot), s = Math.sin(MOON.rot); return [x * c - y * s, x * s + y * c, MOON.b * Math.sin(a) * Math.sin(MOON.tilt) * 1.4]; };
+    const glow = (x, y, r, col, a) => { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, rgba(col, a)); g.addColorStop(1, rgba(col, 0)); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); };
+    function drawOrbits(front, t) {
+      const R = st.R, cx = st.cx, cy = st.cy;
+      ctx.globalCompositeOperation = 'lighter';
+      for (const o of ORB) {
+        ctx.lineWidth = 1; ctx.strokeStyle = rgba(o.col, front ? .2 : .1); ctx.beginPath(); let pen = false;
+        for (let k = 0; k <= 96; k++) { const v = orbPt(o, k / 96 * 6.2832), fr = v[2] >= 0; if (fr !== front) { pen = false; continue; } const px = cx + v[0] * R, py = cy - v[1] * R; pen ? ctx.lineTo(px, py) : ctx.moveTo(px, py); pen = true; }
+        ctx.stroke();
+        for (const s0 of o.sats) { const a = s0 + t * o.sp * 6.2832 * 1.4, v = orbPt(o, a); if ((v[2] >= 0) !== front) continue; const px = cx + v[0] * R, py = cy - v[1] * R;
+          for (let q = 1; q <= 7; q++) { const v2 = orbPt(o, a - q * .035 * Math.sign(o.sp)); ctx.fillStyle = rgba(o.col, .3 * (1 - q / 8)); ctx.fillRect(cx + v2[0] * R - 1, cy - v2[1] * R - 1, 2, 2); }
+          glow(px, py, 9, o.col, .5); ctx.fillStyle = '#fff'; ctx.fillRect(px - 1.2, py - 1.2, 2.4, 2.4); }
+      }
+      ctx.globalCompositeOperation = 'source-over';
+    }
+    function drawMoon(front, t, sv) {
+      const v = moonPos(t); if ((v[2] >= 0) !== front) return;
+      const R = st.R, x = st.cx + v[0] * R, y = st.cy - v[1] * R, r = MOON.r * R * (.85 + .15 * (v[2] + 1)), L = [sv[0], -sv[1]];
+      glow(x, y, r * 3.2, [170, 190, 255], .12);
+      ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.clip();
+      const g = ctx.createRadialGradient(x + L[0] * r * .55, y + L[1] * r * .55, r * .1, x, y, r * 1.25); g.addColorStop(0, '#e9edf7'); g.addColorStop(.55, '#8f9ab5'); g.addColorStop(1, '#10162a'); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+      ctx.fillStyle = 'rgba(40,50,80,.28)'; for (const [dx, dy, q] of [[-.3, -.2, .26], [.25, .3, .2], [.1, -.45, .14], [-.35, .35, .12]]) { ctx.beginPath(); ctx.arc(x + dx * r, y + dy * r, q * r, 0, 6.283); ctx.fill(); }
+      ctx.restore();
+    }
+
+    /* Datenbögen: von den heißesten Brennpunkten zur Wall Street, mit laufendem Lichtpuls */
+    function drawArcs(t) {
+      const R = st.R, cx = st.cx, cy = st.cy, top = st.spots.filter(s => s.sev !== 'ruhig').sort((a, b) => b.n - a.n).slice(0, lowPower ? 3 : 7);
+      ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+      top.forEach((s, ix) => {
+        const A = ll(s.lat, s.lon); if (Math.abs(A[0] - NY[0]) + Math.abs(A[1] - NY[1]) + Math.abs(A[2] - NY[2]) < .05) return;
+        const col = SEVC[s.sev], N = 36, pts = [], dist = Math.acos(Math.max(-1, Math.min(1, A[0] * NY[0] + A[1] * NY[1] + A[2] * NY[2])));
+        for (let k = 0; k <= N; k++) { const u = k / N, v = slerp(A, NY, u), h = 1 + Math.sin(u * Math.PI) * (.1 + dist * .22), rv = rot(v[0] * h, v[1] * h, v[2] * h); pts.push(rv); }
+        const vis = q => q[2] > 0 || Math.hypot(q[0], q[1]) > 1;
+        ctx.strokeStyle = rgba(col, .26); ctx.lineWidth = 1.1; ctx.beginPath(); let pen = false;
+        for (const q of pts) { if (!vis(q)) { pen = false; continue; } const px = cx + q[0] * R, py = cy - q[1] * R; pen ? ctx.lineTo(px, py) : ctx.moveTo(px, py); pen = true; }
+        ctx.stroke();
+        const ph = ((t / 3200) + ix * .19) % 1, head = Math.floor(ph * N);
+        for (let k = Math.max(0, head - 9); k <= head; k++) { const q = pts[k]; if (!q || !vis(q)) continue; const f = 1 - (head - k) / 10, px = cx + q[0] * R, py = cy - q[1] * R; ctx.fillStyle = rgba(col, .85 * f); const z = 1 + f * 1.4; ctx.fillRect(px - z / 2, py - z / 2, z, z); if (k === head) glow(px, py, 7, col, .7); }
+      });
+      ctx.globalCompositeOperation = 'source-over'; ctx.lineCap = 'butt';
+    }
+
+    let shoot = null;
     function frame(t) {
       const W = st.W, H = st.H; if (!W) return;
       ctx.setTransform(st.dpr, 0, 0, st.dpr, 0, 0); ctx.clearRect(0, 0, W, H);
@@ -256,47 +343,77 @@
       const dt = Math.min(64, t - (st.prev || t)); st.prev = t;
       if (st.anim) { const p = Math.min(1, (t - st.anim.t0) / 1300), e = 1 - Math.pow(1 - p, 3); st.lon0 = st.anim.a0 + (st.anim.a1 - st.anim.a0) * e; st.lat0 = st.anim.b0 + (st.anim.b1 - st.anim.b0) * e; if (p >= 1) st.anim = null; }
       else if (!st.drag) { if (Math.abs(st.vlon) > 1e-5) { st.lon0 += st.vlon * dt; st.vlon *= .94; } else if (st.auto && t - st.last > 3500) st.lon0 += dt * 0.000045; }
-      const zt = st.zoomT || 1; st.zoom += (zt - st.zoom) * .12; st.R = st.R0 * st.zoom;
-      const R = st.R, cx = st.cx, cy = st.cy;
+      // Einflug beim Öffnen: langsam von nah auf Normalgröße
+      const intro = Math.min(1, (t - st.t0) / 2600); if (st.zoom === 1 && !st.introDone) { st.zoom = 1.55; st.introDone = true; }
+      const zt = st.zoomT || 1; st.zoom += (zt - st.zoom) * (intro < 1 ? .035 : .12); st.R = st.R0 * st.zoom;
+      const R = st.R, cx = st.cx, cy = st.cy, sv = rot(sun[0], sun[1], sun[2]);
 
-      // Sterne
-      for (const s of stars) { const a = .35 + .45 * Math.sin(t / 900 * s.s + s.p); ctx.fillStyle = `rgba(220,230,255,${a})`; ctx.fillRect(s.x, s.y, s.r, s.r); }
-      // Nebel
-      let g = ctx.createRadialGradient(cx - R * 1.4, cy - R * .9, 0, cx - R * 1.4, cy - R * .9, R * 1.6); g.addColorStop(0, 'rgba(111,141,255,.12)'); g.addColorStop(1, 'rgba(111,141,255,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-      g = ctx.createRadialGradient(cx + R * 1.1, cy + R * .8, 0, cx + R * 1.1, cy + R * .8, R * 1.3); g.addColorStop(0, 'rgba(180,90,255,.08)'); g.addColorStop(1, 'rgba(180,90,255,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      // Sternenhimmel (Bild) + funkelnde Sterne + Sternschnuppe
+      if (starCv) ctx.drawImage(starCv, 0, 0, W, H);
+      for (const s of twinkle) { const a = .25 + .75 * Math.abs(Math.sin(t / 1100 * s.s + s.p)); ctx.fillStyle = `rgba(${s.col},${a * .85})`; ctx.fillRect(s.x - s.r / 2, s.y - s.r / 2, s.r, s.r); }
+      if (!shoot && !lowPower && Math.random() < .0016) { const y0 = Math.random() * H * .5; shoot = { x: W * (.3 + Math.random() * .7), y: y0, vx: -(.5 + Math.random() * .4), vy: .22 + Math.random() * .2, t0: t }; }
+      if (shoot) { const age = (t - shoot.t0) / 900; if (age > 1) shoot = null; else { const L = 90 * (1 - age * .4), x = shoot.x + shoot.vx * (t - shoot.t0) * .9, y = shoot.y + shoot.vy * (t - shoot.t0) * .9, g = ctx.createLinearGradient(x, y, x - shoot.vx * L, y - shoot.vy * L); g.addColorStop(0, `rgba(255,255,255,${.9 * (1 - age)})`); g.addColorStop(1, 'rgba(160,190,255,0)'); ctx.strokeStyle = g; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - shoot.vx * L, y - shoot.vy * L); ctx.stroke(); } }
+      // Nebel (additiv, sanft)
+      ctx.globalCompositeOperation = 'lighter';
+      glow(cx - R * 1.5, cy - R * .9, R * 1.7, [111, 141, 255], .11); glow(cx + R * 1.2, cy + R * .85, R * 1.4, [180, 90, 255], .08); glow(cx + R * .2, cy - R * 1.3, R * 1.1, [60, 190, 200], .05);
+      ctx.globalCompositeOperation = 'source-over';
 
-      // Atmosphäre
-      g = ctx.createRadialGradient(cx, cy, R * .96, cx, cy, R * 1.22); g.addColorStop(0, 'rgba(90,150,255,.42)'); g.addColorStop(.35, 'rgba(90,150,255,.12)'); g.addColorStop(1, 'rgba(90,150,255,0)');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * 1.22, 0, 6.283); ctx.fill();
+      // Bahnen und Mond hinter dem Planeten
+      drawOrbits(false, t); drawMoon(false, t, sv);
+
+      // Atmosphäre außen: zweilagig, auf der Sonnenseite wärmer und heller
+      const dayFace = Math.max(0, sv[2] * .5 + .5);
+      ctx.globalCompositeOperation = 'lighter';
+      let g = ctx.createRadialGradient(cx, cy, R * .95, cx, cy, R * 1.32); g.addColorStop(0, `rgba(80,150,255,${.3 + .12 * dayFace})`); g.addColorStop(.3, 'rgba(70,130,255,.1)'); g.addColorStop(1, 'rgba(70,130,255,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * 1.32, 0, 6.283); ctx.fill();
+      const sx = cx + sv[0] * R * .62, sy = cy - sv[1] * R * .62; g = ctx.createRadialGradient(sx, sy, R * .25, sx, sy, R * 1.45); g.addColorStop(0, `rgba(255,190,140,${.1 * (sv[2] > -.4 ? 1 : .3)})`); g.addColorStop(.6, 'rgba(120,180,255,.06)'); g.addColorStop(1, 'rgba(120,180,255,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * 1.45, 0, 6.283); ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+
       // Kugel (Ozean) mit Licht von der echten Sonnenseite
-      const sv = rot(sun[0], sun[1], sun[2]); const lx = cx + sv[0] * R * .55, ly = cy - sv[1] * R * .55;
-      g = ctx.createRadialGradient(lx, ly, R * .05, cx, cy, R); g.addColorStop(0, sv[2] > -.2 ? '#1b3a78' : '#0d1a3a'); g.addColorStop(.6, '#0a1630'); g.addColorStop(1, '#040915');
+      const lx = cx + sv[0] * R * .5, ly = cy - sv[1] * R * .5;
+      g = ctx.createRadialGradient(lx, ly, R * .04, cx, cy, R * 1.02); g.addColorStop(0, sv[2] > -.2 ? '#2d66c0' : '#10204a'); g.addColorStop(.5, '#0d2250'); g.addColorStop(1, '#03070f');
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.283); ctx.fill();
+      ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.283); ctx.clip();
+      // Sonnenglanz auf dem Meer
+      if (sv[2] > -.1) { const hx = sv[0], hy = sv[1], hz = sv[2] + 1, hl = Math.hypot(hx, hy, hz) || 1, gx = cx + hx / hl * R * .8, gy = cy - hy / hl * R * .8; g = ctx.createRadialGradient(gx, gy, 0, gx, gy, R * .32); g.addColorStop(0, `rgba(190,225,255,${.26 * Math.max(0, sv[2] + .1)})`); g.addColorStop(1, 'rgba(190,225,255,0)'); ctx.fillStyle = g; ctx.fillRect(cx - R, cy - R, R * 2, R * 2); }
       // Gradnetz (dezent)
       ctx.strokeStyle = 'rgba(140,170,255,.07)'; ctx.lineWidth = 1;
       for (let la = -60; la <= 60; la += 30) { ctx.beginPath(); let pen = false; for (let lo = -180; lo <= 180; lo += 6) { const v = rot(...ll(la, lo)); if (v[2] < 0) { pen = false; continue; } const p = scr(v); pen ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); pen = true; } ctx.stroke(); }
+      for (let lo = -180; lo < 180; lo += 30) { ctx.beginPath(); let pen = false; for (let la = -84; la <= 84; la += 6) { const v = rot(...ll(la, lo)); if (v[2] < 0) { pen = false; continue; } const p = scr(v); pen ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); pen = true; } ctx.stroke(); }
+      ctx.restore();
       if (data) drawDots(t);
-      // Randlicht
-      g = ctx.createRadialGradient(cx, cy, R * .82, cx, cy, R); g.addColorStop(0, 'rgba(120,170,255,0)'); g.addColorStop(1, 'rgba(140,190,255,.28)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.283); ctx.fill();
+      // Nachtseite abdunkeln (weich, sitzt über den Punkten) + warmer Saum an der Tag/Nacht-Grenze
+      ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.283); ctx.clip();
+      const ox = cx - sv[0] * R * .95, oy = cy + sv[1] * R * .95; g = ctx.createRadialGradient(ox, oy, R * .1, ox, oy, R * 1.55); g.addColorStop(0, `rgba(2,5,16,${.38 + .16 * (1 - dayFace)})`); g.addColorStop(.55, 'rgba(2,5,16,.12)'); g.addColorStop(1, 'rgba(2,5,16,0)'); ctx.fillStyle = g; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+      ctx.restore();
+      // Randlicht (Fresnel) und feiner heller Rand auf der Sonnenseite
+      g = ctx.createRadialGradient(cx, cy, R * .8, cx, cy, R); g.addColorStop(0, 'rgba(120,170,255,0)'); g.addColorStop(1, 'rgba(140,195,255,.34)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.283); ctx.fill();
+      const lg = ctx.createLinearGradient(cx + sv[0] * R, cy - sv[1] * R, cx - sv[0] * R, cy + sv[1] * R); lg.addColorStop(0, 'rgba(190,225,255,.75)'); lg.addColorStop(.5, 'rgba(140,190,255,.15)'); lg.addColorStop(1, 'rgba(120,170,255,0)'); ctx.strokeStyle = lg; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(cx, cy, R - .5, 0, 6.283); ctx.stroke();
 
-      // Börsenplätze: grün = geöffnet, grau = geschlossen
+      if (st.spots.length) drawArcs(t);
+
+      // Börsenplätze: grün = geöffnet, grau = geschlossen; offene mit Wellen
       st.exHits = [];
       for (const x of EXCH) { const v = rot(...x.v); if (v[2] < .05) continue; const p = scr(v); const s = 4.2;
-        if (x.open) { const gg = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], 13); gg.addColorStop(0, 'rgba(80,230,160,.55)'); gg.addColorStop(1, 'rgba(80,230,160,0)'); ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(p[0], p[1], 13, 0, 6.283); ctx.fill(); }
+        if (x.open) { ctx.globalCompositeOperation = 'lighter'; glow(p[0], p[1], 15, [80, 230, 160], .55); const ph = (t / 2400 + x.v[0]) % 1; ctx.strokeStyle = `rgba(80,230,160,${(1 - ph) * .45 * v[2]})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(p[0], p[1], 4 + ph * 16, (4 + ph * 16) * Math.max(.3, v[2]), 0, 0, 6.283); ctx.stroke(); ctx.globalCompositeOperation = 'source-over'; }
         ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(Math.PI / 4); ctx.fillStyle = x.open ? '#50e6a0' : 'rgba(170,185,220,.55)'; ctx.strokeStyle = 'rgba(5,10,25,.8)'; ctx.lineWidth = 1; ctx.fillRect(-s / 2, -s / 2, s, s); ctx.strokeRect(-s / 2, -s / 2, s, s); ctx.restore();
         st.exHits.push({ x: p[0], y: p[1], e: x }); }
-      // Brennpunkte: Lichtsäulen + Puls
+      // Brennpunkte: Lichtsäulen + Puls (additiv, damit sie leuchten)
       const hits2 = []; const mx = Math.max(1, ...st.spots.map(s => s.n));
       for (const s of st.spots) {
         const v = rot(...ll(s.lat, s.lon)); if (v[2] < .04) continue;
         const col = SEVC[s.sev], p = scr(v), hgt = .03 + .1 * Math.sqrt(s.n / mx), top = scr(v, 1 + hgt), sel = st.sel === s.key, hov = st.hover === s.key, big = s.sev !== 'ruhig';
-        if (big || sel) { const gl = ctx.createLinearGradient(p[0], p[1], top[0], top[1]); gl.addColorStop(0, rgba(col, .9)); gl.addColorStop(1, rgba(col, 0)); ctx.strokeStyle = gl; ctx.lineWidth = sel || hov ? 2.4 : 1.6; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(top[0], top[1]); ctx.stroke(); }
-        if (s.sev === 'krit' || sel) { const ph = ((t / 2200) + s.lat * .01) % 1; ctx.strokeStyle = rgba(col, (1 - ph) * .55 * v[2]); ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(p[0], p[1], 3 + ph * 12, (3 + ph * 12) * Math.max(.3, v[2]), 0, 0, 6.283); ctx.stroke(); }
-        const rg = sel ? 12 : big ? 7 : 5, gg = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], rg); gg.addColorStop(0, rgba(col, .9)); gg.addColorStop(1, rgba(col, 0)); ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(p[0], p[1], rg, 0, 6.283); ctx.fill();
-        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p[0], p[1], big ? 1.8 : 1.3, 0, 6.283); ctx.fill();
+        ctx.globalCompositeOperation = 'lighter';
+        if (big || sel) { const gl = ctx.createLinearGradient(p[0], p[1], top[0], top[1]); gl.addColorStop(0, rgba(col, .95)); gl.addColorStop(1, rgba(col, 0)); ctx.strokeStyle = gl; ctx.lineWidth = sel || hov ? 2.6 : 1.7; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(top[0], top[1]); ctx.stroke(); glow(top[0], top[1], sel ? 9 : 6, col, .55); }
+        if (s.sev === 'krit' || sel) { for (let w = 0; w < 2; w++) { const ph = ((t / 2200) + s.lat * .01 + w * .5) % 1; ctx.strokeStyle = rgba(col, (1 - ph) * .55 * v[2]); ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(p[0], p[1], 3 + ph * 14, (3 + ph * 14) * Math.max(.3, v[2]), 0, 0, 6.283); ctx.stroke(); } }
+        glow(p[0], p[1], sel ? 14 : big ? 9 : 5.5, col, .95);
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p[0], p[1], big ? 1.9 : 1.3, 0, 6.283); ctx.fill();
         hits2.push({ s, x: p[0], y: p[1], tx: top[0], ty: top[1], z: v[2] });
       }
       st.hits = hits2;
+      // Mond und Bahnen vor dem Planeten
+      drawMoon(true, t, sv); drawOrbits(true, t);
       // Beschriftungen der wichtigsten sichtbaren Brennpunkte
       ctx.font = '600 11.5px Inter, system-ui, sans-serif'; ctx.textBaseline = 'middle';
       const shown = hits2.filter(h => h.z > .45 && (h.s.sev !== 'ruhig' || h.s.key === st.sel)).sort((a, b) => (b.s.key === st.sel) - (a.s.key === st.sel) || b.s.n - a.s.n).slice(0, W > 700 ? 4 : 2); const boxes = [];
