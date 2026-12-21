@@ -15955,7 +15955,9 @@ const EdgeFlow = (() => {
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let W = 0, H = 0, dpr = 1, vis = true, last = performance.now(), raf = 0, yaw = 0, clock = 0, rr = 0;
     let sources = [{ n: 'Daten', a: 'unbekannt', fresh: 0.5 }];
-    const parts = [], RING = 120;
+    const parts = [], RING = 300;
+    // feiner Staub um den Ring (feste Pseudo-Zufallswerte, damit nichts flackert)
+    const DUST = Array.from({ length: 360 }, (_, i) => { const h = (n) => { const x = Math.sin(i * 127.1 + n * 311.7) * 43758.5453; return x - Math.floor(x); }; return [h(1) * Math.PI * 2, 1 + (h(2) - 0.5) * 0.12, (h(3) - 0.5) * 0.08, 0.4 + h(4) * 0.6]; });
     const glow = new Float32Array(RING);
     async function loadSources() {
       try {
@@ -16005,14 +16007,14 @@ const EdgeFlow = (() => {
       const ti = tk ? Math.max(0, TARGETS.findIndex((t) => t.k === tk)) : (rr0++ % TARGETS.length);
       parts.push({ si: si % sources.length, ti, seg: 0, t: 0, dir: (rr0 + si) % 2 ? 1 : -1, trail: [],
         c: err ? COL.fehler : (COL[s.a] || COL.unbekannt), tc: err ? COL.fehler : TARGETS[ti].c, big: !!tk, err: !!err });
-      if (parts.length > 90) parts.shift();
+      if (parts.length > 240) parts.shift();
     }
     function step(dt) {
       clock += dt; yaw += dt * 0.18;
       if (!drag) { yaw += spinV * dt * 0.016; TILT = Math.max(0.12, Math.min(Math.PI - 0.12, TILT + tiltV * dt * 0.016)); spinV *= Math.pow(0.04, dt); tiltV *= Math.pow(0.04, dt); }
       // geordneter Takt: reihum je Quelle, Abstand nach Frische
       const fr = sources.reduce((a, s) => a + s.fresh, 0) / sources.length;
-      const every = lerp(1.1, 0.42, fr);
+      const every = lerp(0.42, 0.13, fr);
       if (clock >= next) { next = clock + every; spawn(rr % sources.length, null); rr++; }
       while (queue.length) { const k = queue.shift(); if (k === 'fehler') for (let j = 0; j < 3; j++) spawn(j * 2, 'dash', true); else spawn(rr++ % sources.length, k); }
       for (const g of glow.keys()) glow[g] *= 0.94;
@@ -16026,7 +16028,7 @@ const EdgeFlow = (() => {
         else { const a = ring(EXIT), b = tgtP(p.ti); w = bez3(a, [a[0] + 0.6, a[1], a[2]], [b[0] - 0.9, b[1], 0], b, e); col = ak ? mixC(ak, [255, 255, 255], 0.25 * e) : p.tc; }
         if (ak && p.seg === 0) col = mixC(p.c, ak, Math.min(1, e * 1.6));
         p.w = w; p.col = col;
-        p.trail.unshift(w); if (p.trail.length > 9) p.trail.pop();
+        p.trail.unshift(w); if (p.trail.length > 12) p.trail.pop();
       }
     }
     function draw(now) {
@@ -16052,12 +16054,16 @@ const EdgeFlow = (() => {
         const wave = 0.5 + 0.5 * Math.sin(a * 4 - now / 900);
         D.push({ z: P[3], f: () => { const depth = (P[2] - 0.8) / 0.4, gl = Math.min(1, glow[k]);
           ctx.fillStyle = gl > 0.05 ? `rgba(${mixC(I, core, 0.4)},${0.25 + 0.6 * gl})` : `rgba(${tint},${(0.12 + 0.2 * wave) * (0.45 + 0.55 * depth)})`;
-          ctx.beginPath(); ctx.arc(P[0], P[1], (1.1 + 1.5 * gl) * P[2], 0, 7); ctx.fill(); } });
+          ctx.beginPath(); ctx.arc(P[0], P[1], (0.85 + 1.4 * gl) * P[2], 0, 7); ctx.fill(); } });
       }
       // zweiter, feiner Innenring (Orbit) für Tiefe
-      for (let k = 0; k < 60; k++) {
-        const a = k / 60 * Math.PI * 2 - yaw * 1.6, P = proj(ring(a, 0.62));
-        D.push({ z: P[3], f: () => { ctx.fillStyle = `rgba(${core},${0.10 + 0.16 * (P[2] - 0.8) / 0.4})`; ctx.beginPath(); ctx.arc(P[0], P[1], 0.9 * P[2], 0, 7); ctx.fill(); } });
+      for (let k = 0; k < 150; k++) {
+        const a = k / 150 * Math.PI * 2 - yaw * 1.6, P = proj(ring(a, 0.62));
+        D.push({ z: P[3], f: () => { ctx.fillStyle = `rgba(${core},${0.10 + 0.16 * (P[2] - 0.8) / 0.4})`; ctx.beginPath(); ctx.arc(P[0], P[1], 0.7 * P[2], 0, 7); ctx.fill(); } });
+      }
+      for (const d of DUST) {
+        const a = d[0] + yaw * 0.85, x = Math.cos(a) * d[1], z = Math.sin(a) * d[1], P = proj([x, -z * Math.cos(TILT) + d[2], z * Math.sin(TILT)]);
+        D.push({ z: P[3], f: () => { ctx.fillStyle = `rgba(${tint},${0.16 * d[3] * (0.4 + 0.6 * (P[2] - 0.8) / 0.4)})`; ctx.fillRect(P[0] - 0.6, P[1] - 0.6, 1.2 * P[2], 1.2 * P[2]); } });
       }
       const C = proj([0, 0, 0]), br = 0.5 + 0.5 * Math.sin(now / 1100);
       D.push({ z: 0, f: () => {
@@ -16070,7 +16076,7 @@ const EdgeFlow = (() => {
       for (const p of parts) {
         if (!p.w) continue; const P = proj(p.w);
         D.push({ z: P[3], f: () => {
-          const r = (p.big ? 3.1 : 2.1) * P[2];
+          const r = (p.big ? 2.7 : 1.7) * P[2];
           for (let j = p.trail.length - 1; j > 0; j--) { const T = proj(p.trail[j]); ctx.fillStyle = `rgba(${p.col},${0.28 * (1 - j / p.trail.length)})`; ctx.beginPath(); ctx.arc(T[0], T[1], r * (1 - j / (p.trail.length + 2)), 0, 7); ctx.fill(); }
           ctx.fillStyle = `rgba(${p.col},.22)`; ctx.beginPath(); ctx.arc(P[0], P[1], r * 2.8, 0, 7); ctx.fill();
           ctx.fillStyle = `rgb(${p.col})`; ctx.beginPath(); ctx.arc(P[0], P[1], r, 0, 7); ctx.fill(); } });
