@@ -6,6 +6,7 @@
    Pakete: EdgeFlow.pulse('jarvis'|'hud'|'journal'|'dash'|'fehler'). Läuft nur, solange sichtbar. */
 const EdgeFlow = (() => {
   const COL = { ok: [48, 194, 122], warnung: [240, 165, 42], fehler: [255, 79, 98], unbekannt: [139, 144, 160], lokal: [111, 141, 255], pausiert: [154, 160, 173] };
+  const ERR = [180, 140, 255]; // Fehler-Pakete violett – unabhängig vom Akzent (Rot ist Akzentfarbe)
   const TARGETS = [
     { k: 'dash', n: 'Dashboard', c: [111, 141, 255] },
     { k: 'jarvis', n: 'Jarvis', c: [242, 186, 60] },
@@ -24,18 +25,26 @@ const EdgeFlow = (() => {
     const ctx = cv.getContext('2d');
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let W = 0, H = 0, dpr = 1, vis = true, last = performance.now(), raf = 0, yaw = 0, clock = 0, rr = 0;
-    let sources = [{ n: 'Daten', a: 'unbekannt', fresh: 0.5 }];
+    const PLATZ = [{ n: 'Daten', a: 'unbekannt', fresh: 0.5 }];
+    let sources = PLATZ;
     const parts = [], RING = 300;
     // feiner Staub um den Ring (feste Pseudo-Zufallswerte, damit nichts flackert)
     const DUST = Array.from({ length: 360 }, (_, i) => { const h = (n) => { const x = Math.sin(i * 127.1 + n * 311.7) * 43758.5453; return x - Math.floor(x); }; return [h(1) * Math.PI * 2, 1 + (h(2) - 0.5) * 0.12, (h(3) - 0.5) * 0.08, 0.4 + h(4) * 0.6]; });
     const glow = new Float32Array(RING);
     async function loadSources() {
+      if (!cv.isConnected) return aus();
       try {
         const S = await EdgeSys.load(); const own = S && S.projekte && S.projekte.find((p) => p.id === 'edge-lab');
-        if (own) sources = own.punkte.filter((x) => x.art === 'daten').map((x) => ({ n: x.name, a: x.ampel, fresh: x.alter_h == null ? 0.5 : Math.max(0.15, 1 - Math.min(0.85, x.alter_h / ((x.max_h || 24) * 1.5))) }));
+        // keine Daten-Punkte (z. B. Projekt pausiert) → Platzhalter behalten, sonst teilt step() durch 0
+        const L = own && (own.punkte || []).filter((x) => x.art === 'daten').map((x) => ({ n: x.name, a: x.ampel, fresh: x.alter_h == null ? 0.5 : Math.max(0.15, 1 - Math.min(0.85, x.alter_h / ((x.max_h || 24) * 1.5))) }));
+        sources = L && L.length ? L : PLATZ;
+        for (let i = parts.length - 1; i >= 0; i--) if (parts[i].si >= sources.length) parts.splice(i, 1);
       } catch { }
     }
-    loadSources(); setInterval(loadSources, 5 * 60000);
+    // Aufräumen, sobald das Canvas nicht mehr im Dokument ist (neues renderStart hängt ein neues ein)
+    let io = null; const iv = setInterval(loadSources, 5 * 60000);
+    function aus() { clearInterval(iv); if (io) io.disconnect(); if (raf) cancelAnimationFrame(raf); raf = 0; }
+    loadSources();
     const ink = () => { const c = getComputedStyle(cv).color.match(/\d+/g) || [128, 128, 128]; return c.slice(0, 3).map(Number); };
     const size = () => { const r = cv.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); };
 
@@ -45,6 +54,7 @@ const EdgeFlow = (() => {
     /* Farbe: Gold (Standard), Rot oder Ampel (bunt wie vorher) – wird gemerkt */
     const FARBEN = { gold: [242, 186, 60], rot: [255, 64, 72] };
     let farbe = 'gold'; try { farbe = localStorage.getItem('elr.flowFarbe') || 'gold'; } catch { }
+    if (!FARBEN[farbe] && farbe !== 'ampel') farbe = 'gold';
     const akzent = () => FARBEN[farbe];
     const box = document.createElement('div'); box.className = 'dz-flow-box'; cv.parentNode.insertBefore(box, cv); box.appendChild(cv);
     const knoepfe = document.createElement('div'); knoepfe.className = 'dz-flow-farben';
@@ -73,20 +83,21 @@ const EdgeFlow = (() => {
 
     let next = 0, rr0 = 0;
     function spawn(si, tk, err) {
+      if (!sources.length) return;
       const s = sources[si % sources.length];
       const ti = tk ? Math.max(0, TARGETS.findIndex((t) => t.k === tk)) : (rr0++ % TARGETS.length);
       parts.push({ si: si % sources.length, ti, seg: 0, t: 0, dir: (rr0 + si) % 2 ? 1 : -1, trail: [],
-        c: err ? COL.fehler : (COL[s.a] || COL.unbekannt), tc: err ? COL.fehler : TARGETS[ti].c, big: !!tk, err: !!err });
+        c: err ? ERR : (COL[s.a] || COL.unbekannt), tc: err ? ERR : TARGETS[ti].c, big: !!tk, err: !!err });
       if (parts.length > 240) parts.shift();
     }
     function step(dt) {
       clock += dt; yaw += dt * 0.18;
       if (!drag) { yaw += spinV * dt * 0.016; TILT = Math.max(0.12, Math.min(Math.PI - 0.12, TILT + tiltV * dt * 0.016)); spinV *= Math.pow(0.04, dt); tiltV *= Math.pow(0.04, dt); }
       // geordneter Takt: reihum je Quelle, Abstand nach Frische
-      const fr = sources.reduce((a, s) => a + s.fresh, 0) / sources.length;
+      const fr = sources.length ? sources.reduce((a, s) => a + s.fresh, 0) / sources.length : 0.5;
       const every = lerp(0.42, 0.13, fr);
-      if (clock >= next) { next = clock + every; spawn(rr % sources.length, null); rr++; }
-      while (queue.length) { const k = queue.shift(); if (k === 'fehler') for (let j = 0; j < 3; j++) spawn(j * 2, 'dash', true); else spawn(rr++ % sources.length, k); }
+      if (clock >= next) { next = clock + every; spawn(rr % Math.max(1, sources.length), null); rr++; }
+      while (queue.length) { const k = queue.shift(); if (k === 'fehler') for (let j = 0; j < 3; j++) spawn(j * 2, 'dash', true); else spawn(rr++ % Math.max(1, sources.length), k); }
       for (const g of glow.keys()) glow[g] *= 0.94;
       for (let i = parts.length - 1; i >= 0; i--) {
         const p = parts[i], dur = p.seg === 1 ? 1.5 : 1.25;
@@ -96,7 +107,7 @@ const EdgeFlow = (() => {
         if (p.seg === 0) { const a = srcP(p.si, sources.length), b = ring(ENTRY); w = bez3(a, [a[0] + 0.9, a[1], 0], [b[0] - 0.6, b[1], b[2]], b, e); }
         else if (p.seg === 1) { const ang = ENTRY + p.dir * Math.PI * e; w = ring(ang); col = ak ? ak : mixC(p.c, p.tc, e); const k = Math.round((((ang - yaw) / (2 * Math.PI)) % 1 + 1) % 1 * RING) % RING; glow[k] = Math.min(1.4, glow[k] + 0.35); }
         else { const a = ring(EXIT), b = tgtP(p.ti); w = bez3(a, [a[0] + 0.6, a[1], a[2]], [b[0] - 0.9, b[1], 0], b, e); col = ak ? mixC(ak, [255, 255, 255], 0.25 * e) : p.tc; }
-        if (ak && p.seg === 0) col = mixC(p.c, ak, Math.min(1, e * 1.6));
+        if (ak && p.seg === 0) col = ak;
         p.w = w; p.col = col;
         p.trail.unshift(w); if (p.trail.length > 12) p.trail.pop();
       }
@@ -113,7 +124,7 @@ const EdgeFlow = (() => {
       ctx.save(); ctx.translate(sh[0], sh[1] + S * 0.05); ctx.scale(1, 0.18); ctx.translate(-sh[0], -(sh[1] + S * 0.05));
       ctx.fillStyle = gs; ctx.beginPath(); ctx.arc(sh[0], sh[1] + S * 0.05, S * 1.05, 0, 7); ctx.fill(); ctx.restore();
       // Leitbahnen (ganz zart)
-      ctx.lineWidth = 1; ctx.strokeStyle = `rgba(${I},.07)`;
+      ctx.lineWidth = 1; ctx.strokeStyle = farbe === 'ampel' ? `rgba(${I},.07)` : `rgba(${core},${dark ? 0.16 : 0.22})`;
       const line = (pts) => { ctx.beginPath(); pts.forEach((q, i) => { const P = proj(q); i ? ctx.lineTo(P[0], P[1]) : ctx.moveTo(P[0], P[1]); }); ctx.stroke(); };
       sources.forEach((_, i) => { const a = srcP(i, sources.length), b = ring(ENTRY); line(Array.from({ length: 24 }, (_, j) => bez3(a, [a[0] + 0.9, a[1], 0], [b[0] - 0.6, b[1], b[2]], b, j / 23))); });
       TARGETS.forEach((_, i) => { const a = ring(EXIT), b = tgtP(i); line(Array.from({ length: 24 }, (_, j) => bez3(a, [a[0] + 0.6, a[1], a[2]], [b[0] - 0.9, b[1], 0], b, j / 23))); });
@@ -159,7 +170,9 @@ const EdgeFlow = (() => {
       const fs = narrow ? 11 : 12.5, lab = (n) => (narrow && SHORT[n]) || n;
       ctx.font = `500 ${fs}px Inter, system-ui, sans-serif`; ctx.textBaseline = 'middle';
       sources.forEach((s, i) => { const P = proj(srcP(i, sources.length)); ctx.textAlign = 'right'; ctx.fillStyle = `rgba(${I},.72)`; ctx.fillText(lab(s.n), P[0] - 12, P[1]);
-        ctx.fillStyle = `rgb(${COL[s.a] || COL.unbekannt})`; ctx.beginPath(); ctx.arc(P[0] - 3, P[1], 3, 0, 7); ctx.fill(); });
+        if (farbe === 'ampel') { ctx.fillStyle = `rgb(${COL[s.a] || COL.unbekannt})`; ctx.beginPath(); ctx.arc(P[0] - 3, P[1], 3, 0, 7); ctx.fill(); }
+        else { ctx.fillStyle = `rgb(${core})`; ctx.beginPath(); ctx.arc(P[0] + 1, P[1], 3, 0, 7); ctx.fill();
+          ctx.fillStyle = `rgb(${COL[s.a] || COL.unbekannt})`; ctx.beginPath(); ctx.arc(P[0] - 6, P[1], 1.8, 0, 7); ctx.fill(); } });
       TARGETS.forEach((t, i) => { const P = proj(tgtP(i)), hit = t.hit ? Math.max(0, 1 - (now - t.hit) / 700) : 0;
         if (hit) { ctx.strokeStyle = `rgba(${farbe === 'ampel' ? t.c : core},${0.6 * hit})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(P[0] + 4, P[1], 5 + 9 * (1 - hit), 0, 7); ctx.stroke(); }
         const tcol = farbe === 'ampel' ? t.c : core; ctx.fillStyle = `rgb(${tcol})`; ctx.beginPath(); ctx.arc(P[0] + 4, P[1], 3.5 + 1.5 * hit, 0, 7); ctx.fill();
@@ -168,13 +181,14 @@ const EdgeFlow = (() => {
       if (!narrow && St) { ctx.textAlign = 'center'; ctx.font = '500 11px Inter, system-ui, sans-serif'; ctx.fillStyle = `rgba(${I},.45)`; ctx.fillText(parts.length + ' Pakete unterwegs', C[0], H - 12); }
     }
     function frame(now) {
-      raf = 0; if (!vis || !cv.isConnected) return;
+      raf = 0; if (!cv.isConnected) return aus(); if (!vis) return;
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
-      if (cv.clientWidth !== Math.round(W) || cv.clientHeight !== Math.round(H)) { size(); layout(); }
-      step(dt); draw(now);
+      // fehlertolerant: ein Fehler in einem Bild darf die Animation nicht anhalten
+      try { if (cv.clientWidth !== Math.round(W) || cv.clientHeight !== Math.round(H)) { size(); layout(); } step(dt); draw(now); }
+      catch (e) { if (!frame.__err) { frame.__err = 1; console.warn('Datenkreis:', e); } }
       if (!calm) raf = requestAnimationFrame(frame);
     }
-    const io = new IntersectionObserver((es) => { vis = es.some((e) => e.isIntersecting); if (vis && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); } });
+    io = new IntersectionObserver((es) => { vis = es.some((e) => e.isIntersecting); if (vis && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); } });
     io.observe(cv); size(); layout();
     if (calm) { for (let i = 0; i < 60; i++) step(0.05); }
     raf = requestAnimationFrame(frame);

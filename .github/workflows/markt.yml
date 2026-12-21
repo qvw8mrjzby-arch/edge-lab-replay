@@ -32,8 +32,16 @@ jobs:
           git add data/markets data/news.json data/calendar.json 2>/dev/null || true
           if git diff --cached --quiet; then echo "Keine Änderungen."; exit 0; fi
           git commit -q -m "Marktdaten aktualisiert"
-          # Konflikt mit einem anderen Bot: offenen Rebase aufräumen, bei Überschneidung gewinnen die frisch geladenen Daten
-          for i in 1 2 3 4 5; do git rebase --abort 2>/dev/null || true; git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && exit 0; sleep $((i * 4)); done
+          # Konflikt mit einem anderen Bot: offenen Rebase aufräumen, bei Überschneidung gewinnen die frisch geladenen Daten.
+          # „-X theirs“ löst keinen Konflikt geändert/gelöscht: dann die Version dieses Laufs nehmen (gelöscht bleibt gelöscht).
+          for i in 1 2 3 4 5; do
+            git rebase --abort 2>/dev/null || true
+            if ! git pull -q --rebase -X theirs origin main; then
+              git diff --name-only --diff-filter=U -z | while IFS= read -r -d '' f; do git checkout --theirs -- "$f" 2>/dev/null && git add -- "$f" || git rm -q -- "$f" || true; done
+              GIT_EDITOR=true git rebase --continue >/dev/null 2>&1 || { git rebase --abort 2>/dev/null || true; sleep $((i * 4)); continue; }
+            fi
+            git push -q origin HEAD:main && exit 0; sleep $((i * 4))
+          done
           exit 1
   # Taktgeber: GitHub lässt geplante Läufe (schedule) oft stundenlang ausfallen. Darum plant jeder Lauf nach einer
   # Pause selbst den nächsten (workflow_dispatch darf das GITHUB_TOKEN auslösen). Der Zeitplan oben bleibt als Reserve

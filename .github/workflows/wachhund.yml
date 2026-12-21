@@ -1,0 +1,33 @@
+name: Wachhund für die Daten-Bots
+# Reserve für den Taktgeber: Reißt die Kette von Marktdaten oder Kursdaten ab (GitHub lässt geplante Läufe oft aus),
+# startet der Wachhund sie neu. Er prüft zweimal pro Stunde, ob in den letzten 90 Min. ein Lauf (kein Push-Lauf)
+# begonnen hat oder gerade läuft – ein schlafender Taktgeber zählt als „läuft“. Nur dann, wenn nicht: neu starten.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7,37 * * * *'
+permissions:
+  actions: write
+concurrency:
+  group: wachhund
+  cancel-in-progress: false
+jobs:
+  wachen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ketten prüfen und bei Bedarf neu starten
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(date -u +%u)" -ge 6 ]; then echo "Wochenende – nichts zu tun."; exit 0; fi
+          seit=$(date -u -d '90 minutes ago' +%Y-%m-%dT%H:%M:%SZ)
+          for wf in markt.yml daten.yml; do
+            # API-Fehler: lieber nichts tun als eine zweite Kette starten
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$wf/runs?per_page=20" \
+              --jq "[.workflow_runs[] | select(.event != \"push\" and (.status != \"completed\" or .created_at >= \"$seit\"))] | length") \
+              || { echo "$wf: API nicht erreichbar – übersprungen"; continue; }
+            if [ "${n:-0}" -gt 0 ]; then echo "$wf: Kette läuft ($n Lauf/Läufe seit $seit)."; continue; fi
+            echo "$wf: seit 90 Min. kein Lauf – starte neu."
+            gh workflow run "$wf" --repo "$GITHUB_REPOSITORY" --ref main || echo "$wf: Start fehlgeschlagen"
+          done

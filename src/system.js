@@ -74,7 +74,14 @@ const EdgeSys = (() => {
   if (window.J && J.on) J.on('orb', (s) => { const f = document.getElementById('jvFab'); if (f) f.classList.toggle('sys-think', s === 'think'); });
 
   /* Sofort-Antwort für Systemfragen im Copilot (Markdown) */
-  const isSysQ = (t) => /\b(system\w*|läuft alles|laeuft alles|alles ok|status der (app|daten)|wie (alt|aktuell|frisch) sind (die |deine )?(daten|kurse|news)|fehler(protokoll|liste)?\b.*(app|gerät|geraet)|gab es fehler|automatik)\b/i.test(t || '');
+  // nur eindeutige Statusfragen; „Erklär mir mein Trading-System“, „systematisch“, „Systemvoraussetzungen“ gehen an die KI
+  const SYS_Q = [
+    /\bsystem-?status\b/, /\bstatus (vom|des|deines|von deinem|von meinem) system/, /\bstatus der (app|daten)\b/,
+    /\b(l(ä|ae)uft|funktioniert) (denn |eigentlich |gerade |noch )?alles\b/, /\b(l(ä|ae)uft|funktioniert) (das|dein) system\b/, /\bist (im system )?alles (ok|okay|gut|in ordnung)\b/, /^\s*alles (ok|okay|gut)\s*\??\s*$/,
+    /\bwie (alt|aktuell|frisch) sind (die |deine |meine )?(daten|kurse|news)\b/, /\bdaten-?stand\b/,
+    /\bfehler-?(protokoll|liste|log)\b/, /\b(gibt|gab) es (gerade |aktuell |heute )?(fehler|probleme) (im system|in der app|auf (dem|diesem) ger(ä|ae)t)\b/, /\b(gibt|gab) es (gerade |aktuell |heute )?(fehler|probleme)\s*\?*\s*$/,
+    /\b(l(ä|ae)uft|funktioniert) die automatik\b/, /\bsystemlage\b/];
+  const isSysQ = (t) => { t = String(t || '').toLowerCase(); return t.length < 160 && SYS_Q.some((r) => r.test(t)); };
   async function answer(t) {
     const S = await load(); const e = recent(); const z = [];
     if (!S || !S.projekte) z.push('Die Systemzentrale erreiche ich gerade nicht (kein Internet oder GitHub hängt).');

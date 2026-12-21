@@ -184,7 +184,7 @@ Bereiche: Übersicht · Charts · Journal · Backtests · Statistik · Analyse �
 - Schwache Geräte (≤4 Kerne oder Touch): weniger Bögen, keine Sternschnuppen, halb so viele Nachtlichter.
 - 17.12.2026 (v48): Mond wieder entfernt (Eliano: sah nicht gut aus). Umlaufbahnen mit Satelliten bleiben.
 
-## Systemzentrale (21.12.2026, live, sw.js Cache v55)
+## Systemzentrale (21.12.2026, live, sw.js Cache v56)
 - `src/system.js` + `src/system.css` (in build.py): `EdgeSys.load()` holt die Ampel aller Projekte vom Systemwächter (Repo Visual-Netz-, `system/status.json`, alle 3 Std.); Fehlerprotokoll auf dem Gerät (`elr.errlog`, max. 40, window error/unhandledrejection); `Jarvis.persona()` bekommt die Systemlage angehängt (Jarvis beantwortet „Läuft alles?“, „Wie alt sind die Daten?“); Bewegung: Dashboard-Karten gestaffelt einblenden, Zahlen zählen hoch, Balken wachsen, Jarvis-Orb schimmert beim Denken.
 - Copilot: Systemfragen („Läuft alles?“, „Wie alt sind die Daten?“, „Gab es Fehler?“) beantwortet Jarvis sofort aus EdgeSys.answer – ohne KI-Key; Chip „Läuft alles?“.
 - Dashboard-Karte „System“ (dash.js `sysCard`): alle Projekte, Datenfrische dieser App, Hinweise, Fehlerliste dieses Geräts.
@@ -192,3 +192,9 @@ Bereiche: Übersicht · Charts · Journal · Backtests · Statistik · Analyse �
 
 - Jarvis-Brücke v2 (jarvis-bridge.js): Payload hat zusätzlich `system` (gesamt, geprueft, projekte[{name,ampel}], daten[{name,ampel,text}], hinweise, fehler, letzterFehler); v1-Felder unverändert. EdgeSys.load() stößt nach neuem Status einen Push ans HUD an. Ampel-Zustände: ok, warnung, fehler, unbekannt, pausiert, lokal.
 - Datenkreis (`src/flow.js`, Styles in system.css `.dz-flow`): Live-Canvas oben in der Systemkarte. 3D seit v53: schräg liegender Ring (120 Punkte + Innenring) mit Perspektive, Tiefensortierung und Bodenschatten; Pakete starten im festen Takt reihum, gleiten weich (easeInOutCubic) mit Schweif; Dichter seit v55 (300 Ringpunkte, 150 Innenring, 360 Staubpunkte, Takt 0,42–0,13 s); drehbar seit v54 (waagerecht ziehen dreht, senkrecht mit Maus kippt, Doppelklick zurück, Nachlauf); Farbknöpfe oben rechts: Gold (Standard), Rot, Ampel (bunt) – gemerkt in `elr.flowFarbe`. Pakete kommen aus den Datenquellen (Farbe = Ampel, Menge = Frische), kreisen und gehen an Dashboard/Jarvis/Journal/HUD. Echte Ereignisse: `EdgeFlow.pulse(k)` – Jarvis denkt, Journal/Sessions speichern, Dashboard öffnen, Push ans HUD (jarvis-bridge), Fehler (rot). Läuft nur sichtbar (IntersectionObserver), Handy mit Kurznamen, „Bewegung reduzieren“ = Standbild.
+
+### Prüfrunde 21.12. (v56, Team aus Kontrolleur/Kritiker/Ideen-Sucher/Verbesserer)
+- Datenkreis fehlertolerant (leere Quellen, try/catch im Frame, kein Intervall-Leck), Fehler-Pakete violett, Linien im Akzent.
+- Copilot-Sofortantwort nur bei klaren Statusfragen (Tests in test-core.js).
+- Daten-Bots: Speichern übersteht auch geändert/gelöscht-Konflikte; Taktgeber ignoriert Push-Läufe als Nachfolger.
+- Neu: `.github/workflows/wachhund.yml` (alle 30 Min., startet Marktdaten/Kursdaten neu, wenn 90 Min. kein Lauf).

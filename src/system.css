@@ -31,3 +31,5 @@
 .dz-flow-farben [data-f=ampel] { background: conic-gradient(#30c27a, #f0a52a, #ff4f62, #6f8dff, #30c27a); }
 .dz-flow-farben button.an { transform: scale(1.15); box-shadow: 0 0 0 2px var(--bg, #fff), 0 0 0 3px currentColor; }
 .dz-flow-farben button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+/* Handy: Platz unter der Systemkarte, damit der Jarvis-Knopf (FAB) die letzte Zeile nicht verdeckt */
+@media (max-width: 640px) { .dz-sys { padding-bottom: 72px; } }

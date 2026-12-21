@@ -369,5 +369,13 @@ const pbs = C.propBySession([
 ], { start: 50000, maxDD: 2000, dailyLoss: 1000, target: 3000 }, NY);
 eq('F4 Sessions getrennt: kein Tagesverlust', pbs.map((x) => x.breaches.length), [0, 0]);
 
+/* Copilot: Sofort-Antwort nur bei eindeutigen Systemfragen (system.js im Sandkasten laden) */
+{
+  const vm = require('vm'), sx = { window: {}, localStorage: { getItem: () => null, setItem() { } }, addEventListener() { }, matchMedia: () => ({ matches: false }), fetch: () => Promise.reject(new Error('offline')), document: { querySelector: () => null }, location: { hash: '' }, console };
+  vm.createContext(sx); vm.runInContext(require('fs').readFileSync(__dirname + '/system.js', 'utf8') + '\nthis.ES = EdgeSys;', sx);
+  for (const t of ['Läuft alles?', 'Systemstatus', 'Wie ist der Status vom System?', 'Wie alt sind deine Daten?', 'Datenstand?', 'Zeig das Fehlerprotokoll', 'Gibt es Fehler im System?', 'Läuft das System?']) eq('SysQ ja: ' + t, sx.ES.isSysQ(t), true);
+  for (const t of ['Erklär mir mein Trading-System', 'Ist das systematisch?', 'Was sind die Systemvoraussetzungen?', 'Gibt es Fehler in meinem Trade-Plan?', 'Was ist ein gutes Handelssystem']) eq('SysQ nein: ' + t, sx.ES.isSysQ(t), false);
+}
+
 console.log(passes + ' ok, ' + fails + ' Fehler');
 process.exit(fails ? 1 : 0);
