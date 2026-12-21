@@ -29,5 +29,6 @@ jobs:
           git add data/fund 2>/dev/null || true
           if git diff --cached --quiet; then echo "Keine Änderungen."; exit 0; fi
           git commit -q -m "Fundamentaldaten aktualisiert"
-          for i in 1 2 3 4; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 7; done
+          # Konflikt mit einem anderen Bot: offenen Rebase aufräumen, bei Überschneidung gewinnen die frisch geladenen Daten
+          for i in 1 2 3 4 5; do git rebase --abort 2>/dev/null || true; git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && exit 0; sleep $((i * 4)); done
           exit 1
