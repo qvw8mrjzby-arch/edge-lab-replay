@@ -93,7 +93,7 @@ const JarvisBridge = (() => {
     busy = true;
     try {
       const r = await fetch(URL, { method: 'POST', mode: 'cors', headers: { 'Content-Type': 'text/plain' }, body, cache: 'no-store', targetAddressSpace: 'loopback' });
-      if (r.ok) lastSig = sig;
+      if (r.ok) { lastSig = sig; try { EdgeFlow.pulse('hud', 3); } catch { } }
     } catch { /* Jarvis aus oder nicht erlaubt – egal */ }
     busy = false;
   }

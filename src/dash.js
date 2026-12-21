@@ -213,9 +213,11 @@ const Dash = (() => {
       const feeds = own ? own.punkte.filter((x) => x.art === 'daten').map((x) => '<div class="dz-sys-f dz-a-' + x.ampel + '"><i></i><span>' + esc(x.name) + '</span><small>' + esc(x.text) + '</small></div>').join('') : '';
       const hints = (S.hinweise || []).slice(0, 3).map((h) => '<li>' + esc(h) + '</li>').join('');
       box.innerHTML = '<div class="card-h"><h3><span class="dz-sys-dot dz-a-' + S.gesamt + '"><i></i></span>System · ' + (SYS_W[S.gesamt] || '') + '</h3><span class="hint">geprüft ' + when + '</span></div>' +
+        '<canvas class="dz-flow" role="img" aria-label="Datenkreis: Daten aus den Quellen fließen durch das System zu Dashboard, Jarvis, Journal und HUD"></canvas>' +
         '<div class="dz-sys-in"><div><div class="dz-nh-h"><b>Alle Projekte</b></div>' + proj + '</div>' + (feeds ? '<div><div class="dz-nh-h"><b>Daten dieser App</b></div>' + feeds + '</div>' : '') + '</div>' +
         (hints ? '<ul class="dz-sys-h">' + hints + '</ul>' : '') + errHtml;
       box.hidden = false;
+      if (window.EdgeFlow) EdgeFlow.mount(box.querySelector('.dz-flow'));
       const cl = box.querySelector('[data-sys-clear]'); if (cl) cl.addEventListener('click', () => { EdgeSys.clearErrors(); sysCard(root); });
     } catch { }
   }

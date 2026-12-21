@@ -17,3 +17,7 @@
 .dz-sys-e small { opacity: .6; }
 .dz-sys-e button { margin-top: 8px; }
 @media (prefers-reduced-motion: reduce) { .sys-in, .sys-in .dz-spark i, .dz-cols i, .jt-fab.sys-think::before { animation: none !important; } }
+
+/* Datenkreis */
+.dz-flow { display: block; width: 100%; height: 300px; margin: 4px 0 14px; color: inherit; border-radius: 14px; background: radial-gradient(ellipse at 50% 50%, rgba(127,127,127,.07), transparent 70%); }
+@media (max-width: 640px) { .dz-flow { height: 240px; } }
