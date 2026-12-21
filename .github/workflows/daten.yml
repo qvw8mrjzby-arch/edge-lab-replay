@@ -61,6 +61,6 @@ jobs:
           if [ "$(date -u +%u)" -ge 6 ]; then echo "Wochenende – der Zeitplan übernimmt."; exit 0; fi
           sleep 3000
           # Hat inzwischen ein neuerer Lauf begonnen (Zeitplan, Push, Hand), führt der die Kette weiter: nur eine Kette.
-          neuer=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/daten.yml/runs?per_page=10" --jq "[.workflow_runs[] | select(.id > $GITHUB_RUN_ID)] | length")
+          neuer=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/daten.yml/runs?per_page=10" --jq "[.workflow_runs[] | select(.id > $GITHUB_RUN_ID and .event != \"push\")] | length")
           if [ "${neuer:-0}" -gt 0 ]; then echo "Ein neuerer Lauf führt die Kette weiter."; exit 0; fi
           gh workflow run daten.yml --repo "$GITHUB_REPOSITORY" --ref main
