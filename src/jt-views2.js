@@ -356,7 +356,7 @@ V.copilot = el => {
       <label class="f full row nw" style="flex-direction:row;align-items:center"><input type="checkbox" id="asearch" ${ai.search ? 'checked' : ''}> Websuche erlauben (Gemini mit Google-Suche)</label></div>
       <div class="row" style="margin-top:10px"><button class="btn pri sm" id="asave">Speichern & testen</button><span class="note" id="atest"></span></div></div></div>
   <div class="card" style="display:flex;flex-direction:column;min-height:min(640px,calc(100dvh - 200px))"><h3>Gespräch <span class="sp"></span><button class="btn sm ghost" id="jclr">Leeren</button></h3><div class="chat" id="jchat" style="flex:1;overflow:auto;padding:4px"></div>
-    <div class="row" id="jchips" style="margin:10px 0;gap:6px">${['Wie steht der Nasdaq gerade?', 'Was ist heute wichtig an den Märkten?', 'Werte mein Journal aus', 'Backtest: Donchian-Breakout auf Nasdaq, Tageschart', 'Darf ich heute noch traden?'].map(q => `<button class="chip" style="cursor:pointer;min-height:32px">${q}</button>`).join('')}</div>
+    <div class="row" id="jchips" style="margin:10px 0;gap:6px">${['Wie steht der Nasdaq gerade?', 'Was ist heute wichtig an den Märkten?', 'Werte mein Journal aus', 'Backtest: Donchian-Breakout auf Nasdaq, Tageschart', 'Darf ich heute noch traden?', 'Läuft alles?'].map(q => `<button class="chip" style="cursor:pointer;min-height:32px">${q}</button>`).join('')}</div>
     <form id="jf" class="row nw">${Jarvis.canListen() ? `<button type="button" class="btn" id="jmic" aria-label="Sprechen">${J.icon('mic')}</button>` : ''}<textarea id="jin" placeholder="Frag Jarvis …" style="min-height:48px;height:48px;resize:none"></textarea><button class="btn gold" id="jsend" aria-label="Senden">${J.icon('send')}</button></form></div></div>`;
   const stopOrb = Jarvis.orb($('#orbbig'), true);
   const status = () => { $('#jst').textContent = !Jarvis.brain() ? 'Noch kein Gehirn verbunden – Key unten eintragen.' : Jarvis.state === 'speak' ? 'Jarvis spricht …' : Jarvis.state === 'listen' ? 'Ich höre zu …' : Jarvis.state === 'think' ? 'Jarvis denkt …' : 'Bereit. Frag mich nach Märkten, deinem Journal oder lass mich einen Backtest rechnen.'; };
@@ -370,6 +370,12 @@ V.copilot = el => {
   const send = async (text) => {
     if (busy || !text.trim()) return; busy = true; $('#jsend').disabled = true;
     chat.push({ role: 'user', content: text.trim() }); const msg = { role: 'assistant', content: '', tools: [] }; chat.push(msg); render();
+    /* Systemfragen beantwortet Jarvis sofort aus der Systemzentrale – ohne KI-Key, ohne Wartezeit */
+    if (window.EdgeSys && EdgeSys.isSysQ(text)) {
+      msg.tools.push('Systemzentrale'); msg.content = await EdgeSys.answer(text); render();
+      try { Jarvis.speak(msg.content.replace(/[*#⚠️]/g, '').replace(/\n+/g, '. ')); } catch { }
+      J.S.chat = chat.slice(-40); J.store.save('chat'); busy = false; if ($('#jsend')) $('#jsend').disabled = false; return;
+    }
     const hist = chat.slice(-14, -1).filter(m => m.content); while (hist.length && hist[0].role !== 'user') hist.shift();
     let extra = '';
     if (!Jarvis.canTools() && Jarvis.brain()) { msg.tools.push('lese deine Terminal-Daten …'); render(); try { const ctx = await Jarvis.context(text); if (Object.keys(ctx).length) { extra = '\n\nECHTE DATEN AUS DEM TERMINAL (JSON):\n' + JSON.stringify(ctx).slice(0, 14000); msg.tools = Object.keys(ctx).map(k => k.replace('kurse_', 'Kurse ').replace('_', ' ')); } else msg.tools = []; } catch { msg.tools = []; } render(); }

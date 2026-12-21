@@ -193,7 +193,7 @@ const Dash = (() => {
   }
   /* ---------- Systemzentrale: Ampel über alle Projekte (Wächter im Repo Visual-Netz-, alle 3 Std.) ---------- */
   const SYS_URL = 'https://raw.githubusercontent.com/qvw8mrjzby-arch/Visual-Netz-/HEAD/system/status.json';
-  const SYS_W = { ok: 'Alles läuft', warnung: 'Läuft, mit Warnungen', fehler: 'Braucht Aufmerksamkeit', unbekannt: 'Noch nicht geprüft' };
+  const SYS_W = { ok: 'Alles läuft', warnung: 'Läuft, mit Warnungen', fehler: 'Braucht Aufmerksamkeit', unbekannt: 'Noch nicht geprüft', pausiert: 'Pausiert' };
   let sysCache = null;
   async function sysCard(root) {
     const box = root && root.querySelector('.dz-sys'); if (!box) return;

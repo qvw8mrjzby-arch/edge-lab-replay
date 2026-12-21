@@ -184,8 +184,9 @@ Bereiche: Übersicht · Charts · Journal · Backtests · Statistik · Analyse �
 - Schwache Geräte (≤4 Kerne oder Touch): weniger Bögen, keine Sternschnuppen, halb so viele Nachtlichter.
 - 17.12.2026 (v48): Mond wieder entfernt (Eliano: sah nicht gut aus). Umlaufbahnen mit Satelliten bleiben.
 
-## Systemzentrale (21.12.2026, live, sw.js Cache v49)
+## Systemzentrale (21.12.2026, live, sw.js Cache v50)
 - `src/system.js` + `src/system.css` (in build.py): `EdgeSys.load()` holt die Ampel aller Projekte vom Systemwächter (Repo Visual-Netz-, `system/status.json`, alle 3 Std.); Fehlerprotokoll auf dem Gerät (`elr.errlog`, max. 40, window error/unhandledrejection); `Jarvis.persona()` bekommt die Systemlage angehängt (Jarvis beantwortet „Läuft alles?“, „Wie alt sind die Daten?“); Bewegung: Dashboard-Karten gestaffelt einblenden, Zahlen zählen hoch, Balken wachsen, Jarvis-Orb schimmert beim Denken.
+- Copilot: Systemfragen („Läuft alles?“, „Wie alt sind die Daten?“, „Gab es Fehler?“) beantwortet Jarvis sofort aus EdgeSys.answer – ohne KI-Key; Chip „Läuft alles?“.
 - Dashboard-Karte „System“ (dash.js `sysCard`): alle Projekte, Datenfrische dieser App, Hinweise, Fehlerliste dieses Geräts.
 - Automatik: Taktgeber-Job in markt.yml/daten.yml (werktags plant jeder Lauf nach 50 Min. den nächsten, weil GitHub geplante Läufe oft ausfallen lässt); fetch-earnings.mjs überspringt hängende Server und hat 10 Min. Deadline, alte Werte bleiben.
 

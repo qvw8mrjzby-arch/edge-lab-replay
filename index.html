@@ -2257,6 +2257,7 @@ html.mode-anim, html.mode-anim * { transition: background-color .35s ease, borde
 .dz-a-ok { --dz-a: #30c27a; } .dz-a-warnung { --dz-a: #f0a52a; } .dz-a-fehler { --dz-a: #ff4f62; } .dz-a-unbekannt { --dz-a: #8b90a0; }
 .dz-sys-h { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
 .dz-sys-h li { font-size: 12.5px; padding: 7px 10px; border-radius: 10px; background: rgba(240,165,42,.10); border: 1px solid rgba(240,165,42,.22); }
+.dz-a-pausiert { --dz-a: #9aa0ad; }
 
 /* Live-Trades, Live-Statistik, Quartalszahlen (src/demo.js, src/earnings.js)
    Nur Theme-Variablen (--up/--dn/--acc/--line/--ink/--mut kommen aus deinem Pass-Design) und halbtransparente Flächen → Glas bleibt, Designs wirken mit. */
@@ -12290,7 +12291,23 @@ const EdgeSys = (() => {
   /* Jarvis-Orb: Denk-Schimmer */
   if (window.J && J.on) J.on('orb', (s) => { const f = document.getElementById('jvFab'); if (f) f.classList.toggle('sys-think', s === 'think'); });
 
-  return { load, summary, errors: recent, clearErrors: () => { try { localStorage.removeItem(KEY); } catch { } }, animate, WORT };
+  /* Sofort-Antwort für Systemfragen im Copilot (Markdown) */
+  const isSysQ = (t) => /\b(system\w*|läuft alles|laeuft alles|alles ok|status der (app|daten)|wie (alt|aktuell|frisch) sind (die |deine )?(daten|kurse|news)|fehler(protokoll|liste)?\b.*(app|gerät|geraet)|gab es fehler|automatik)\b/i.test(t || '');
+  async function answer(t) {
+    const S = await load(); const e = recent(); const z = [];
+    if (!S || !S.projekte) z.push('Die Systemzentrale erreiche ich gerade nicht (kein Internet oder GitHub hängt).');
+    else {
+      const own = S.projekte.find((x) => x.id === 'edge-lab');
+      const min = Math.round((Date.now() - Date.parse(S.erstellt)) / 60000);
+      z.push('**System: ' + (WORT[S.gesamt] || S.gesamt) + '** · geprüft vor ' + (min < 90 ? min + ' Min.' : Math.round(min / 60) + ' Std.'));
+      z.push(S.projekte.map((p) => '- ' + p.name + ': ' + (p.pausiert ? 'pausiert' : WORT[p.ampel] || p.ampel)).join('\n'));
+      if (own) z.push('**Daten dieser App**\n' + own.punkte.filter((x) => x.art === 'daten').map((x) => '- ' + x.name + ': ' + x.text + (x.ampel !== 'ok' ? ' ⚠️' : '')).join('\n'));
+      if ((S.hinweise || []).length) z.push('**Achtung**\n' + S.hinweise.slice(0, 4).map((h) => '- ' + h).join('\n'));
+    }
+    z.push(e.length ? '**Dieses Gerät:** ' + e.length + ' abgefangene Fehler in 7 Tagen, zuletzt „' + e[e.length - 1].m + '“. Details: Dashboard → System.' : '**Dieses Gerät:** keine Fehler in den letzten 7 Tagen.');
+    return z.join('\n\n');
+  }
+  return { load, summary, isSysQ, answer, errors: recent, clearErrors: () => { try { localStorage.removeItem(KEY); } catch { } }, animate, WORT };
 })();
 window.EdgeSys = EdgeSys;
 
@@ -12923,7 +12940,7 @@ V.copilot = el => {
       <label class="f full row nw" style="flex-direction:row;align-items:center"><input type="checkbox" id="asearch" ${ai.search ? 'checked' : ''}> Websuche erlauben (Gemini mit Google-Suche)</label></div>
       <div class="row" style="margin-top:10px"><button class="btn pri sm" id="asave">Speichern & testen</button><span class="note" id="atest"></span></div></div></div>
   <div class="card" style="display:flex;flex-direction:column;min-height:min(640px,calc(100dvh - 200px))"><h3>Gespräch <span class="sp"></span><button class="btn sm ghost" id="jclr">Leeren</button></h3><div class="chat" id="jchat" style="flex:1;overflow:auto;padding:4px"></div>
-    <div class="row" id="jchips" style="margin:10px 0;gap:6px">${['Wie steht der Nasdaq gerade?', 'Was ist heute wichtig an den Märkten?', 'Werte mein Journal aus', 'Backtest: Donchian-Breakout auf Nasdaq, Tageschart', 'Darf ich heute noch traden?'].map(q => `<button class="chip" style="cursor:pointer;min-height:32px">${q}</button>`).join('')}</div>
+    <div class="row" id="jchips" style="margin:10px 0;gap:6px">${['Wie steht der Nasdaq gerade?', 'Was ist heute wichtig an den Märkten?', 'Werte mein Journal aus', 'Backtest: Donchian-Breakout auf Nasdaq, Tageschart', 'Darf ich heute noch traden?', 'Läuft alles?'].map(q => `<button class="chip" style="cursor:pointer;min-height:32px">${q}</button>`).join('')}</div>
     <form id="jf" class="row nw">${Jarvis.canListen() ? `<button type="button" class="btn" id="jmic" aria-label="Sprechen">${J.icon('mic')}</button>` : ''}<textarea id="jin" placeholder="Frag Jarvis …" style="min-height:48px;height:48px;resize:none"></textarea><button class="btn gold" id="jsend" aria-label="Senden">${J.icon('send')}</button></form></div></div>`;
   const stopOrb = Jarvis.orb($('#orbbig'), true);
   const status = () => { $('#jst').textContent = !Jarvis.brain() ? 'Noch kein Gehirn verbunden – Key unten eintragen.' : Jarvis.state === 'speak' ? 'Jarvis spricht …' : Jarvis.state === 'listen' ? 'Ich höre zu …' : Jarvis.state === 'think' ? 'Jarvis denkt …' : 'Bereit. Frag mich nach Märkten, deinem Journal oder lass mich einen Backtest rechnen.'; };
@@ -12937,6 +12954,12 @@ V.copilot = el => {
   const send = async (text) => {
     if (busy || !text.trim()) return; busy = true; $('#jsend').disabled = true;
     chat.push({ role: 'user', content: text.trim() }); const msg = { role: 'assistant', content: '', tools: [] }; chat.push(msg); render();
+    /* Systemfragen beantwortet Jarvis sofort aus der Systemzentrale – ohne KI-Key, ohne Wartezeit */
+    if (window.EdgeSys && EdgeSys.isSysQ(text)) {
+      msg.tools.push('Systemzentrale'); msg.content = await EdgeSys.answer(text); render();
+      try { Jarvis.speak(msg.content.replace(/[*#⚠️]/g, '').replace(/\n+/g, '. ')); } catch { }
+      J.S.chat = chat.slice(-40); J.store.save('chat'); busy = false; if ($('#jsend')) $('#jsend').disabled = false; return;
+    }
     const hist = chat.slice(-14, -1).filter(m => m.content); while (hist.length && hist[0].role !== 'user') hist.shift();
     let extra = '';
     if (!Jarvis.canTools() && Jarvis.brain()) { msg.tools.push('lese deine Terminal-Daten …'); render(); try { const ctx = await Jarvis.context(text); if (Object.keys(ctx).length) { extra = '\n\nECHTE DATEN AUS DEM TERMINAL (JSON):\n' + JSON.stringify(ctx).slice(0, 14000); msg.tools = Object.keys(ctx).map(k => k.replace('kurse_', 'Kurse ').replace('_', ' ')); } else msg.tools = []; } catch { msg.tools = []; } render(); }
@@ -16083,7 +16106,7 @@ const Dash = (() => {
   }
   /* ---------- Systemzentrale: Ampel über alle Projekte (Wächter im Repo Visual-Netz-, alle 3 Std.) ---------- */
   const SYS_URL = 'https://raw.githubusercontent.com/qvw8mrjzby-arch/Visual-Netz-/HEAD/system/status.json';
-  const SYS_W = { ok: 'Alles läuft', warnung: 'Läuft, mit Warnungen', fehler: 'Braucht Aufmerksamkeit', unbekannt: 'Noch nicht geprüft' };
+  const SYS_W = { ok: 'Alles läuft', warnung: 'Läuft, mit Warnungen', fehler: 'Braucht Aufmerksamkeit', unbekannt: 'Noch nicht geprüft', pausiert: 'Pausiert' };
   let sysCache = null;
   async function sysCard(root) {
     const box = root && root.querySelector('.dz-sys'); if (!box) return;

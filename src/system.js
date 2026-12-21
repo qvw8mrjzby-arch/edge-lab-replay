@@ -72,6 +72,22 @@ const EdgeSys = (() => {
   /* Jarvis-Orb: Denk-Schimmer */
   if (window.J && J.on) J.on('orb', (s) => { const f = document.getElementById('jvFab'); if (f) f.classList.toggle('sys-think', s === 'think'); });
 
-  return { load, summary, errors: recent, clearErrors: () => { try { localStorage.removeItem(KEY); } catch { } }, animate, WORT };
+  /* Sofort-Antwort für Systemfragen im Copilot (Markdown) */
+  const isSysQ = (t) => /\b(system\w*|läuft alles|laeuft alles|alles ok|status der (app|daten)|wie (alt|aktuell|frisch) sind (die |deine )?(daten|kurse|news)|fehler(protokoll|liste)?\b.*(app|gerät|geraet)|gab es fehler|automatik)\b/i.test(t || '');
+  async function answer(t) {
+    const S = await load(); const e = recent(); const z = [];
+    if (!S || !S.projekte) z.push('Die Systemzentrale erreiche ich gerade nicht (kein Internet oder GitHub hängt).');
+    else {
+      const own = S.projekte.find((x) => x.id === 'edge-lab');
+      const min = Math.round((Date.now() - Date.parse(S.erstellt)) / 60000);
+      z.push('**System: ' + (WORT[S.gesamt] || S.gesamt) + '** · geprüft vor ' + (min < 90 ? min + ' Min.' : Math.round(min / 60) + ' Std.'));
+      z.push(S.projekte.map((p) => '- ' + p.name + ': ' + (p.pausiert ? 'pausiert' : WORT[p.ampel] || p.ampel)).join('\n'));
+      if (own) z.push('**Daten dieser App**\n' + own.punkte.filter((x) => x.art === 'daten').map((x) => '- ' + x.name + ': ' + x.text + (x.ampel !== 'ok' ? ' ⚠️' : '')).join('\n'));
+      if ((S.hinweise || []).length) z.push('**Achtung**\n' + S.hinweise.slice(0, 4).map((h) => '- ' + h).join('\n'));
+    }
+    z.push(e.length ? '**Dieses Gerät:** ' + e.length + ' abgefangene Fehler in 7 Tagen, zuletzt „' + e[e.length - 1].m + '“. Details: Dashboard → System.' : '**Dieses Gerät:** keine Fehler in den letzten 7 Tagen.');
+    return z.join('\n\n');
+  }
+  return { load, summary, isSysQ, answer, errors: recent, clearErrors: () => { try { localStorage.removeItem(KEY); } catch { } }, animate, WORT };
 })();
 window.EdgeSys = EdgeSys;
