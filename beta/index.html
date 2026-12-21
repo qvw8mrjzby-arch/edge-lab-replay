@@ -2244,6 +2244,20 @@ html.mode-anim, html.mode-anim * { transition: background-color .35s ease, borde
 .badge.badge-auto { cursor: pointer; background: color-mix(in srgb, var(--accent) 12%, transparent); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); color: var(--accent); font-family: inherit; font-weight: 600; line-height: 16px; }
 .badge.badge-auto:hover { background: color-mix(in srgb, var(--accent) 20%, transparent); }
 
+/* Systemzentrale-Karte im Dashboard (hell und dunkel) */
+.dz-sys .card-h h3 { display: flex; align-items: center; gap: 10px; }
+.dz-sys-in { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px 28px; }
+.dz-sys-p, .dz-sys-f { display: grid; grid-template-columns: 10px 1fr auto; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid rgba(127,127,127,.14); font-size: 13.5px; }
+.dz-sys-p:last-child, .dz-sys-f:last-child { border-bottom: 0; }
+.dz-sys-p small, .dz-sys-f small { opacity: .65; font-size: 12px; text-align: right; }
+.dz-sys-p i, .dz-sys-f i, .dz-sys-dot i { width: 9px; height: 9px; border-radius: 50%; background: var(--dz-a); box-shadow: 0 0 0 3px color-mix(in srgb, var(--dz-a) 20%, transparent), 0 0 10px var(--dz-a); display: block; }
+.dz-sys-dot { display: inline-flex; }
+.dz-sys-dot.dz-a-fehler i { animation: dzSysPuls 1.8s ease-in-out infinite; }
+@keyframes dzSysPuls { 50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--dz-a) 8%, transparent), 0 0 18px var(--dz-a); } }
+.dz-a-ok { --dz-a: #30c27a; } .dz-a-warnung { --dz-a: #f0a52a; } .dz-a-fehler { --dz-a: #ff4f62; } .dz-a-unbekannt { --dz-a: #8b90a0; }
+.dz-sys-h { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.dz-sys-h li { font-size: 12.5px; padding: 7px 10px; border-radius: 10px; background: rgba(240,165,42,.10); border: 1px solid rgba(240,165,42,.22); }
+
 /* Live-Trades, Live-Statistik, Quartalszahlen (src/demo.js, src/earnings.js)
    Nur Theme-Variablen (--up/--dn/--acc/--line/--ink/--mut kommen aus deinem Pass-Design) und halbtransparente Flächen → Glas bleibt, Designs wirken mit. */
 
@@ -3519,6 +3533,11 @@ html.mode-anim, html.mode-anim * { transition: background-color .35s ease, borde
           <label class="fld"><span>Schritt je Klick</span><select data-s="replay.unit"><option value="base">Basis-Kerze</option><option value="chart">Chart-Kerze</option><option value="300">5 Minuten</option><option value="900">15 Minuten</option><option value="3600">1 Stunde</option></select></label>
         </div>
         <label class="ck"><input type="checkbox" data-s="replay.pauseOnFill"> Auto-Pause: Abspielen stoppt, wenn eine Order gefüllt oder geschlossen wird</label>
+        <label class="ck"><input type="checkbox" data-s="sound.fill"> Sound „Order Filled“, wenn eine Order gefüllt wird (Long heller, Short tiefer)</label>
+        <div class="grid3">
+          <label class="fld"><span>Lautstärke (0–100)</span><input type="number" min="0" max="100" step="5" data-s="sound.vol"></label>
+          <div class="fld"><span>&nbsp;</span><button type="button" class="btn" id="sndTest">Sound testen</button></div>
+        </div>
       </fieldset>
       <fieldset><legend>Indikatoren</legend>
         <div class="grid3">
@@ -3581,6 +3600,7 @@ html.mode-anim, html.mode-anim * { transition: background-color .35s ease, borde
       <label class="fld"><span>Was lief gut?</span><textarea name="good" rows="2" maxlength="1000"></textarea></label>
       <label class="fld"><span>Was lief schlecht – was lerne ich daraus?</span><textarea name="bad" rows="2" maxlength="1000"></textarea></label>
       <label class="fld"><span>Notizen</span><textarea name="note" rows="3" maxlength="3000"></textarea></label>
+      <label class="ck"><input type="checkbox" name="byClaude"> Von Claude gehandelt – bleibt im Journal, zählt aber nicht in meiner Statistik, Analyse und im Pass</label>
       <div class="fld" id="sessTradesBox"><span>Trades dieser Session</span><div class="mini-list" id="sessTrades"></div></div>
       <div class="fld"><span>Fotos</span><div class="ph-drop" data-owner-box id="sessPhotos"></div></div>
     </div>
@@ -6514,6 +6534,7 @@ const DEFAULTS = {
   prop: { on: true, maxDD: 2000, dailyLoss: 1000, target: 3000 },
   ticket: { type: 'market', slPts: 10, tpR: 2, riskMode: 'money', risk: 500, qtyMode: 'risk', qty: 1, setup: '', note: '', price: '', tp1R: 0, tp1Pct: 50, beR: 0, trail: 0 },
   replay: { speed: 4, unit: 'base', pauseOnFill: true },
+  sound: { fill: true, vol: 70 },
   statsFilter: 'all',
   aFilter: 'all',
   jf: { sym: '', strat: '', res: '', sess: '' },
@@ -6597,6 +6618,10 @@ const App = {
     return j.exitT <= this.nowT();
   },
   visibleJournal() { return this.journal.filter((j) => this.seen(j)); },
+  /* Von Claude gehandelte Sessions: bleiben im Journal, zählen aber nicht in deiner Statistik/Analyse/Pass */
+  claudeReplays() { return new Set((this.sessions || []).filter((s) => s && s.byClaude && s.replayId != null).map((s) => s.replayId)); },
+  isClaude(j) { return !!(j && (j.byClaude || this.claudeReplays().has(j.replay))); },
+  ownJournal() { const c = this.claudeReplays(); return this.visibleJournal().filter((j) => !j.byClaude && !c.has(j.replay)); },
   visibleDrawings() {
     if (!this.replay.active) return this.drawings;
     const tNow = this.nowT(), blind = this.replay.blind, rid = this.replay.id;
@@ -6922,7 +6947,7 @@ const App = {
   handleEvents(ev) {
     for (const e of ev) {
       const o = e.o;
-      if (e.type === 'fill') { this.setStatus((o.side > 0 ? 'Long' : 'Short') + ' gefüllt @ ' + this.fmtP(o.entryPrice)); this.autoPhoto(o, 'auto-entry'); }
+      if (e.type === 'fill') { Sfx.fill(o.side); this.setStatus((o.side > 0 ? 'Long' : 'Short') + ' gefüllt @ ' + this.fmtP(o.entryPrice)); this.autoPhoto(o, 'auto-entry'); }
       if (e.type === 'partial') this.setStatus('TP1: ' + this.fmtQ(e.p.qty) + ' geschlossen @ ' + this.fmtP(e.p.price) + ' (' + this.fmtMoney(e.p.pnl, true) + ')');
       if (e.type === 'be') this.setStatus('Stop auf Einstand nachgezogen.');
       if (e.type === 'exit') {
@@ -7030,7 +7055,7 @@ const App = {
     if (boxes.length) Object.assign(extra, { rulesTotal: boxes.length, rulesChecked: boxes.filter((c) => c.checked).length, rulesOk: boxes.every((c) => c.checked) });
     const o = this.engine.place(Object.assign({ side, type: b.type, price: b.price, qty: b.qty, sl: b.sl, tp: b.tp, setup: T.setup, note: T.note, mgmt: this.mgmt() }, extra), this.base[this.cursor], this.cursor);
     o.slInit = o.sl;
-    if (b.type === 'market') { this.setStatus((side > 0 ? 'Long' : 'Short') + ' ' + this.fmtQ(o.qty) + ' @ ' + this.fmtP(o.entryPrice) + (o.risk ? ' · Risiko ' + this.fmtMoney(o.risk) : '')); this.autoPhoto(o, 'auto-entry'); }
+    if (b.type === 'market') { Sfx.fill(side); this.setStatus((side > 0 ? 'Long' : 'Short') + ' ' + this.fmtQ(o.qty) + ' @ ' + this.fmtP(o.entryPrice) + (o.risk ? ' · Risiko ' + this.fmtMoney(o.risk) : '')); this.autoPhoto(o, 'auto-entry'); }
     else this.setStatus((side > 0 ? 'Buy ' : 'Sell ') + (b.type === 'limit' ? 'Limit' : 'Stop') + ' ' + this.fmtQ(o.qty) + ' @ ' + this.fmtP(o.price) + ' platziert');
     this.updatePanels(); this.requestRender();
     return o;
@@ -8317,6 +8342,34 @@ Object.assign(App, {
     id: 's1', name: 'Beispiel: VWAP-Rückeroberung', desc: 'Rückeroberung des Session-VWAP nach einem Fehlausbruch nach unten.',
     rules: 'Kurs war unter dem VWAP und schließt wieder darüber\nDelta der Signalkerze positiv\nStop unter das Tief der Signalkerze\nZiel: ±1σ-Band oder 2R\nNur 15:30–18:00 Uhr (NY-Eröffnung)'
   }],
+  /* Getestete Strategien aus dem Claude-Backtest (11.12.2026, 1-Min-Daten 2020–2026, Kosten abgezogen).
+     Werden einmalig ergänzt; gelöschte kommen nicht wieder (Merker elr.presets). */
+  presetStrategies: () => [{
+    id: 'bt-gapfill', name: 'Gap-Fill (getestet)',
+    desc: 'Eröffnungslücke Richtung Vortagesschluss schließen. Backtest 2020–2026: NAS100 913 Trades, Winrate 52,8 %, Ø +0,04 R, PF 1,10, Max-DD −24,7 R (2020–23 und 2024–26 positiv). US500: 1007 Trades, Winrate 51,5 %, Ø +0,03 R, PF 1,07, Max-DD −12 R.',
+    rules: 'Lücke zwischen Vortagesschluss (16:00 NY) und Eröffnung 9:30 NY zwischen 0,15 % und 0,8 %\nEinstieg zur Eröffnung 9:30 NY (15:30 dt. Zeit) GEGEN die Lücke\nZiel = Vortagesschluss\nStop = eine Lückengröße über/unter dem Eröffnungskurs (1R = Lücke)\nSpätestens 12:00 NY (18:00 dt.) raus, wenn weder Ziel noch Stop\nMax. 1 Trade pro Tag'
+  }, {
+    id: 'bt-ib', name: 'Initial-Balance-Ausbruch (getestet)',
+    desc: 'Ausbruch aus der ersten Handelsstunde. Backtest 2020–2026: US500 1541 Trades, Winrate 42,4 %, Ø +0,06 R, PF 1,11, Max-DD −36,9 R (2020–23 und 2024–26 positiv). NAS100 schwächer: Winrate 43,5 %, Ø +0,02 R, 2024–26 negativ.',
+    rules: 'Initial Balance = Hoch und Tief von 9:30–10:30 NY (15:30–16:30 dt.)\nEinstieg nach dem ersten 1-Min-Schlusskurs außerhalb der IB (nur bis 13:00 NY / 19:00 dt.)\nRichtung = Ausbruchsrichtung\nStop = Mitte der IB\nZiel = 2R\nSonst Ausstieg 15:59 NY\nMax. 1 Trade pro Tag'
+  }, {
+    id: 'bt-orb15', name: 'ORB 15 Min – Stop Mitte, 2R (getestet)',
+    desc: 'Opening-Range-Breakout der ersten 15 Minuten. Backtest 2020–2026: NAS100 1716 Trades, Winrate 36,1 %, Ø +0,02 R, PF 1,03, Max-DD −49 R (2020–23 und 2024–26 positiv). US500 ähnlich (Winrate 35,9 %, Ø +0,03 R), dort 2020–23 leicht negativ.',
+    rules: 'Opening Range = Hoch und Tief von 9:30–9:45 NY (15:30–15:45 dt.)\nEinstieg nach dem ersten 1-Min-Schlusskurs außerhalb der Range (nur bis 12:00 NY / 18:00 dt.)\nRichtung = Ausbruchsrichtung\nStop = Mitte der Opening Range\nZiel = 2R\nSonst Ausstieg 15:59 NY\nMax. 1 Trade pro Tag'
+  }],
+  addPresetStrategies() {
+    let done = [];
+    try { done = JSON.parse(localStorage.getItem('elr.presets') || '[]'); } catch (e) { done = []; }
+    let added = 0;
+    for (const s of this.presetStrategies()) {
+      if (done.includes(s.id)) continue;
+      if (!this.strategies.some((x) => x.id === s.id || x.name === s.name)) { this.strategies.push(s); added++; }
+      done.push(s.id);
+    }
+    try { localStorage.setItem('elr.presets', JSON.stringify(done)); } catch (e) { /* egal */ }
+    if (added) this.saveStrategies();
+    return added;
+  },
   saveSessions() { return Store.save('sessions', this.sessions); },
   saveStrategies() { const p = Store.save('strategies', this.strategies); this.renderStratSelects(); return p; },
   renderStratSelects() {
@@ -8385,7 +8438,7 @@ Object.assign(App, {
     f.result.value = e.result || 'auto';
     $$('#sessDisc input').forEach((r) => { r.checked = +r.value === (e.discipline || 0); });
     $('#sessMistakes').innerHTML = MISTAKES.map((m, i) => '<label class="chip"><input type="checkbox" value="' + esc(m) + '" id="mk' + i + '"' + ((e.mistakes || []).includes(m) ? ' checked' : '') + '><span>' + esc(m) + '</span></label>').join('');
-    f.good.value = e.good || ''; f.bad.value = e.bad || ''; f.note.value = e.note || '';
+    f.good.value = e.good || ''; f.bad.value = e.bad || ''; f.note.value = e.note || ''; f.byClaude.checked = !!e.byClaude;
     const tr = e.replayId ? this.journal.filter((j) => j.replay === e.replayId) : [];
     $('#sessTradesBox').hidden = !tr.length;
     $('#sessTrades').innerHTML = tr.map((j) => '<div><span>' + (j.side > 0 ? 'Long' : 'Short') + ' ' + esc(j.setup || '') + ' · ' + this.fmtT(j.entryT, 60) + '</span><span class="' + (j.pnl >= 0 ? 'up' : 'dn') + '">' + this.fmtMoney(j.pnl, true) + ' · ' + this.fmtR(j.r) + '</span></div>').join('');
@@ -8407,7 +8460,7 @@ Object.assign(App, {
     e.result = f.result.value;
     const disc = $$('#sessDisc input').find((r) => r.checked); e.discipline = disc ? +disc.value : 0;
     e.mistakes = $$('#sessMistakes input').filter((c) => c.checked).map((c) => c.value);
-    e.good = f.good.value.trim(); e.bad = f.bad.value.trim(); e.note = f.note.value.trim();
+    e.good = f.good.value.trim(); e.bad = f.bad.value.trim(); e.note = f.note.value.trim(); e.byClaude = f.byClaude.checked || undefined;
     e.updated = Math.floor(Date.now() / 1000);
     if (isNew) this.sessions.push(e);
     this.saveSessions(); closeModal('#sessModal');
@@ -8457,7 +8510,7 @@ Object.assign(App, {
       const date = running && e.blind ? 'Datum verborgen' : e.realDay || this.fmtDate(e.from || e.created);
       const ph = thumbs.get('sess:' + e.id);
       return '<article class="sess" data-id="' + esc(e.id) + '" tabindex="0"><div class="sess-top"><span class="sess-res ' + cls + '">' + esc(res) + '</span>' +
-        '<span class="sess-date">' + esc(date) + '</span><span class="sess-sym">' + esc(e.sym || '') + '</span></div>' +
+        '<span class="sess-date">' + esc(date) + '</span><span class="sess-sym">' + esc(e.sym || '') + '</span>' + (e.byClaude ? '<span class="tag">von Claude</span>' : '') + '</div>' +
         '<div class="sess-strat">' + esc(e.strategy || '(ohne Strategie)') + '</div>' +
         '<div class="sess-nums"><span class="num ' + (cls === 'run' ? '' : cls) + '">' + (e.net != null ? this.fmtMoney(e.net, true) : '–') + '</span><span class="num">' + (e.r != null ? this.fmtR(e.r) : '–') + '</span><span>' + (e.trades != null ? e.trades + ' Trades' : '') + '</span>' +
         '<span class="disc" title="Disziplin ' + (e.discipline || 0) + '/5">' + dots + '</span></div>' +
@@ -9157,8 +9210,8 @@ Object.assign(App, {
       bk.innerHTML = '<b>Zeit für eine Sicherung.</b> ' + (this.journal.length - (b.n || 0)) + ' neue Trades seit ' + (b.t ? 'der letzten Sicherung am ' + this.fmtDate(b.t / 1000) : 'Beginn') + '. Deine Daten liegen nur in diesem Browser. <button type="button" class="linkbtn" id="stBackupBtn" style="color:var(--accent)">Jetzt sichern</button>';
     }
     const body = $('#stBody');
-    const J = this.visibleJournal().filter((j) => j.status === 'closed' || j.status == null);
-    const sessions = this.sessions.slice().sort((a, b) => (b.created || 0) - (a.created || 0));
+    const J = this.ownJournal().filter((j) => j.status === 'closed' || j.status == null);
+    const sessions = this.sessions.filter((s) => !s.byClaude).slice().sort((a, b) => (b.created || 0) - (a.created || 0));
     $('#stSub').textContent = J.length ? J.length + ' Trades in ' + sessions.length + ' Sessions' + (this.isBlind() ? ' · laufende Blind-Session ausgeblendet' : '') : 'Dein Backtesting auf einen Blick.';
     if (!J.length && !sessions.length) { body.innerHTML = this.startGuide(); return; }
     const s = Core.stats(J, this.settings.account.start);
@@ -9482,7 +9535,7 @@ Object.assign(App, {
     const T = this.settings.ticket;
     return Object.assign({ tz: this.settings.tz, riskTarget: T.riskMode === 'money' && +T.risk > 0 ? +T.risk : null, hideWeekdayReplay: this.isBlind() ? this.replay.id : null }, extra || {});
   },
-  analysisBase() { return this.visibleJournal().filter((j) => j.status === 'closed' || j.status == null); },
+  analysisBase() { return this.ownJournal().filter((j) => j.status === 'closed' || j.status == null); },
   /* Filter: alle / strat:<Name> / last:<N> (letzte N Sessions nach Zeit) */
   analysisList(f) {
     const J = this.analysisBase();
@@ -10734,7 +10787,7 @@ const Pass = {
   refresh() {
     this.state();
     const hw = this.loc().hw;
-    const c = PassCore.calc(App.journal, App.sessions, App.strategies, { dayKey: this.dayKey() });
+    const c = PassCore.calc(App.journal.filter((j) => !App.isClaude(j)), (App.sessions || []).filter((s) => !s.byClaude), App.strategies, { dayKey: this.dayKey() });
     c.legacy = Math.max(0, hw - c.total); /* Bestand aus inzwischen gelöschten Daten */
     if (c.total < hw) { c.total = hw; c.level = PassCore.levelOf(hw); c.from = PassCore.need(c.level); c.to = c.level >= PassCore.LEVEL_MAX ? null : PassCore.need(c.level + 1); }
     this.last = c;
@@ -11121,7 +11174,7 @@ const Shop = {
   /* Sessions mit Payout-Stand. Die laufende Session bleibt außen vor (Blind-Modus). */
   data() {
     const running = new Set((App.sessions || []).filter((s) => s && s.replayId != null && App.isRunning(s)).map((s) => s.replayId));
-    const rows = ShopCore.plan(App.journal || [], App.propCfg(), this.state().claims, {
+    const rows = ShopCore.plan((App.journal || []).filter((j) => !App.isClaude(j)), App.propCfg(), this.state().claims, {
       Core, sess: App.sess, activeId: App.replay && App.replay.active ? App.replay.id : null, runningIds: running, fmt: (v) => App.fmtMoney(v)
     });
     return { rows, on: !!App.settings.prop.on, cfg: App.propCfg() };
@@ -12985,7 +13038,8 @@ V.copilot = el => {
     const j = await J.getJSON('globe.json', 1);
     const n = j.d.length / 3, P = new Float32Array(n * 3), C = new Uint16Array(n);
     for (let i = 0; i < n; i++) { const la = j.d[i * 3] / 10 * Math.PI / 180, lo = j.d[i * 3 + 1] / 10 * Math.PI / 180; P[i * 3] = Math.cos(la) * Math.sin(lo); P[i * 3 + 1] = Math.sin(la); P[i * 3 + 2] = Math.cos(la) * Math.cos(lo); C[i] = j.d[i * 3 + 2]; }
-    GLOBE = { P, C, ids: j.ids, n };
+    const H = new Uint8Array(n); for (let i = 0; i < n; i++) H[i] = ((Math.imul(i + 1, 2654435761) >>> 0) / 4294967296) * 255;
+    GLOBE = { P, C, H, ids: j.ids, n };
     return GLOBE;
   };
   const SEVC = { krit: [255, 77, 94], beob: [255, 184, 77], ruhig: [86, 214, 190] };
@@ -13001,22 +13055,44 @@ V.copilot = el => {
     const cv = document.createElement('canvas'); cv.className = 'nh-cv'; host.prepend(cv);
     const ctx = cv.getContext('2d');
     const st = { lon0: 10 * Math.PI / 180, lat0: 22 * Math.PI / 180, vlon: 0, zoom: 1, spots: [], hiIso: {}, sel: null, hover: null, auto: true, last: 0, anim: null, W: 0, H: 0, dpr: 1, R: 0, cx: 0, cy: 0, run: true, vis: true, t0: performance.now() };
-    let data = null, raf = 0, stars = [], sun = sunDir(), sunT = 0;
+    let data = null, raf = 0, sun = sunDir(), sunT = 0;
     const lowPower = (navigator.hardwareConcurrency || 8) <= 4 || matchMedia('(pointer:coarse)').matches;
     globeData().then(d => { data = d; recolor(); }).catch(() => { host.classList.add('nh-nodata'); });
 
+    /* Sternenhimmel einmal pro Größe in ein Bild malen (Milchstraße + bunte Sterne), pro Bild funkeln nur wenige */
+    let starCv = null, twinkle = [];
+    const buildStars = (w, h) => {
+      starCv = document.createElement('canvas'); starCv.width = Math.round(w * st.dpr); starCv.height = Math.round(h * st.dpr);
+      const c = starCv.getContext('2d'); c.scale(st.dpr, st.dpr);
+      let sd = 1337; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+      c.save(); c.translate(w * .5, h * .5); c.rotate(-.45);
+      for (const [off, hgt, col, al] of [[0, .34, '140,120,255', .085], [h * .04, .18, '110,160,255', .07], [-h * .05, .1, '255,170,210', .04]]) {
+        const g = c.createLinearGradient(0, off - h * hgt, 0, off + h * hgt); g.addColorStop(0, `rgba(${col},0)`); g.addColorStop(.5, `rgba(${col},${al})`); g.addColorStop(1, `rgba(${col},0)`);
+        c.fillStyle = g; c.fillRect(-w, off - h * hgt, w * 2, h * hgt * 2);
+      }
+      c.restore();
+      const TINT = [[225, 235, 255], [255, 238, 215], [190, 210, 255], [255, 205, 190]];
+      const n = Math.round(w * h / 2000); twinkle = [];
+      for (let i = 0; i < n; i++) {
+        const x = rnd() * w, y = rnd() * h, big = rnd() ** 4, r = big * 1.6 + .3, col = TINT[Math.floor(rnd() * 4)];
+        // mehr Sterne im Band der Milchstraße
+        c.fillStyle = `rgba(${col},${.35 + rnd() * .5})`; c.beginPath(); c.arc(x, y, r, 0, 6.283); c.fill();
+        if (big > .5) { const g = c.createRadialGradient(x, y, 0, x, y, r * 5); g.addColorStop(0, `rgba(${col},.35)`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.fillRect(x - r * 5, y - r * 5, r * 10, r * 10); }
+        if (i % 9 === 0) twinkle.push({ x, y, r: r + .4, col, p: rnd() * 6.28, s: .6 + rnd() * 1.6 });
+      }
+    };
     const resize = () => {
       const r = host.getBoundingClientRect(); if (!r.width) return;
       st.dpr = Math.min(window.devicePixelRatio || 1, lowPower ? 1.5 : 2); st.W = r.width; st.H = r.height;
       cv.width = Math.round(r.width * st.dpr); cv.height = Math.round(r.height * st.dpr); cv.style.width = r.width + 'px'; cv.style.height = r.height + 'px';
       // Planet rechts neben die Text-Tafel setzen, damit nichts übereinanderliegt (nur wenn die Tafel über dem Bild schwebt)
+      // etwas kleiner als früher, damit Mond, Umlaufbahnen und Atmosphäre im Bild Platz haben
       const ov = opt.overlay && opt.overlay(), side = ov && getComputedStyle(ov).position === 'absolute';
       if (side) {
         const xo = ov.getBoundingClientRect().right - r.left + 16, avail = Math.max(r.width * .4, r.width - xo);
-        st.R0 = Math.max(120, Math.min(r.height * 0.43, avail * 0.47)); st.cx = r.width - avail / 2; st.cy = r.height * 0.47;
-      } else { st.R0 = Math.min(r.width, r.height) * 0.42; st.cx = r.width / 2; st.cy = r.height / 2; }
-      let s = 1337; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-      stars = Array.from({ length: Math.round(r.width * r.height / 2600) }, () => ({ x: rnd() * r.width, y: rnd() * r.height, r: rnd() ** 3 * 1.5 + .25, p: rnd() * 6.28, s: .5 + rnd() * 1.5 }));
+        st.R0 = Math.max(110, Math.min(r.height * 0.37, avail * 0.385)); st.cx = r.width - avail / 2; st.cy = r.height * 0.5;
+      } else { st.R0 = Math.min(r.width, r.height) * 0.35; st.cx = r.width / 2; st.cy = r.height / 2; }
+      buildStars(r.width, r.height);
     };
     const ro = new ResizeObserver(resize); ro.observe(host); resize();
     const io = new IntersectionObserver(es => { st.vis = es[0].isIntersecting; if (st.vis) loop(); }); io.observe(host);
@@ -13037,28 +13113,44 @@ V.copilot = el => {
     const scr = (v, r = 1) => [st.cx + v[0] * st.R * r, st.cy - v[1] * st.R * r];
     const hidden = (v, r = 1) => v[2] < 0 && Math.hypot(v[0] * r, v[1] * r) < 1;
 
-    const BUCK = 10;
+    const BUCK = 10, NSEV = 5; // 0 Land, 1 ruhig, 2 beobachten, 3 kritisch, 4 Dämmerung (warmer Saum an der Tag/Nacht-Grenze)
+    const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+    const NIGHT_C = [30, 52, 118], DAY_C = [175, 232, 255], TWI_C = [255, 150, 105];
     function drawDots(t) {
-      const { P } = data, n = data.n, cl = Math.cos(st.lon0), sl = Math.sin(st.lon0), cp = Math.cos(st.lat0), sp = Math.sin(st.lat0);
+      const { P, H } = data, n = data.n, cl = Math.cos(st.lon0), sl = Math.sin(st.lon0), cp = Math.cos(st.lat0), sp = Math.sin(st.lat0);
       const sv = rot(sun[0], sun[1], sun[2]);
-      const R = st.R, cx = st.cx, cy = st.cy, base = Math.max(1.05, R / 190); // Canvas ist schon mit dpr skaliert (setTransform) – hier in CSS-Pixeln rechnen
-      const buckets = Array.from({ length: 4 * BUCK }, () => []);
+      const R = st.R, cx = st.cx, cy = st.cy, base = Math.max(1.25, R / 150); // Canvas ist schon mit dpr skaliert (setTransform) – hier in CSS-Pixeln rechnen
+      const buckets = Array.from({ length: NSEV * BUCK }, () => []), lights = [];
       for (let i = 0; i < n; i++) {
         const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2];
         const x1 = x * cl - z * sl, z1 = x * sl + z * cl, y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp;
         if (z2 < 0.02) continue;
-        const day = x1 * sv[0] + y2 * sv[1] + z2 * sv[2];
-        const lum = Math.min(1, .46 + Math.max(0, day) * .54 + (1 - z2) * .1);
-        const k = (dotSev ? dotSev[i] : 0) * BUCK + Math.min(BUCK - 1, Math.floor(lum * BUCK));
-        const b = buckets[k]; b.push(cx + x1 * R, cy - y2 * R, base * (.55 + z2 * .55));
+        const day = x1 * sv[0] + y2 * sv[1] + z2 * sv[2], sev = dotSev ? dotSev[i] : 0;
+        let k, lum = Math.min(1, .42 + Math.max(0, day) * .58 + (1 - z2) * .12);
+        if (sev) k = sev * BUCK + Math.min(BUCK - 1, Math.floor(lum * BUCK));
+        else if (day > -.03 && day < .2) k = 4 * BUCK + Math.min(BUCK - 1, Math.floor((1 - Math.abs(day - .08) / .13) * BUCK)); // Dämmerungs-Saum
+        else k = Math.min(BUCK - 1, Math.floor(lum * BUCK));
+        buckets[k].push(cx + x1 * R, cy - y2 * R, base * (.55 + z2 * .6));
+        if (day < -.06 && H[i] < (lowPower ? 13 : 26)) lights.push(cx + x1 * R, cy - y2 * R, Math.min(1, -day * 2.4) * z2, i, H[i]);
       }
-      const COL = [[150, 190, 255], SEVC.ruhig, SEVC.beob, SEVC.krit];
-      for (let s = 0; s < 4; s++) for (let l = 0; l < BUCK; l++) {
+      const COL = [null, SEVC.ruhig, SEVC.beob, SEVC.krit, TWI_C];
+      for (let s = 0; s < NSEV; s++) for (let l = 0; l < BUCK; l++) {
         const b = buckets[s * BUCK + l]; if (!b.length) continue;
-        const lum = (l + .5) / BUCK, c = COL[s];
-        const pulse = s === 3 ? .85 + .15 * Math.sin(t / 380) : 1;
-        ctx.fillStyle = s ? rgba(c, Math.min(1, (.22 + lum * .5) * pulse)) : `rgba(${Math.round(c[0] * lum + 40 * (1 - lum))},${Math.round(c[1] * lum + 60 * (1 - lum))},${Math.round(c[2] * lum + 120 * (1 - lum))},${.38 + lum * .6})`;
+        const lum = (l + .5) / BUCK;
+        if (s === 0) { const c = mix(NIGHT_C, DAY_C, lum); ctx.fillStyle = `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${.42 + lum * .58})`; }
+        else if (s === 4) ctx.fillStyle = rgba(TWI_C, .25 + lum * .6);
+        else { const pulse = s === 3 ? .85 + .15 * Math.sin(t / 380) : 1; ctx.fillStyle = rgba(COL[s], Math.min(1, (.3 + lum * .55) * pulse)); }
         for (let i = 0; i < b.length; i += 3) { const r = b[i + 2]; ctx.fillRect(b[i] - r / 2, b[i + 1] - r / 2, r, r); }
+      }
+      // Nachtseite: Lichter der Städte (zufällige Auswahl der Landpunkte, funkelnd)
+      if (lights.length) {
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < lights.length; i += 5) {
+          const tw = .55 + .45 * Math.sin(t / 620 + lights[i + 3] * 1.7), a = lights[i + 2] * tw, big = lights[i + 4] < 5;
+          ctx.fillStyle = `rgba(255,196,110,${a * .9})`; const r = base * (big ? 1.5 : 1); ctx.fillRect(lights[i] - r / 2, lights[i + 1] - r / 2, r, r);
+          if (big) { ctx.fillStyle = `rgba(255,150,60,${a * .16})`; const q = base * 5; ctx.fillRect(lights[i] - q / 2, lights[i + 1] - q / 2, q, q); }
+        }
+        ctx.globalCompositeOperation = 'source-over';
       }
     }
 
@@ -13069,6 +13161,42 @@ V.copilot = el => {
     exchOpen(); const exT = setInterval(exchOpen, 60000);
     const slerp = (a, b, t) => { const d = Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))); if (d < 1e-4) return a; const s = Math.sin(d), u = Math.sin((1 - t) * d) / s, w = Math.sin(t * d) / s; return [a[0] * u + b[0] * w, a[1] * u + b[1] * w, a[2] * u + b[2] * w]; };
 
+    /* Bahnen: zwei dünne Umlaufbahnen mit Satelliten (Datenströme). Alles im Blickfeld, unabhängig von der Drehung des Planeten. */
+    const ORB = [{ r: 1.13, tilt: 1.05, rot: -.5, sats: [0, 2.1, 4.2], sp: .00032, col: [120, 190, 255] }, { r: 1.2, tilt: .62, rot: .9, sats: [1.3, 4.6], sp: -.00022, col: [190, 150, 255] }];
+    const orbPt = (o, a) => { const x = o.r * Math.cos(a), y = o.r * Math.sin(a) * Math.cos(o.tilt), z = o.r * Math.sin(a) * Math.sin(o.tilt), c = Math.cos(o.rot), s = Math.sin(o.rot); return [x * c - y * s, x * s + y * c, z]; };
+    const glow = (x, y, r, col, a) => { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, rgba(col, a)); g.addColorStop(1, rgba(col, 0)); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); };
+    function drawOrbits(front, t) {
+      const R = st.R, cx = st.cx, cy = st.cy;
+      ctx.globalCompositeOperation = 'lighter';
+      for (const o of ORB) {
+        ctx.lineWidth = 1; ctx.strokeStyle = rgba(o.col, front ? .2 : .1); ctx.beginPath(); let pen = false;
+        for (let k = 0; k <= 96; k++) { const v = orbPt(o, k / 96 * 6.2832), fr = v[2] >= 0; if (fr !== front) { pen = false; continue; } const px = cx + v[0] * R, py = cy - v[1] * R; pen ? ctx.lineTo(px, py) : ctx.moveTo(px, py); pen = true; }
+        ctx.stroke();
+        for (const s0 of o.sats) { const a = s0 + t * o.sp * 6.2832 * 1.4, v = orbPt(o, a); if ((v[2] >= 0) !== front) continue; const px = cx + v[0] * R, py = cy - v[1] * R;
+          for (let q = 1; q <= 7; q++) { const v2 = orbPt(o, a - q * .035 * Math.sign(o.sp)); ctx.fillStyle = rgba(o.col, .3 * (1 - q / 8)); ctx.fillRect(cx + v2[0] * R - 1, cy - v2[1] * R - 1, 2, 2); }
+          glow(px, py, 9, o.col, .5); ctx.fillStyle = '#fff'; ctx.fillRect(px - 1.2, py - 1.2, 2.4, 2.4); }
+      }
+      ctx.globalCompositeOperation = 'source-over';
+    }
+    /* Datenbögen: von den heißesten Brennpunkten zur Wall Street, mit laufendem Lichtpuls */
+    function drawArcs(t) {
+      const R = st.R, cx = st.cx, cy = st.cy, top = st.spots.filter(s => s.sev !== 'ruhig').sort((a, b) => b.n - a.n).slice(0, lowPower ? 3 : 7);
+      ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+      top.forEach((s, ix) => {
+        const A = ll(s.lat, s.lon); if (Math.abs(A[0] - NY[0]) + Math.abs(A[1] - NY[1]) + Math.abs(A[2] - NY[2]) < .05) return;
+        const col = SEVC[s.sev], N = 36, pts = [], dist = Math.acos(Math.max(-1, Math.min(1, A[0] * NY[0] + A[1] * NY[1] + A[2] * NY[2])));
+        for (let k = 0; k <= N; k++) { const u = k / N, v = slerp(A, NY, u), h = 1 + Math.sin(u * Math.PI) * (.1 + dist * .22), rv = rot(v[0] * h, v[1] * h, v[2] * h); pts.push(rv); }
+        const vis = q => q[2] > 0 || Math.hypot(q[0], q[1]) > 1;
+        ctx.strokeStyle = rgba(col, .26); ctx.lineWidth = 1.1; ctx.beginPath(); let pen = false;
+        for (const q of pts) { if (!vis(q)) { pen = false; continue; } const px = cx + q[0] * R, py = cy - q[1] * R; pen ? ctx.lineTo(px, py) : ctx.moveTo(px, py); pen = true; }
+        ctx.stroke();
+        const ph = ((t / 3200) + ix * .19) % 1, head = Math.floor(ph * N);
+        for (let k = Math.max(0, head - 9); k <= head; k++) { const q = pts[k]; if (!q || !vis(q)) continue; const f = 1 - (head - k) / 10, px = cx + q[0] * R, py = cy - q[1] * R; ctx.fillStyle = rgba(col, .85 * f); const z = 1 + f * 1.4; ctx.fillRect(px - z / 2, py - z / 2, z, z); if (k === head) glow(px, py, 7, col, .7); }
+      });
+      ctx.globalCompositeOperation = 'source-over'; ctx.lineCap = 'butt';
+    }
+
+    let shoot = null;
     function frame(t) {
       const W = st.W, H = st.H; if (!W) return;
       ctx.setTransform(st.dpr, 0, 0, st.dpr, 0, 0); ctx.clearRect(0, 0, W, H);
@@ -13077,47 +13205,77 @@ V.copilot = el => {
       const dt = Math.min(64, t - (st.prev || t)); st.prev = t;
       if (st.anim) { const p = Math.min(1, (t - st.anim.t0) / 1300), e = 1 - Math.pow(1 - p, 3); st.lon0 = st.anim.a0 + (st.anim.a1 - st.anim.a0) * e; st.lat0 = st.anim.b0 + (st.anim.b1 - st.anim.b0) * e; if (p >= 1) st.anim = null; }
       else if (!st.drag) { if (Math.abs(st.vlon) > 1e-5) { st.lon0 += st.vlon * dt; st.vlon *= .94; } else if (st.auto && t - st.last > 3500) st.lon0 += dt * 0.000045; }
-      const zt = st.zoomT || 1; st.zoom += (zt - st.zoom) * .12; st.R = st.R0 * st.zoom;
-      const R = st.R, cx = st.cx, cy = st.cy;
+      // Einflug beim Öffnen: langsam von nah auf Normalgröße
+      const intro = Math.min(1, (t - st.t0) / 2600); if (st.zoom === 1 && !st.introDone) { st.zoom = 1.55; st.introDone = true; }
+      const zt = st.zoomT || 1; st.zoom += (zt - st.zoom) * (intro < 1 ? .035 : .12); st.R = st.R0 * st.zoom;
+      const R = st.R, cx = st.cx, cy = st.cy, sv = rot(sun[0], sun[1], sun[2]);
 
-      // Sterne
-      for (const s of stars) { const a = .35 + .45 * Math.sin(t / 900 * s.s + s.p); ctx.fillStyle = `rgba(220,230,255,${a})`; ctx.fillRect(s.x, s.y, s.r, s.r); }
-      // Nebel
-      let g = ctx.createRadialGradient(cx - R * 1.4, cy - R * .9, 0, cx - R * 1.4, cy - R * .9, R * 1.6); g.addColorStop(0, 'rgba(111,141,255,.12)'); g.addColorStop(1, 'rgba(111,141,255,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-      g = ctx.createRadialGradient(cx + R * 1.1, cy + R * .8, 0, cx + R * 1.1, cy + R * .8, R * 1.3); g.addColorStop(0, 'rgba(180,90,255,.08)'); g.addColorStop(1, 'rgba(180,90,255,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      // Sternenhimmel (Bild) + funkelnde Sterne + Sternschnuppe
+      if (starCv) ctx.drawImage(starCv, 0, 0, W, H);
+      for (const s of twinkle) { const a = .25 + .75 * Math.abs(Math.sin(t / 1100 * s.s + s.p)); ctx.fillStyle = `rgba(${s.col},${a * .85})`; ctx.fillRect(s.x - s.r / 2, s.y - s.r / 2, s.r, s.r); }
+      if (!shoot && !lowPower && Math.random() < .0016) { const y0 = Math.random() * H * .5; shoot = { x: W * (.3 + Math.random() * .7), y: y0, vx: -(.5 + Math.random() * .4), vy: .22 + Math.random() * .2, t0: t }; }
+      if (shoot) { const age = (t - shoot.t0) / 900; if (age > 1) shoot = null; else { const L = 90 * (1 - age * .4), x = shoot.x + shoot.vx * (t - shoot.t0) * .9, y = shoot.y + shoot.vy * (t - shoot.t0) * .9, g = ctx.createLinearGradient(x, y, x - shoot.vx * L, y - shoot.vy * L); g.addColorStop(0, `rgba(255,255,255,${.9 * (1 - age)})`); g.addColorStop(1, 'rgba(160,190,255,0)'); ctx.strokeStyle = g; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - shoot.vx * L, y - shoot.vy * L); ctx.stroke(); } }
+      // Nebel (additiv, sanft)
+      ctx.globalCompositeOperation = 'lighter';
+      glow(cx - R * 1.5, cy - R * .9, R * 1.7, [111, 141, 255], .11); glow(cx + R * 1.2, cy + R * .85, R * 1.4, [180, 90, 255], .08); glow(cx + R * .2, cy - R * 1.3, R * 1.1, [60, 190, 200], .05);
+      ctx.globalCompositeOperation = 'source-over';
 
-      // Atmosphäre
-      g = ctx.createRadialGradient(cx, cy, R * .96, cx, cy, R * 1.22); g.addColorStop(0, 'rgba(90,150,255,.42)'); g.addColorStop(.35, 'rgba(90,150,255,.12)'); g.addColorStop(1, 'rgba(90,150,255,0)');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * 1.22, 0, 6.283); ctx.fill();
+      // Bahnen und Mond hinter dem Planeten
+      drawOrbits(false, t);
+
+      // Atmosphäre außen: zweilagig, auf der Sonnenseite wärmer und heller
+      const dayFace = Math.max(0, sv[2] * .5 + .5);
+      ctx.globalCompositeOperation = 'lighter';
+      let g = ctx.createRadialGradient(cx, cy, R * .95, cx, cy, R * 1.32); g.addColorStop(0, `rgba(80,150,255,${.3 + .12 * dayFace})`); g.addColorStop(.3, 'rgba(70,130,255,.1)'); g.addColorStop(1, 'rgba(70,130,255,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * 1.32, 0, 6.283); ctx.fill();
+      const sx = cx + sv[0] * R * .62, sy = cy - sv[1] * R * .62; g = ctx.createRadialGradient(sx, sy, R * .25, sx, sy, R * 1.45); g.addColorStop(0, `rgba(255,190,140,${.1 * (sv[2] > -.4 ? 1 : .3)})`); g.addColorStop(.6, 'rgba(120,180,255,.06)'); g.addColorStop(1, 'rgba(120,180,255,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * 1.45, 0, 6.283); ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+
       // Kugel (Ozean) mit Licht von der echten Sonnenseite
-      const sv = rot(sun[0], sun[1], sun[2]); const lx = cx + sv[0] * R * .55, ly = cy - sv[1] * R * .55;
-      g = ctx.createRadialGradient(lx, ly, R * .05, cx, cy, R); g.addColorStop(0, sv[2] > -.2 ? '#1b3a78' : '#0d1a3a'); g.addColorStop(.6, '#0a1630'); g.addColorStop(1, '#040915');
+      const lx = cx + sv[0] * R * .5, ly = cy - sv[1] * R * .5;
+      g = ctx.createRadialGradient(lx, ly, R * .04, cx, cy, R * 1.02); g.addColorStop(0, sv[2] > -.2 ? '#2d66c0' : '#10204a'); g.addColorStop(.5, '#0d2250'); g.addColorStop(1, '#03070f');
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.283); ctx.fill();
+      ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.283); ctx.clip();
+      // Sonnenglanz auf dem Meer
+      if (sv[2] > -.1) { const hx = sv[0], hy = sv[1], hz = sv[2] + 1, hl = Math.hypot(hx, hy, hz) || 1, gx = cx + hx / hl * R * .8, gy = cy - hy / hl * R * .8; g = ctx.createRadialGradient(gx, gy, 0, gx, gy, R * .32); g.addColorStop(0, `rgba(190,225,255,${.26 * Math.max(0, sv[2] + .1)})`); g.addColorStop(1, 'rgba(190,225,255,0)'); ctx.fillStyle = g; ctx.fillRect(cx - R, cy - R, R * 2, R * 2); }
       // Gradnetz (dezent)
       ctx.strokeStyle = 'rgba(140,170,255,.07)'; ctx.lineWidth = 1;
       for (let la = -60; la <= 60; la += 30) { ctx.beginPath(); let pen = false; for (let lo = -180; lo <= 180; lo += 6) { const v = rot(...ll(la, lo)); if (v[2] < 0) { pen = false; continue; } const p = scr(v); pen ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); pen = true; } ctx.stroke(); }
+      for (let lo = -180; lo < 180; lo += 30) { ctx.beginPath(); let pen = false; for (let la = -84; la <= 84; la += 6) { const v = rot(...ll(la, lo)); if (v[2] < 0) { pen = false; continue; } const p = scr(v); pen ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); pen = true; } ctx.stroke(); }
+      ctx.restore();
       if (data) drawDots(t);
-      // Randlicht
-      g = ctx.createRadialGradient(cx, cy, R * .82, cx, cy, R); g.addColorStop(0, 'rgba(120,170,255,0)'); g.addColorStop(1, 'rgba(140,190,255,.28)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.283); ctx.fill();
+      // Nachtseite abdunkeln (weich, sitzt über den Punkten) + warmer Saum an der Tag/Nacht-Grenze
+      ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.283); ctx.clip();
+      const ox = cx - sv[0] * R * .95, oy = cy + sv[1] * R * .95; g = ctx.createRadialGradient(ox, oy, R * .1, ox, oy, R * 1.55); g.addColorStop(0, `rgba(2,5,16,${.38 + .16 * (1 - dayFace)})`); g.addColorStop(.55, 'rgba(2,5,16,.12)'); g.addColorStop(1, 'rgba(2,5,16,0)'); ctx.fillStyle = g; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+      ctx.restore();
+      // Randlicht (Fresnel) und feiner heller Rand auf der Sonnenseite
+      g = ctx.createRadialGradient(cx, cy, R * .8, cx, cy, R); g.addColorStop(0, 'rgba(120,170,255,0)'); g.addColorStop(1, 'rgba(140,195,255,.34)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.283); ctx.fill();
+      const lg = ctx.createLinearGradient(cx + sv[0] * R, cy - sv[1] * R, cx - sv[0] * R, cy + sv[1] * R); lg.addColorStop(0, 'rgba(190,225,255,.75)'); lg.addColorStop(.5, 'rgba(140,190,255,.15)'); lg.addColorStop(1, 'rgba(120,170,255,0)'); ctx.strokeStyle = lg; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(cx, cy, R - .5, 0, 6.283); ctx.stroke();
 
-      // Börsenplätze: grün = geöffnet, grau = geschlossen
+      if (st.spots.length) drawArcs(t);
+
+      // Börsenplätze: grün = geöffnet, grau = geschlossen; offene mit Wellen
       st.exHits = [];
       for (const x of EXCH) { const v = rot(...x.v); if (v[2] < .05) continue; const p = scr(v); const s = 4.2;
-        if (x.open) { const gg = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], 13); gg.addColorStop(0, 'rgba(80,230,160,.55)'); gg.addColorStop(1, 'rgba(80,230,160,0)'); ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(p[0], p[1], 13, 0, 6.283); ctx.fill(); }
+        if (x.open) { ctx.globalCompositeOperation = 'lighter'; glow(p[0], p[1], 15, [80, 230, 160], .55); const ph = (t / 2400 + x.v[0]) % 1; ctx.strokeStyle = `rgba(80,230,160,${(1 - ph) * .45 * v[2]})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(p[0], p[1], 4 + ph * 16, (4 + ph * 16) * Math.max(.3, v[2]), 0, 0, 6.283); ctx.stroke(); ctx.globalCompositeOperation = 'source-over'; }
         ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(Math.PI / 4); ctx.fillStyle = x.open ? '#50e6a0' : 'rgba(170,185,220,.55)'; ctx.strokeStyle = 'rgba(5,10,25,.8)'; ctx.lineWidth = 1; ctx.fillRect(-s / 2, -s / 2, s, s); ctx.strokeRect(-s / 2, -s / 2, s, s); ctx.restore();
         st.exHits.push({ x: p[0], y: p[1], e: x }); }
-      // Brennpunkte: Lichtsäulen + Puls
+      // Brennpunkte: Lichtsäulen + Puls (additiv, damit sie leuchten)
       const hits2 = []; const mx = Math.max(1, ...st.spots.map(s => s.n));
       for (const s of st.spots) {
         const v = rot(...ll(s.lat, s.lon)); if (v[2] < .04) continue;
         const col = SEVC[s.sev], p = scr(v), hgt = .03 + .1 * Math.sqrt(s.n / mx), top = scr(v, 1 + hgt), sel = st.sel === s.key, hov = st.hover === s.key, big = s.sev !== 'ruhig';
-        if (big || sel) { const gl = ctx.createLinearGradient(p[0], p[1], top[0], top[1]); gl.addColorStop(0, rgba(col, .9)); gl.addColorStop(1, rgba(col, 0)); ctx.strokeStyle = gl; ctx.lineWidth = sel || hov ? 2.4 : 1.6; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(top[0], top[1]); ctx.stroke(); }
-        if (s.sev === 'krit' || sel) { const ph = ((t / 2200) + s.lat * .01) % 1; ctx.strokeStyle = rgba(col, (1 - ph) * .55 * v[2]); ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(p[0], p[1], 3 + ph * 12, (3 + ph * 12) * Math.max(.3, v[2]), 0, 0, 6.283); ctx.stroke(); }
-        const rg = sel ? 12 : big ? 7 : 5, gg = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], rg); gg.addColorStop(0, rgba(col, .9)); gg.addColorStop(1, rgba(col, 0)); ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(p[0], p[1], rg, 0, 6.283); ctx.fill();
-        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p[0], p[1], big ? 1.8 : 1.3, 0, 6.283); ctx.fill();
+        ctx.globalCompositeOperation = 'lighter';
+        if (big || sel) { const gl = ctx.createLinearGradient(p[0], p[1], top[0], top[1]); gl.addColorStop(0, rgba(col, .95)); gl.addColorStop(1, rgba(col, 0)); ctx.strokeStyle = gl; ctx.lineWidth = sel || hov ? 2.6 : 1.7; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(top[0], top[1]); ctx.stroke(); glow(top[0], top[1], sel ? 9 : 6, col, .55); }
+        if (s.sev === 'krit' || sel) { for (let w = 0; w < 2; w++) { const ph = ((t / 2200) + s.lat * .01 + w * .5) % 1; ctx.strokeStyle = rgba(col, (1 - ph) * .55 * v[2]); ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(p[0], p[1], 3 + ph * 14, (3 + ph * 14) * Math.max(.3, v[2]), 0, 0, 6.283); ctx.stroke(); } }
+        glow(p[0], p[1], sel ? 14 : big ? 9 : 5.5, col, .95);
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p[0], p[1], big ? 1.9 : 1.3, 0, 6.283); ctx.fill();
         hits2.push({ s, x: p[0], y: p[1], tx: top[0], ty: top[1], z: v[2] });
       }
       st.hits = hits2;
+      // Mond und Bahnen vor dem Planeten
+      drawOrbits(true, t);
       // Beschriftungen der wichtigsten sichtbaren Brennpunkte
       ctx.font = '600 11.5px Inter, system-ui, sans-serif'; ctx.textBaseline = 'middle';
       const shown = hits2.filter(h => h.z > .45 && (h.s.sev !== 'ruhig' || h.s.key === st.sel)).sort((a, b) => (b.s.key === st.sel) - (a.s.key === st.sel) || b.s.n - a.s.n).slice(0, W > 700 ? 4 : 2); const boxes = [];
@@ -15670,7 +15828,7 @@ const Dash = (() => {
   function data() {
     const S = (typeof J !== 'undefined' && J.S) || {};
     const sess = App.sessions || [], strat = App.strategies || [];
-    const journal = (App.journal || []).filter((t) => t && t.status !== 'open' && isFinite(t.pnl));
+    const journal = (App.journal || []).filter((t) => t && t.status !== 'open' && isFinite(t.pnl) && !App.isClaude(t));
     const created = new Map(sess.map((s) => [s.replayId, s.created]));
     const when = (t) => (t.src === 'desk' ? t.exitT : created.get(t.replay)) || null; // Zeitpunkt, an dem DU gehandelt hast (nicht die Replay-Zeit)
     const notes = S.notes || [], briefs = S.briefings || [], funded = S.funded || [];
@@ -15771,7 +15929,7 @@ const Dash = (() => {
     const tl = '<section class="card dz-feed"><div class="card-h"><h3>Zuletzt gemacht</h3><a href="#journal" data-go="journal">Journal</a></div>' +
       (feed.length ? '<div class="dz-list">' + feed.map((x) => '<button type="button" class="dz-row" data-go="' + x.go + '"><span class="dz-ic dz-' + x.k + '">' + ic(x.k) + '</span><span class="dz-m"><b>' + esc(x.txt) + '</b><small class="' + (x.cls || '') + '">' + esc(x.sub) + '</small></span><time>' + ago(x.t) + '</time></button>').join('') + '</div>'
         : '<p class="hint">Noch nichts passiert – starte eine Backtest-Session oder einen Trade im Handels-Desk. Alles, was du machst, erscheint hier.</p>') + '</section>';
-    return h + '<section class="card dz-today"></section><div class="dz-two">' + act + tl + '</div></section>';
+    return h + '<section class="card dz-today"></section><div class="dz-two">' + act + tl + '</div><section class="card dz-sys" hidden></section></section>';
   }
 
   /* ---------- Heute: Börsenzeiten mit Countdown + wichtige Termine ---------- */
@@ -15826,6 +15984,30 @@ const Dash = (() => {
       evb.insertAdjacentHTML('beforeend', '<div class="dz-nh"><div class="dz-nh-h"><b>Top-Meldungen</b><a class="hint" href="#news" data-nh>Alle News →</a></div>' + top.map((n) => '<a class="dz-nh-i" href="#news" data-nh><i class="dz-nh-d ' + n.sev + '"></i><span>' + esc(n.title) + '</span><small>' + esc(n.src || '') + '</small></a>').join('') + '</div>');
     } catch { }
   }
+  /* ---------- Systemzentrale: Ampel über alle Projekte (Wächter im Repo Visual-Netz-, alle 3 Std.) ---------- */
+  const SYS_URL = 'https://raw.githubusercontent.com/qvw8mrjzby-arch/Visual-Netz-/HEAD/system/status.json';
+  const SYS_W = { ok: 'Alles läuft', warnung: 'Läuft, mit Warnungen', fehler: 'Braucht Aufmerksamkeit', unbekannt: 'Noch nicht geprüft' };
+  let sysCache = null;
+  async function sysCard(root) {
+    const box = root && root.querySelector('.dz-sys'); if (!box) return;
+    try {
+      if (!sysCache || Date.now() - sysCache.at > 10 * 60000) {
+        const r = await fetch(SYS_URL + '?t=' + Math.floor(Date.now() / 600000), { cache: 'no-store' });
+        if (!r.ok) return; sysCache = { at: Date.now(), d: await r.json() };
+      }
+      const S = sysCache.d; if (!S || !S.projekte) return;
+      const own = S.projekte.find((p) => p.id === 'edge-lab');
+      const when = new Date(S.erstellt).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      const proj = S.projekte.map((p) => '<div class="dz-sys-p dz-a-' + p.ampel + '"><i></i><b>' + esc(p.name) + '</b><small>' + (SYS_W[p.ampel] || p.ampel) + '</small></div>').join('');
+      const feeds = own ? own.punkte.filter((x) => x.art === 'daten').map((x) => '<div class="dz-sys-f dz-a-' + x.ampel + '"><i></i><span>' + esc(x.name) + '</span><small>' + esc(x.text) + '</small></div>').join('') : '';
+      const hints = (S.hinweise || []).slice(0, 3).map((h) => '<li>' + esc(h) + '</li>').join('');
+      box.innerHTML = '<div class="card-h"><h3><span class="dz-sys-dot dz-a-' + S.gesamt + '"><i></i></span>System · ' + (SYS_W[S.gesamt] || '') + '</h3><span class="hint">geprüft ' + when + '</span></div>' +
+        '<div class="dz-sys-in"><div><div class="dz-nh-h"><b>Alle Projekte</b></div>' + proj + '</div>' + (feeds ? '<div><div class="dz-nh-h"><b>Daten dieser App</b></div>' + feeds + '</div>' : '') + '</div>' +
+        (hints ? '<ul class="dz-sys-h">' + hints + '</ul>' : '');
+      box.hidden = false;
+    } catch { }
+  }
+
   setInterval(() => { document.querySelectorAll('.dz-today').forEach((b) => { if (b.offsetParent) today(b.parentElement); }); }, 60000);
 
   /* Klicks: go = Bereich öffnen, act = Aktion. nav(go) bestimmt, wie navigiert wird (Terminal: Hash, Second Brain: eintauchen). */
@@ -15843,7 +16025,7 @@ const Dash = (() => {
     const body = document.getElementById('stBody'); if (!body) return;
     const old = body.querySelector('.dz'); if (old) old.remove();
     body.insertAdjacentHTML('afterbegin', html());
-    today(body.querySelector('.dz'));
+    today(body.querySelector('.dz')); sysCard(body.querySelector('.dz'));
     bind(body, (go) => { location.hash = '#' + go; });
     const name = (typeof J !== 'undefined' && J.S && J.S.settings && J.S.settings.name) || '';
     const h = new Date().getHours(), greet = h < 11 ? 'Guten Morgen' : h < 18 ? 'Hallo' : 'Guten Abend';
@@ -15855,13 +16037,64 @@ const Dash = (() => {
     if (!el) return;
     el.innerHTML = html();
     const nav = (target) => go(target); nav.space = true;
-    today(el.querySelector('.dz'));
+    today(el.querySelector('.dz')); sysCard(el.querySelector('.dz'));
     bind(el, nav);
   }
   const orig = App.renderStart;
   App.renderStart = function () { const r = orig.apply(this, arguments); try { render(); } catch (e) { console.warn('Dashboard', e); } return r; };
   return { render, mount, html };
 })();
+
+/* Sound-Effekte (Web Audio, keine Dateien). „Order Filled“: kurzer Klick + zwei aufsteigende Töne.
+   Browser erlauben Ton erst nach einer Berührung der Seite – darum wird der AudioContext beim ersten Klick/Tastendruck freigeschaltet. */
+const Sfx = {
+  ctx: null,
+  unlocked: false,
+  get() {
+    if (this.ctx) return this.ctx;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try { this.ctx = new AC(); } catch (_) { this.ctx = null; }
+    return this.ctx;
+  },
+  unlock() {
+    const c = this.get(); if (!c) return;
+    if (c.state === 'suspended') c.resume().catch(() => {});
+    this.unlocked = true;
+  },
+  vol() {
+    const s = (typeof App !== 'undefined' && App.settings && App.settings.sound) || {};
+    const v = Number(s.vol); return isFinite(v) ? Math.max(0, Math.min(100, v)) / 100 : 0.7;
+  },
+  enabled(kind) {
+    const s = (typeof App !== 'undefined' && App.settings && App.settings.sound) || {};
+    return s[kind] !== false;
+  },
+  /* einzelner Ton mit weicher Hüllkurve */
+  tone(c, t0, freq, dur, gain, type) {
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain), t0 + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(c.destination);
+    o.start(t0); o.stop(t0 + dur + 0.03);
+  },
+  /* Order gefüllt: Long etwas heller, Short etwas tiefer – so hört man die Richtung */
+  fill(side) {
+    if (!this.enabled('fill')) return false;
+    const c = this.get(); if (!c) return false;
+    if (c.state === 'suspended') c.resume().catch(() => {});
+    const v = this.vol(); if (v <= 0) return false;
+    const t = c.currentTime + 0.01, k = side < 0 ? 0.84 : 1;
+    this.tone(c, t, 1760 * k, 0.03, 0.10 * v, 'square');          /* Klick */
+    this.tone(c, t + 0.015, 880 * k, 0.16, 0.28 * v, 'sine');     /* erster Ton */
+    this.tone(c, t + 0.095, 1318.5 * k, 0.26, 0.30 * v, 'sine');  /* zweiter Ton, höher */
+    this.tone(c, t + 0.095, 2637 * k, 0.18, 0.06 * v, 'sine');    /* Glanz */
+    return true;
+  }
+};
+['pointerdown', 'keydown', 'touchstart'].forEach((ev) => document.addEventListener(ev, () => { if (!Sfx.unlocked) Sfx.unlock(); }, { passive: true, capture: true }));
 
 /* Edge Lab Replay — Bedienung, Bereiche, Routing */
 'use strict';
@@ -15908,6 +16141,7 @@ const UI = {
       const st = await Store.load('strategies', null);
       App.strategies = Array.isArray(st) ? st : App.defaultStrategies();
       App.dataOk = true;
+      try { App.addPresetStrategies(); } catch (e) { console.error(e); }
     } catch (e) { console.error(e); App.toast('Gespeicherte Daten konnten nicht geladen werden: ' + e.message, 'bad'); }
     if (Store.migrated.length) console.info('Daten in IndexedDB übernommen:', Store.migrated.join(', '));
     App.renderStratSelects();
@@ -16273,14 +16507,14 @@ const UI = {
 
   /* ---------- Statistik ---------- */
   statsList() {
-    const f = App.settings.statsFilter, J = App.visibleJournal();
-    return J.filter((j) => f === 'all' || (f === 'sym' && j.sym === App.symbol) || (f === 'replay' && j.replay === App.replay.id) || (f.startsWith('setup:') && j.setup === f.slice(6)) || (f.startsWith('sess:') && String(j.replay) === f.slice(5)));
+    const f = App.settings.statsFilter, J = f === 'claude' ? App.visibleJournal().filter((j) => App.isClaude(j)) : App.ownJournal();
+    return J.filter((j) => f === 'all' || f === 'claude' || (f === 'sym' && j.sym === App.symbol) || (f === 'replay' && j.replay === App.replay.id) || (f.startsWith('setup:') && j.setup === f.slice(6)) || (f.startsWith('sess:') && String(j.replay) === f.slice(5)));
   },
   fillStatsFilter() {
-    const sel = $('#sFilter'), J = App.visibleJournal();
+    const sel = $('#sFilter'), J = App.ownJournal(), nCl = App.visibleJournal().length - J.length;
     const setups = [...new Set(J.map((j) => j.setup).filter(Boolean))];
     const rs = [...new Set(J.map((j) => j.replay))].reverse().slice(0, 40);
-    const opts = [['all', 'Alle Trades'], ['sym', 'Nur ' + (App.symbol || 'Symbol')]].concat(App.replay.active ? [['replay', 'Laufende Session']] : []).concat(setups.map((s) => ['setup:' + s, 'Strategie: ' + s])).concat(rs.map((r) => ['sess:' + r, 'Session: ' + this.sessLabel(r)]));
+    const opts = [['all', 'Alle meine Trades'], ['sym', 'Nur ' + (App.symbol || 'Symbol')]].concat(nCl ? [['claude', 'Nur von Claude gehandelt (' + nCl + ')']] : []).concat(App.replay.active ? [['replay', 'Laufende Session']] : []).concat(setups.map((s) => ['setup:' + s, 'Strategie: ' + s])).concat(rs.map((r) => ['sess:' + r, 'Session: ' + this.sessLabel(r)]));
     sel.innerHTML = opts.map(([v, l]) => '<option value="' + esc(v) + '">' + esc(l) + '</option>').join('');
     if (!opts.some((o) => o[0] === App.settings.statsFilter)) App.settings.statsFilter = 'all';
     sel.value = App.settings.statsFilter;
@@ -16667,6 +16901,7 @@ const UI = {
     bindTabs($('#helpTabs'));
     $('#setInstall').addEventListener('click', () => Install.prompt());
     $('#setOnboard').addEventListener('click', () => { closeModal('#settingsModal'); Onboard.open(); });
+    $('#sndTest').addEventListener('click', () => { const S = App.settings.sound, f = $('#settingsModal [data-s="sound.fill"]'), v = $('#settingsModal [data-s="sound.vol"]'); const keep = { fill: S.fill, vol: S.vol }; S.fill = f.checked; S.vol = Math.max(0, Math.min(100, parseFloat(v.value) || 0)); Sfx.unlock(); Sfx.fill(1); setTimeout(() => Sfx.fill(-1), 420); Object.assign(S, keep); });
     $('#setHelp').addEventListener('click', () => { closeModal('#settingsModal'); this.openHelp(); });
     $('#helpOnboard').addEventListener('click', () => { closeModal('#helpModal'); Onboard.open(); });
   },
@@ -17453,7 +17688,7 @@ const JarvisBridge = (() => {
 })();
 
 
-Object.assign(window, {$, $$, APP_VERSION, Analysis, App, Archive, Binance, COL, CRYPTO_START, Chart, DEFAULTS, Dash, EMPTY_ART, FONT_MONO, FONT_UI, GLOSSARY, Gallery, Guard, HB, HBFig, HB_GLOSSAR, HB_SHOW, Handbook, IDB, Install, JAI, JT_VIEWS, JX, JarvisBridge, Lightbox, Loader, MIN_BAR_W, MISTAKES, MORE_VIEWS, Mode, NewSess, Onboard, Palette, Pass, PassCore, Photos, RIGHT_PAD_BARS, SESS_FLAGS, SEV_LBL, Sheet, Shop, ShopCore, Start, Store, TV, TW, Tips, UI, Update, VIEWS, WD, alpha, bindTabs, closeModal, deepMerge, emptyState, esc, fmtVol, freshDefaults, getPath, hbBox, hbBtns, hbL, hbSetup, lastFocus, localMinute, openModal, raf2, readColors, selectTab, sessionFlagBits, setBusy, setPath, skeleton, store, syncModalState, textW});
+Object.assign(window, {$, $$, APP_VERSION, Analysis, App, Archive, Binance, COL, CRYPTO_START, Chart, DEFAULTS, Dash, EMPTY_ART, FONT_MONO, FONT_UI, GLOSSARY, Gallery, Guard, HB, HBFig, HB_GLOSSAR, HB_SHOW, Handbook, IDB, Install, JAI, JT_VIEWS, JX, JarvisBridge, Lightbox, Loader, MIN_BAR_W, MISTAKES, MORE_VIEWS, Mode, NewSess, Onboard, Palette, Pass, PassCore, Photos, RIGHT_PAD_BARS, SESS_FLAGS, SEV_LBL, Sfx, Sheet, Shop, ShopCore, Start, Store, TV, TW, Tips, UI, Update, VIEWS, WD, alpha, bindTabs, closeModal, deepMerge, emptyState, esc, fmtVol, freshDefaults, getPath, hbBox, hbBtns, hbL, hbSetup, lastFocus, localMinute, openModal, raf2, readColors, selectTab, sessionFlagBits, setBusy, setPath, skeleton, store, syncModalState, textW});
 </script>
 <script>
 if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => {

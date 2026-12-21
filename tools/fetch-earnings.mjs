@@ -16,14 +16,33 @@ const UA = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKi
 // Schwergewichte im Nasdaq 100 + JPM (eröffnet die Saison). Muss zur Liste in src/earnings.js passen.
 const LIST = ['NVDA', 'MSFT', 'AAPL', 'AMZN', 'GOOGL', 'META', 'AVGO', 'TSLA', 'NFLX', 'COST', 'AMD', 'PLTR', 'JPM'];
 
+const log = [];
+// Sicherung: Ein Server, der zweimal hintereinander nicht antwortet (z. B. Nasdaq sperrt GitHub-Runner und lässt
+// Anfragen hängen), wird für den Rest des Laufs übersprungen. Dazu eine Gesamt-Deadline, damit der Lauf nie in das
+// 15-Minuten-Limit läuft und abgebrochen wird (vorher: 8 von 10 Läufen abgebrochen, nichts gespeichert).
+const DEADLINE = Date.now() + 10 * 60 * 1000;
+const DEAD = new Set(), FAILS = {};
+const hostOf = (u) => { try { return new URL(u).host; } catch (e) { return u; } };
 const getJ = async (url, headers, tries = 2) => {
+  const host = hostOf(url);
+  if (DEAD.has(host)) return { err: 'übersprungen (Server antwortet nicht)' };
+  if (Date.now() > DEADLINE) return { err: 'Zeitbudget aufgebraucht' };
   for (let a = 0; a < tries; a++) {
-    try { const r = await fetch(url, { headers, signal: AbortSignal.timeout(25000) }); if (r.status === 429) { await sleep(3000); continue; } if (!r.ok) return { err: r.status }; return await r.json(); }
-    catch (e) { if (a === tries - 1) return { err: e.message }; await sleep(1500); }
+    try {
+      const r = await fetch(url, { headers, signal: AbortSignal.timeout(20000) });
+      FAILS[host] = 0;
+      if (r.status === 429) { await sleep(3000); continue; }
+      if (!r.ok) return { err: r.status };
+      return await r.json();
+    } catch (e) {
+      FAILS[host] = (FAILS[host] || 0) + 1;
+      if (FAILS[host] >= 2) { DEAD.add(host); log.push(`${host} antwortet nicht – für diesen Lauf übersprungen`); return { err: e.message }; }
+      if (a === tries - 1) return { err: e.message };
+      await sleep(1500);
+    }
   }
   return { err: 'limit' };
 };
-const log = [];
 
 /* ---------- SEC ---------- */
 const tick = await getJ('https://www.sec.gov/files/company_tickers.json', SEC_UA);
@@ -157,6 +176,18 @@ for (let i = 0; i < 15; i++) {
 
 for (const co of companies) { const c = calendar.find((x) => x.sym === co.sym); if (c) co.next = { date: c.date, time: c.time, est: c.est, text: '' }; else if (co.next && !co.next.date) co.next = null; }
 const prev = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : null;
+// Fiel eine Quelle aus, die alten Werte weiterverwenden statt sie zu löschen (Erwartung/Termin/Kalender von Nasdaq).
+if (prev && (DEAD.size || Date.now() > DEADLINE)) {
+  const today = new Date().toISOString().slice(0, 10);
+  for (const co of companies) {
+    const p = prev.companies?.find((x) => x.sym === co.sym); if (!p) continue;
+    if (!co.q.length && p.q?.length) co.q = p.q;
+    for (const q of co.q) { if (q.est) continue; const pq = p.q?.find((x) => x.end === q.end); if (pq?.est) { q.est = pq.est; if (pq.react && !q.react) q.react = pq.react; } }
+    if (!co.next?.date && p.next?.date >= today) co.next = p.next;
+    if (co.price == null && p.price != null) co.price = p.price;
+  }
+  if (!calendar.length) for (const c of prev.calendar || []) if (c.date >= today) calendar.push(c);
+}
 const okCount = companies.filter((c) => c.q.length).length;
 if (!okCount && prev) { console.log('Keine Daten bekommen – alte Datei bleibt.', log.join(' | ')); process.exit(0); }
 writeFileSync(OUT, JSON.stringify({ updated: new Date().toISOString(), sources: { zahlen: 'SEC EDGAR (10-Q/10-K)', erwartung: 'Nasdaq', kurse: 'Yahoo Finance' }, log, companies, calendar: calendar.sort((a, b) => a.date.localeCompare(b.date) || (b.mcap || 0) - (a.mcap || 0)) }));

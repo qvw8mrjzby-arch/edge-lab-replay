@@ -136,7 +136,7 @@ const Dash = (() => {
     const tl = '<section class="card dz-feed"><div class="card-h"><h3>Zuletzt gemacht</h3><a href="#journal" data-go="journal">Journal</a></div>' +
       (feed.length ? '<div class="dz-list">' + feed.map((x) => '<button type="button" class="dz-row" data-go="' + x.go + '"><span class="dz-ic dz-' + x.k + '">' + ic(x.k) + '</span><span class="dz-m"><b>' + esc(x.txt) + '</b><small class="' + (x.cls || '') + '">' + esc(x.sub) + '</small></span><time>' + ago(x.t) + '</time></button>').join('') + '</div>'
         : '<p class="hint">Noch nichts passiert – starte eine Backtest-Session oder einen Trade im Handels-Desk. Alles, was du machst, erscheint hier.</p>') + '</section>';
-    return h + '<section class="card dz-today"></section><div class="dz-two">' + act + tl + '</div></section>';
+    return h + '<section class="card dz-today"></section><div class="dz-two">' + act + tl + '</div><section class="card dz-sys" hidden></section></section>';
   }
 
   /* ---------- Heute: Börsenzeiten mit Countdown + wichtige Termine ---------- */
@@ -191,6 +191,30 @@ const Dash = (() => {
       evb.insertAdjacentHTML('beforeend', '<div class="dz-nh"><div class="dz-nh-h"><b>Top-Meldungen</b><a class="hint" href="#news" data-nh>Alle News →</a></div>' + top.map((n) => '<a class="dz-nh-i" href="#news" data-nh><i class="dz-nh-d ' + n.sev + '"></i><span>' + esc(n.title) + '</span><small>' + esc(n.src || '') + '</small></a>').join('') + '</div>');
     } catch { }
   }
+  /* ---------- Systemzentrale: Ampel über alle Projekte (Wächter im Repo Visual-Netz-, alle 3 Std.) ---------- */
+  const SYS_URL = 'https://raw.githubusercontent.com/qvw8mrjzby-arch/Visual-Netz-/HEAD/system/status.json';
+  const SYS_W = { ok: 'Alles läuft', warnung: 'Läuft, mit Warnungen', fehler: 'Braucht Aufmerksamkeit', unbekannt: 'Noch nicht geprüft' };
+  let sysCache = null;
+  async function sysCard(root) {
+    const box = root && root.querySelector('.dz-sys'); if (!box) return;
+    try {
+      if (!sysCache || Date.now() - sysCache.at > 10 * 60000) {
+        const r = await fetch(SYS_URL + '?t=' + Math.floor(Date.now() / 600000), { cache: 'no-store' });
+        if (!r.ok) return; sysCache = { at: Date.now(), d: await r.json() };
+      }
+      const S = sysCache.d; if (!S || !S.projekte) return;
+      const own = S.projekte.find((p) => p.id === 'edge-lab');
+      const when = new Date(S.erstellt).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      const proj = S.projekte.map((p) => '<div class="dz-sys-p dz-a-' + p.ampel + '"><i></i><b>' + esc(p.name) + '</b><small>' + (SYS_W[p.ampel] || p.ampel) + '</small></div>').join('');
+      const feeds = own ? own.punkte.filter((x) => x.art === 'daten').map((x) => '<div class="dz-sys-f dz-a-' + x.ampel + '"><i></i><span>' + esc(x.name) + '</span><small>' + esc(x.text) + '</small></div>').join('') : '';
+      const hints = (S.hinweise || []).slice(0, 3).map((h) => '<li>' + esc(h) + '</li>').join('');
+      box.innerHTML = '<div class="card-h"><h3><span class="dz-sys-dot dz-a-' + S.gesamt + '"><i></i></span>System · ' + (SYS_W[S.gesamt] || '') + '</h3><span class="hint">geprüft ' + when + '</span></div>' +
+        '<div class="dz-sys-in"><div><div class="dz-nh-h"><b>Alle Projekte</b></div>' + proj + '</div>' + (feeds ? '<div><div class="dz-nh-h"><b>Daten dieser App</b></div>' + feeds + '</div>' : '') + '</div>' +
+        (hints ? '<ul class="dz-sys-h">' + hints + '</ul>' : '');
+      box.hidden = false;
+    } catch { }
+  }
+
   setInterval(() => { document.querySelectorAll('.dz-today').forEach((b) => { if (b.offsetParent) today(b.parentElement); }); }, 60000);
 
   /* Klicks: go = Bereich öffnen, act = Aktion. nav(go) bestimmt, wie navigiert wird (Terminal: Hash, Second Brain: eintauchen). */
@@ -208,7 +232,7 @@ const Dash = (() => {
     const body = document.getElementById('stBody'); if (!body) return;
     const old = body.querySelector('.dz'); if (old) old.remove();
     body.insertAdjacentHTML('afterbegin', html());
-    today(body.querySelector('.dz'));
+    today(body.querySelector('.dz')); sysCard(body.querySelector('.dz'));
     bind(body, (go) => { location.hash = '#' + go; });
     const name = (typeof J !== 'undefined' && J.S && J.S.settings && J.S.settings.name) || '';
     const h = new Date().getHours(), greet = h < 11 ? 'Guten Morgen' : h < 18 ? 'Hallo' : 'Guten Abend';
@@ -220,7 +244,7 @@ const Dash = (() => {
     if (!el) return;
     el.innerHTML = html();
     const nav = (target) => go(target); nav.space = true;
-    today(el.querySelector('.dz'));
+    today(el.querySelector('.dz')); sysCard(el.querySelector('.dz'));
     bind(el, nav);
   }
   const orig = App.renderStart;
