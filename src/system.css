@@ -21,3 +21,13 @@
 /* Datenkreis */
 .dz-flow { display: block; width: 100%; height: 340px; margin: 4px 0 14px; color: inherit; border-radius: 14px; background: radial-gradient(ellipse at 50% 50%, rgba(127,127,127,.07), transparent 70%); }
 @media (max-width: 640px) { .dz-flow { height: 270px; } }
+.dz-flow-box { position: relative; }
+.dz-flow { cursor: grab; touch-action: pan-y; }
+.dz-flow.zieht { cursor: grabbing; }
+.dz-flow-farben { position: absolute; top: 10px; right: 10px; display: flex; gap: 7px; }
+.dz-flow-farben button { width: 18px; height: 18px; padding: 0; border-radius: 50%; border: 1px solid rgba(127,127,127,.35); cursor: pointer; transition: transform .2s, box-shadow .2s; }
+.dz-flow-farben [data-f=gold] { background: #f2ba3c; }
+.dz-flow-farben [data-f=rot] { background: #ff4048; }
+.dz-flow-farben [data-f=ampel] { background: conic-gradient(#30c27a, #f0a52a, #ff4f62, #6f8dff, #30c27a); }
+.dz-flow-farben button.an { transform: scale(1.15); box-shadow: 0 0 0 2px var(--bg, #fff), 0 0 0 3px currentColor; }
+.dz-flow-farben button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }

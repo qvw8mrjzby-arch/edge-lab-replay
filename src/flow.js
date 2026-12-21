@@ -38,7 +38,27 @@ const EdgeFlow = (() => {
     const size = () => { const r = cv.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); };
 
     /* ---------- 3D: Welt-Einheiten, Ring mit Radius 1 in der XZ-Ebene, gekippt um TILT ---------- */
-    const TILT = 1.12, CAM = 4.2;
+    const TILT0 = 1.12, CAM = 4.2;
+    let TILT = TILT0, spinV = 0, tiltV = 0, drag = null, dragged = false;
+    /* Farbe: Gold (Standard), Rot oder Ampel (bunt wie vorher) – wird gemerkt */
+    const FARBEN = { gold: [242, 186, 60], rot: [255, 64, 72] };
+    let farbe = 'gold'; try { farbe = localStorage.getItem('elr.flowFarbe') || 'gold'; } catch { }
+    const akzent = () => FARBEN[farbe];
+    const box = document.createElement('div'); box.className = 'dz-flow-box'; cv.parentNode.insertBefore(box, cv); box.appendChild(cv);
+    const knoepfe = document.createElement('div'); knoepfe.className = 'dz-flow-farben';
+    knoepfe.innerHTML = [['gold', 'Gold'], ['rot', 'Rot'], ['ampel', 'Ampelfarben']].map(([k, t]) => `<button type="button" data-f="${k}" title="${t}" aria-label="Farbe: ${t}"></button>`).join('');
+    box.appendChild(knoepfe);
+    const knopfZeigen = () => knoepfe.querySelectorAll('button').forEach((b) => b.classList.toggle('an', b.dataset.f === farbe));
+    knoepfe.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; farbe = b.dataset.f; knopfZeigen(); try { localStorage.setItem('elr.flowFarbe', farbe); } catch { } if (calm) { draw(performance.now()); } });
+    knopfZeigen();
+    /* Drehen: waagerecht ziehen dreht den Ring, senkrecht (Maus/Stift) kippt ihn; Doppelklick = zurück */
+    cv.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, t: e.pointerType }; cv.setPointerCapture(e.pointerId); cv.classList.add('zieht'); });
+    cv.addEventListener('pointermove', (e) => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+      yaw += dx * 0.008; spinV = dx * 0.5; if (drag.t !== 'touch') { TILT = Math.max(0.12, Math.min(Math.PI - 0.12, TILT - dy * 0.008)); tiltV = -dy * 0.5; }
+      if (Math.abs(dx) + Math.abs(dy) > 2) dragged = true; if (calm) draw(performance.now()); });
+    const los = () => { drag = null; cv.classList.remove('zieht'); };
+    cv.addEventListener('pointerup', los); cv.addEventListener('pointercancel', los);
+    cv.addEventListener('dblclick', () => { TILT = TILT0; spinV = tiltV = 0; });
     let narrow = false, S = 1, CX = 0, CY = 0, SX = 2.5;
     const layout = () => { narrow = W < 560; SX = narrow ? 1.75 : 2.55; const pad = narrow ? 74 : 150; S = Math.min(H * (narrow ? 0.36 : 0.42), (W / 2 - pad) / SX); CX = W / 2; CY = H * 0.5; };
     // Punkt auf dem Ring (Winkel a, in Weltkoordinaten), Ring dreht sich nicht – die Punkte darauf schon (yaw)
@@ -54,11 +74,12 @@ const EdgeFlow = (() => {
       const s = sources[si % sources.length];
       const ti = tk ? Math.max(0, TARGETS.findIndex((t) => t.k === tk)) : (rr0++ % TARGETS.length);
       parts.push({ si: si % sources.length, ti, seg: 0, t: 0, dir: (rr0 + si) % 2 ? 1 : -1, trail: [],
-        c: err ? COL.fehler : (COL[s.a] || COL.unbekannt), tc: err ? COL.fehler : TARGETS[ti].c, big: !!tk });
+        c: err ? COL.fehler : (COL[s.a] || COL.unbekannt), tc: err ? COL.fehler : TARGETS[ti].c, big: !!tk, err: !!err });
       if (parts.length > 90) parts.shift();
     }
     function step(dt) {
       clock += dt; yaw += dt * 0.18;
+      if (!drag) { yaw += spinV * dt * 0.016; TILT = Math.max(0.12, Math.min(Math.PI - 0.12, TILT + tiltV * dt * 0.016)); spinV *= Math.pow(0.04, dt); tiltV *= Math.pow(0.04, dt); }
       // geordneter Takt: reihum je Quelle, Abstand nach Frische
       const fr = sources.reduce((a, s) => a + s.fresh, 0) / sources.length;
       const every = lerp(1.1, 0.42, fr);
@@ -69,10 +90,11 @@ const EdgeFlow = (() => {
         const p = parts[i], dur = p.seg === 1 ? 1.5 : 1.25;
         p.t += dt / dur;
         if (p.t >= 1) { p.t = 0; p.seg++; if (p.seg === 3) { TARGETS[p.ti].hit = performance.now(); parts.splice(i, 1); continue; } }
-        const e = ease(p.t); let w, col = p.c;
+        const e = ease(p.t); let w, col = p.c; const ak = farbe !== 'ampel' && !p.err ? akzent() : null;
         if (p.seg === 0) { const a = srcP(p.si, sources.length), b = ring(ENTRY); w = bez3(a, [a[0] + 0.9, a[1], 0], [b[0] - 0.6, b[1], b[2]], b, e); }
-        else if (p.seg === 1) { const ang = ENTRY + p.dir * Math.PI * e; w = ring(ang); col = mixC(p.c, p.tc, e); const k = Math.round((((ang - yaw) / (2 * Math.PI)) % 1 + 1) % 1 * RING) % RING; glow[k] = Math.min(1.4, glow[k] + 0.35); }
-        else { const a = ring(EXIT), b = tgtP(p.ti); w = bez3(a, [a[0] + 0.6, a[1], a[2]], [b[0] - 0.9, b[1], 0], b, e); col = p.tc; }
+        else if (p.seg === 1) { const ang = ENTRY + p.dir * Math.PI * e; w = ring(ang); col = ak ? ak : mixC(p.c, p.tc, e); const k = Math.round((((ang - yaw) / (2 * Math.PI)) % 1 + 1) % 1 * RING) % RING; glow[k] = Math.min(1.4, glow[k] + 0.35); }
+        else { const a = ring(EXIT), b = tgtP(p.ti); w = bez3(a, [a[0] + 0.6, a[1], a[2]], [b[0] - 0.9, b[1], 0], b, e); col = ak ? mixC(ak, [255, 255, 255], 0.25 * e) : p.tc; }
+        if (ak && p.seg === 0) col = mixC(p.c, ak, Math.min(1, e * 1.6));
         p.w = w; p.col = col;
         p.trail.unshift(w); if (p.trail.length > 9) p.trail.pop();
       }
@@ -80,7 +102,8 @@ const EdgeFlow = (() => {
     function draw(now) {
       const I = ink(), dark = I[0] > 150;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-      const St = EdgeSys.cached && EdgeSys.cached(), core = COL[(St && St.gesamt) || 'unbekannt'];
+      const St = EdgeSys.cached && EdgeSys.cached(), core = farbe === 'ampel' ? COL[(St && St.gesamt) || 'unbekannt'] : akzent();
+      const tint = farbe === 'ampel' ? I : mixC(I, core, dark ? 0.55 : 0.45);
       // Bodenschatten
       const sh = proj([0, 0.95, 0]);
       const gs = ctx.createRadialGradient(sh[0], sh[1] + S * 0.05, 0, sh[0], sh[1] + S * 0.05, S * 1.05);
@@ -98,7 +121,7 @@ const EdgeFlow = (() => {
         const a = k / RING * Math.PI * 2 + yaw, P = proj(ring(a));
         const wave = 0.5 + 0.5 * Math.sin(a * 4 - now / 900);
         D.push({ z: P[3], f: () => { const depth = (P[2] - 0.8) / 0.4, gl = Math.min(1, glow[k]);
-          ctx.fillStyle = gl > 0.05 ? `rgba(${mixC(I, core, 0.4)},${0.25 + 0.6 * gl})` : `rgba(${I},${(0.1 + 0.16 * wave) * (0.45 + 0.55 * depth)})`;
+          ctx.fillStyle = gl > 0.05 ? `rgba(${mixC(I, core, 0.4)},${0.25 + 0.6 * gl})` : `rgba(${tint},${(0.12 + 0.2 * wave) * (0.45 + 0.55 * depth)})`;
           ctx.beginPath(); ctx.arc(P[0], P[1], (1.1 + 1.5 * gl) * P[2], 0, 7); ctx.fill(); } });
       }
       // zweiter, feiner Innenring (Orbit) für Tiefe
@@ -132,9 +155,10 @@ const EdgeFlow = (() => {
       sources.forEach((s, i) => { const P = proj(srcP(i, sources.length)); ctx.textAlign = 'right'; ctx.fillStyle = `rgba(${I},.72)`; ctx.fillText(lab(s.n), P[0] - 12, P[1]);
         ctx.fillStyle = `rgb(${COL[s.a] || COL.unbekannt})`; ctx.beginPath(); ctx.arc(P[0] - 3, P[1], 3, 0, 7); ctx.fill(); });
       TARGETS.forEach((t, i) => { const P = proj(tgtP(i)), hit = t.hit ? Math.max(0, 1 - (now - t.hit) / 700) : 0;
-        if (hit) { ctx.strokeStyle = `rgba(${t.c},${0.6 * hit})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(P[0] + 4, P[1], 5 + 9 * (1 - hit), 0, 7); ctx.stroke(); }
-        ctx.fillStyle = `rgb(${t.c})`; ctx.beginPath(); ctx.arc(P[0] + 4, P[1], 3.5 + 1.5 * hit, 0, 7); ctx.fill();
+        if (hit) { ctx.strokeStyle = `rgba(${farbe === 'ampel' ? t.c : core},${0.6 * hit})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(P[0] + 4, P[1], 5 + 9 * (1 - hit), 0, 7); ctx.stroke(); }
+        const tcol = farbe === 'ampel' ? t.c : core; ctx.fillStyle = `rgb(${tcol})`; ctx.beginPath(); ctx.arc(P[0] + 4, P[1], 3.5 + 1.5 * hit, 0, 7); ctx.fill();
         ctx.textAlign = 'left'; ctx.fillStyle = `rgba(${I},.72)`; ctx.fillText(lab(t.n), P[0] + 14, P[1]); });
+      if (!dragged) { ctx.textAlign = 'left'; ctx.font = '500 10.5px Inter, system-ui, sans-serif'; ctx.fillStyle = `rgba(${I},.38)`; ctx.fillText('ziehen zum Drehen', 10, H - 12); }
       if (!narrow && St) { ctx.textAlign = 'center'; ctx.font = '500 11px Inter, system-ui, sans-serif'; ctx.fillStyle = `rgba(${I},.45)`; ctx.fillText(parts.length + ' Pakete unterwegs', C[0], H - 12); }
     }
     function frame(now) {
