@@ -3041,8 +3041,8 @@ html.mode-anim, html.mode-anim * { transition: background-color .35s ease, borde
 @media (prefers-reduced-motion: reduce) { .sys-in, .sys-in .dz-spark i, .dz-cols i, .jt-fab.sys-think::before { animation: none !important; } }
 
 /* Datenkreis */
-.dz-flow { display: block; width: 100%; height: 300px; margin: 4px 0 14px; color: inherit; border-radius: 14px; background: radial-gradient(ellipse at 50% 50%, rgba(127,127,127,.07), transparent 70%); }
-@media (max-width: 640px) { .dz-flow { height: 240px; } }
+.dz-flow { display: block; width: 100%; height: 340px; margin: 4px 0 14px; color: inherit; border-radius: 14px; background: radial-gradient(ellipse at 50% 50%, rgba(127,127,127,.07), transparent 70%); }
+@media (max-width: 640px) { .dz-flow { height: 270px; } }
 </style>
 </head>
 <body>
@@ -15918,130 +15918,162 @@ V.copilot = el => {
   };
 }
 
-/* Datenkreis: Live-Grafik des Systems (Systemkarte im Dashboard).
-   Ein Ring aus kleinen Punkten ist der Kern. Links kommen Datenpakete aus den echten Quellen herein
-   (Kursarchiv, News, Kalender, …; Farbe = deren Ampel, Menge = je frischer, desto mehr), kreisen ein Stück
-   mit und gehen rechts an ihr Ziel (Dashboard, Jarvis, Journal, HUD). Echte Ereignisse erzeugen Pakete:
-   EdgeFlow.pulse('jarvis'|'hud'|'journal'|'dash'|'fehler'). Läuft nur, solange die Grafik sichtbar ist. */
+/* Datenkreis 3D: Live-Grafik des Systems (Systemkarte im Dashboard).
+   Ein schräg liegender Ring aus Punkten dreht sich im Raum (Perspektive, Tiefe: hinten kleiner und blasser).
+   Links liegen die Datenquellen, rechts die Ziele. Im festen Takt startet reihum aus jeder Quelle ein Paket,
+   gleitet in den Ring, läuft vorne oder hinten um ihn herum und geht an sein Ziel – mit weichem Schweif.
+   Farbe = Ampel der Quelle, Takt = je frischer die Daten, desto dichter. Echte Ereignisse erzeugen größere
+   Pakete: EdgeFlow.pulse('jarvis'|'hud'|'journal'|'dash'|'fehler'). Läuft nur, solange sichtbar. */
 const EdgeFlow = (() => {
   const COL = { ok: [48, 194, 122], warnung: [240, 165, 42], fehler: [255, 79, 98], unbekannt: [139, 144, 160], lokal: [111, 141, 255], pausiert: [154, 160, 173] };
   const TARGETS = [
     { k: 'dash', n: 'Dashboard', c: [111, 141, 255] },
-    { k: 'jarvis', n: 'Jarvis', c: [242, 193, 78] },
-    { k: 'journal', n: 'Journal', c: [180, 120, 255] },
-    { k: 'hud', n: 'Jarvis-HUD', c: [64, 200, 230] }
+    { k: 'jarvis', n: 'Jarvis', c: [242, 186, 60] },
+    { k: 'journal', n: 'Journal', c: [168, 120, 255] },
+    { k: 'hud', n: 'Jarvis-HUD', c: [40, 190, 225] }
   ];
-  const queue = [];
   const SHORT = { 'Marktdaten & News': 'News', 'Wirtschaftskalender': 'Kalender', 'Quartalszahlen': 'Quartale', 'Fundamentaldaten': 'Bilanzen', 'COT-Daten': 'COT', 'Kursarchiv': 'Kurse', 'Jarvis-HUD': 'HUD', 'Dashboard': 'Dash' };
-  const label = (n, g) => (g.narrow && SHORT[n]) || n;
+  const queue = [];
   const pulse = (k, n = 1) => { for (let i = 0; i < n; i++) queue.push(k); };
+  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const mixC = (a, b, t) => a.map((v, i) => Math.round(lerp(v, b[i], t)));
 
   function mount(cv) {
     if (!cv || cv.__flow) return; cv.__flow = true;
     const ctx = cv.getContext('2d');
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let W = 0, H = 0, dpr = 1, vis = true, last = performance.now(), spin = 0, raf = 0;
-    let sources = [{ n: 'Daten', a: 'unbekannt', rate: 0.6 }];
-    const parts = [], RING = 84;
+    let W = 0, H = 0, dpr = 1, vis = true, last = performance.now(), raf = 0, yaw = 0, clock = 0, rr = 0;
+    let sources = [{ n: 'Daten', a: 'unbekannt', fresh: 0.5 }];
+    const parts = [], RING = 120;
     const glow = new Float32Array(RING);
     async function loadSources() {
       try {
         const S = await EdgeSys.load(); const own = S && S.projekte && S.projekte.find((p) => p.id === 'edge-lab');
-        if (own) sources = own.punkte.filter((x) => x.art === 'daten').map((x) => ({ n: x.name, a: x.ampel, rate: x.alter_h == null ? 0.5 : Math.max(0.15, 1.4 - Math.min(1.25, x.alter_h / (x.max_h || 24))) }));
+        if (own) sources = own.punkte.filter((x) => x.art === 'daten').map((x) => ({ n: x.name, a: x.ampel, fresh: x.alter_h == null ? 0.5 : Math.max(0.15, 1 - Math.min(0.85, x.alter_h / ((x.max_h || 24) * 1.5))) }));
       } catch { }
     }
     loadSources(); setInterval(loadSources, 5 * 60000);
     const ink = () => { const c = getComputedStyle(cv).color.match(/\d+/g) || [128, 128, 128]; return c.slice(0, 3).map(Number); };
     const size = () => { const r = cv.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); };
-    const geo = () => {
-      const narrow = W < 560, cx = W / 2, cy = H / 2, R = narrow ? Math.min(H * 0.28, W * 0.17) : Math.min(H * 0.34, W * 0.16);
-      if (narrow) return { cx, cy, R, narrow, sx: W * 0.24, tx: W * 0.76, srcY: (i, n) => H * (0.12 + 0.76 * (n === 1 ? 0.5 : i / (n - 1))), tgtY: (i) => H * (0.2 + 0.6 * i / (TARGETS.length - 1)) };
-      const srcY = (i, n) => H * (0.14 + 0.72 * (n === 1 ? 0.5 : i / (n - 1)));
-      return { cx, cy, R, sx: Math.max(96, W * 0.17), tx: W - Math.max(96, W * 0.17), srcY, tgtY: (i) => H * (0.2 + 0.6 * i / (TARGETS.length - 1)) };
-    };
-    function spawn(srcIdx, tgtKey, err) {
-      const g = geo(), s = sources[srcIdx % sources.length];
-      const ti = Math.max(0, TARGETS.findIndex((t) => t.k === tgtKey));
-      const t = tgtKey ? ti : Math.floor(Math.random() * TARGETS.length);
-      const enterA = Math.PI + (Math.random() - 0.5) * 1.3;
-      parts.push({ ph: 0, t: 0, si: srcIdx % sources.length, ti: t, enterA, travel: 1.3 + Math.random() * 1.8, sp: 0.55 + Math.random() * 0.35,
-        c: err ? COL.fehler : COL[s.a] || COL.unbekannt, tc: err ? COL.fehler : TARGETS[t].c, big: !!tgtKey });
-      if (parts.length > 260) parts.shift();
+
+    /* ---------- 3D: Welt-Einheiten, Ring mit Radius 1 in der XZ-Ebene, gekippt um TILT ---------- */
+    const TILT = 1.12, CAM = 4.2;
+    let narrow = false, S = 1, CX = 0, CY = 0, SX = 2.5;
+    const layout = () => { narrow = W < 560; SX = narrow ? 1.75 : 2.55; const pad = narrow ? 74 : 150; S = Math.min(H * (narrow ? 0.36 : 0.42), (W / 2 - pad) / SX); CX = W / 2; CY = H * 0.5; };
+    // Punkt auf dem Ring (Winkel a, in Weltkoordinaten), Ring dreht sich nicht – die Punkte darauf schon (yaw)
+    const ring = (a, r = 1) => { const x = Math.cos(a) * r, z = Math.sin(a) * r; return [x, -z * Math.cos(TILT), z * Math.sin(TILT)]; };
+    const proj = (p) => { const k = CAM / (CAM + p[2]); return [CX + p[0] * S * k, CY + p[1] * S * k, k, p[2]]; };
+    const srcP = (i, n) => [-SX, lerp(-0.78, 0.78, n === 1 ? 0.5 : i / (n - 1)), 0];
+    const tgtP = (i) => [SX, lerp(-0.62, 0.62, i / (TARGETS.length - 1)), 0];
+    const bez3 = (a, b, c, d, t) => { const u = 1 - t; return a.map((_, i) => u * u * u * a[i] + 3 * u * u * t * b[i] + 3 * u * t * t * c[i] + t * t * t * d[i]); };
+    const ENTRY = Math.PI, EXIT = 0;
+
+    let next = 0, rr0 = 0;
+    function spawn(si, tk, err) {
+      const s = sources[si % sources.length];
+      const ti = tk ? Math.max(0, TARGETS.findIndex((t) => t.k === tk)) : (rr0++ % TARGETS.length);
+      parts.push({ si: si % sources.length, ti, seg: 0, t: 0, dir: (rr0 + si) % 2 ? 1 : -1, trail: [],
+        c: err ? COL.fehler : (COL[s.a] || COL.unbekannt), tc: err ? COL.fehler : TARGETS[ti].c, big: !!tk });
+      if (parts.length > 90) parts.shift();
     }
-    const bez = (p0, p1, p2, p3, t) => { const u = 1 - t; return u * u * u * p0 + 3 * u * u * t * p1 + 3 * u * t * t * p2 + t * t * t * p3; };
-    const acc = [];
+    function step(dt) {
+      clock += dt; yaw += dt * 0.18;
+      // geordneter Takt: reihum je Quelle, Abstand nach Frische
+      const fr = sources.reduce((a, s) => a + s.fresh, 0) / sources.length;
+      const every = lerp(1.1, 0.42, fr);
+      if (clock >= next) { next = clock + every; spawn(rr % sources.length, null); rr++; }
+      while (queue.length) { const k = queue.shift(); if (k === 'fehler') for (let j = 0; j < 3; j++) spawn(j * 2, 'dash', true); else spawn(rr++ % sources.length, k); }
+      for (const g of glow.keys()) glow[g] *= 0.94;
+      for (let i = parts.length - 1; i >= 0; i--) {
+        const p = parts[i], dur = p.seg === 1 ? 1.5 : 1.25;
+        p.t += dt / dur;
+        if (p.t >= 1) { p.t = 0; p.seg++; if (p.seg === 3) { TARGETS[p.ti].hit = performance.now(); parts.splice(i, 1); continue; } }
+        const e = ease(p.t); let w, col = p.c;
+        if (p.seg === 0) { const a = srcP(p.si, sources.length), b = ring(ENTRY); w = bez3(a, [a[0] + 0.9, a[1], 0], [b[0] - 0.6, b[1], b[2]], b, e); }
+        else if (p.seg === 1) { const ang = ENTRY + p.dir * Math.PI * e; w = ring(ang); col = mixC(p.c, p.tc, e); const k = Math.round((((ang - yaw) / (2 * Math.PI)) % 1 + 1) % 1 * RING) % RING; glow[k] = Math.min(1.4, glow[k] + 0.35); }
+        else { const a = ring(EXIT), b = tgtP(p.ti); w = bez3(a, [a[0] + 0.6, a[1], a[2]], [b[0] - 0.9, b[1], 0], b, e); col = p.tc; }
+        p.w = w; p.col = col;
+        p.trail.unshift(w); if (p.trail.length > 9) p.trail.pop();
+      }
+    }
+    function draw(now) {
+      const I = ink(), dark = I[0] > 150;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+      const St = EdgeSys.cached && EdgeSys.cached(), core = COL[(St && St.gesamt) || 'unbekannt'];
+      // Bodenschatten
+      const sh = proj([0, 0.95, 0]);
+      const gs = ctx.createRadialGradient(sh[0], sh[1] + S * 0.05, 0, sh[0], sh[1] + S * 0.05, S * 1.05);
+      gs.addColorStop(0, `rgba(${I},${dark ? 0.06 : 0.07})`); gs.addColorStop(1, `rgba(${I},0)`);
+      ctx.save(); ctx.translate(sh[0], sh[1] + S * 0.05); ctx.scale(1, 0.18); ctx.translate(-sh[0], -(sh[1] + S * 0.05));
+      ctx.fillStyle = gs; ctx.beginPath(); ctx.arc(sh[0], sh[1] + S * 0.05, S * 1.05, 0, 7); ctx.fill(); ctx.restore();
+      // Leitbahnen (ganz zart)
+      ctx.lineWidth = 1; ctx.strokeStyle = `rgba(${I},.07)`;
+      const line = (pts) => { ctx.beginPath(); pts.forEach((q, i) => { const P = proj(q); i ? ctx.lineTo(P[0], P[1]) : ctx.moveTo(P[0], P[1]); }); ctx.stroke(); };
+      sources.forEach((_, i) => { const a = srcP(i, sources.length), b = ring(ENTRY); line(Array.from({ length: 24 }, (_, j) => bez3(a, [a[0] + 0.9, a[1], 0], [b[0] - 0.6, b[1], b[2]], b, j / 23))); });
+      TARGETS.forEach((_, i) => { const a = ring(EXIT), b = tgtP(i); line(Array.from({ length: 24 }, (_, j) => bez3(a, [a[0] + 0.6, a[1], a[2]], [b[0] - 0.9, b[1], 0], b, j / 23))); });
+      // alles Tiefen-sortiert zeichnen: Ringpunkte, Kern, Pakete
+      const D = [];
+      for (let k = 0; k < RING; k++) {
+        const a = k / RING * Math.PI * 2 + yaw, P = proj(ring(a));
+        const wave = 0.5 + 0.5 * Math.sin(a * 4 - now / 900);
+        D.push({ z: P[3], f: () => { const depth = (P[2] - 0.8) / 0.4, gl = Math.min(1, glow[k]);
+          ctx.fillStyle = gl > 0.05 ? `rgba(${mixC(I, core, 0.4)},${0.25 + 0.6 * gl})` : `rgba(${I},${(0.1 + 0.16 * wave) * (0.45 + 0.55 * depth)})`;
+          ctx.beginPath(); ctx.arc(P[0], P[1], (1.1 + 1.5 * gl) * P[2], 0, 7); ctx.fill(); } });
+      }
+      // zweiter, feiner Innenring (Orbit) für Tiefe
+      for (let k = 0; k < 60; k++) {
+        const a = k / 60 * Math.PI * 2 - yaw * 1.6, P = proj(ring(a, 0.62));
+        D.push({ z: P[3], f: () => { ctx.fillStyle = `rgba(${core},${0.10 + 0.16 * (P[2] - 0.8) / 0.4})`; ctx.beginPath(); ctx.arc(P[0], P[1], 0.9 * P[2], 0, 7); ctx.fill(); } });
+      }
+      const C = proj([0, 0, 0]), br = 0.5 + 0.5 * Math.sin(now / 1100);
+      D.push({ z: 0, f: () => {
+        const rg = ctx.createRadialGradient(C[0], C[1], 0, C[0], C[1], S * 0.55);
+        rg.addColorStop(0, `rgba(${core},${0.30 + 0.10 * br})`); rg.addColorStop(1, `rgba(${core},0)`);
+        ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(C[0], C[1], S * 0.55, 0, 7); ctx.fill();
+        const cg = ctx.createRadialGradient(C[0] - 2, C[1] - 2, 0, C[0], C[1], 7 + br);
+        cg.addColorStop(0, '#fff'); cg.addColorStop(0.35, `rgb(${core})`); cg.addColorStop(1, `rgba(${core},0)`);
+        ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(C[0], C[1], 7 + br, 0, 7); ctx.fill(); } });
+      for (const p of parts) {
+        if (!p.w) continue; const P = proj(p.w);
+        D.push({ z: P[3], f: () => {
+          const r = (p.big ? 3.1 : 2.1) * P[2];
+          for (let j = p.trail.length - 1; j > 0; j--) { const T = proj(p.trail[j]); ctx.fillStyle = `rgba(${p.col},${0.28 * (1 - j / p.trail.length)})`; ctx.beginPath(); ctx.arc(T[0], T[1], r * (1 - j / (p.trail.length + 2)), 0, 7); ctx.fill(); }
+          ctx.fillStyle = `rgba(${p.col},.22)`; ctx.beginPath(); ctx.arc(P[0], P[1], r * 2.8, 0, 7); ctx.fill();
+          ctx.fillStyle = `rgb(${p.col})`; ctx.beginPath(); ctx.arc(P[0], P[1], r, 0, 7); ctx.fill(); } });
+      }
+      D.sort((a, b) => b.z - a.z);
+      if (dark) ctx.globalCompositeOperation = 'lighter';
+      for (const d of D) d.f();
+      ctx.globalCompositeOperation = 'source-over';
+      // Beschriftungen
+      const fs = narrow ? 11 : 12.5, lab = (n) => (narrow && SHORT[n]) || n;
+      ctx.font = `500 ${fs}px Inter, system-ui, sans-serif`; ctx.textBaseline = 'middle';
+      sources.forEach((s, i) => { const P = proj(srcP(i, sources.length)); ctx.textAlign = 'right'; ctx.fillStyle = `rgba(${I},.72)`; ctx.fillText(lab(s.n), P[0] - 12, P[1]);
+        ctx.fillStyle = `rgb(${COL[s.a] || COL.unbekannt})`; ctx.beginPath(); ctx.arc(P[0] - 3, P[1], 3, 0, 7); ctx.fill(); });
+      TARGETS.forEach((t, i) => { const P = proj(tgtP(i)), hit = t.hit ? Math.max(0, 1 - (now - t.hit) / 700) : 0;
+        if (hit) { ctx.strokeStyle = `rgba(${t.c},${0.6 * hit})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(P[0] + 4, P[1], 5 + 9 * (1 - hit), 0, 7); ctx.stroke(); }
+        ctx.fillStyle = `rgb(${t.c})`; ctx.beginPath(); ctx.arc(P[0] + 4, P[1], 3.5 + 1.5 * hit, 0, 7); ctx.fill();
+        ctx.textAlign = 'left'; ctx.fillStyle = `rgba(${I},.72)`; ctx.fillText(lab(t.n), P[0] + 14, P[1]); });
+      if (!narrow && St) { ctx.textAlign = 'center'; ctx.font = '500 11px Inter, system-ui, sans-serif'; ctx.fillStyle = `rgba(${I},.45)`; ctx.fillText(parts.length + ' Pakete unterwegs', C[0], H - 12); }
+    }
     function frame(now) {
       raf = 0; if (!vis || !cv.isConnected) return;
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
-      if (cv.clientWidth !== Math.round(W) || cv.clientHeight !== Math.round(H)) size();
-      const g = geo(), I = ink(), dark = I[0] > 150;
-      spin += dt * 0.25;
-      // neue Pakete: Grundrauschen aus den Quellen + echte Ereignisse aus der Warteschlange
-      sources.forEach((s, i) => { acc[i] = (acc[i] || 0) + dt * s.rate * 0.9; while (acc[i] >= 1) { acc[i]--; spawn(i, null); } });
-      while (queue.length) { const k = queue.shift(); if (k === 'fehler') for (let j = 0; j < 4; j++) spawn(Math.floor(Math.random() * sources.length), 'dash', true); else spawn(Math.floor(Math.random() * sources.length), k); }
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-      // Leitbahnen
-      ctx.lineWidth = 1;
-      sources.forEach((s, i) => { const y = g.srcY(i, sources.length), ex = g.cx + Math.cos(Math.PI) * g.R; ctx.strokeStyle = `rgba(${I},.07)`; ctx.beginPath(); ctx.moveTo(g.sx, y); ctx.bezierCurveTo(g.sx + (ex - g.sx) * 0.5, y, ex - 40, g.cy, ex, g.cy); ctx.stroke(); });
-      TARGETS.forEach((t, i) => { const y = g.tgtY(i), ex = g.cx + g.R; ctx.strokeStyle = `rgba(${I},.07)`; ctx.beginPath(); ctx.moveTo(ex, g.cy); ctx.bezierCurveTo(ex + 40, g.cy, g.tx - (g.tx - ex) * 0.5, y, g.tx, y); ctx.stroke(); });
-      // Ring aus Punkten
-      for (let k = 0; k < RING; k++) {
-        glow[k] *= 0.93;
-        const a = k / RING * Math.PI * 2 + spin, wave = 0.5 + 0.5 * Math.sin(a * 3 - now / 700);
-        const x = g.cx + Math.cos(a) * g.R, y = g.cy + Math.sin(a) * g.R, gl = Math.min(1, glow[k]);
-        ctx.fillStyle = `rgba(${I},${0.16 + 0.18 * wave + 0.5 * gl})`;
-        ctx.beginPath(); ctx.arc(x, y, 1.4 + 1.6 * gl, 0, 7); ctx.fill();
-      }
-      // Kern
-      const S = EdgeSys.cached && EdgeSys.cached(), core = COL[(S && S.gesamt) || 'unbekannt'];
-      const br = 0.5 + 0.5 * Math.sin(now / 900);
-      const rg = ctx.createRadialGradient(g.cx, g.cy, 0, g.cx, g.cy, g.R * 0.8);
-      rg.addColorStop(0, `rgba(${core},${0.32 + 0.12 * br})`); rg.addColorStop(1, `rgba(${core},0)`);
-      ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(g.cx, g.cy, g.R * 0.8, 0, 7); ctx.fill();
-      ctx.fillStyle = `rgb(${core})`; ctx.beginPath(); ctx.arc(g.cx, g.cy, 3.5 + br, 0, 7); ctx.fill();
-      ctx.font = '600 12px Inter, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = `rgba(${I},.85)`;
-      ctx.fillText(String(parts.length), g.cx, g.cy + 22); if (!g.narrow) { ctx.font = '11px Inter, system-ui, sans-serif'; ctx.fillStyle = `rgba(${I},.5)`; ctx.fillText('Pakete im Kreis', g.cx, g.cy + 36); }
-      // Pakete
-      ctx.globalCompositeOperation = dark ? 'lighter' : 'source-over';
-      for (let i = parts.length - 1; i >= 0; i--) {
-        const p = parts[i]; let x, y, c = p.c, al = 0.9;
-        if (p.ph === 0) { // herein
-          p.t += dt * p.sp; const sy = g.srcY(p.si, sources.length), ex = g.cx + Math.cos(p.enterA) * g.R, ey = g.cy + Math.sin(p.enterA) * g.R;
-          x = bez(g.sx, g.sx + (ex - g.sx) * 0.5, ex - 40, ex, Math.min(1, p.t)); y = bez(sy, sy, ey, ey, Math.min(1, p.t));
-          if (p.t >= 1) { p.ph = 1; p.t = 0; p.a = p.enterA; glow[Math.floor(((p.a - spin) / (Math.PI * 2) % 1 + 1) % 1 * RING)] += 1; }
-        } else if (p.ph === 1) { // im Kreis: zum Ausgang rechts (Winkel 0) laufen
-          p.a += dt * p.travel; const target = Math.PI * 2 * Math.ceil(p.a / (Math.PI * 2));
-          x = g.cx + Math.cos(p.a) * g.R; y = g.cy + Math.sin(p.a) * g.R;
-          glow[Math.floor(((p.a - spin) / (Math.PI * 2) % 1 + 1) % 1 * RING)] += 0.08;
-          const mix = Math.max(0, 1 - (target - p.a) / Math.PI); c = c.map((v, j) => Math.round(v + (p.tc[j] - v) * mix));
-          if (target - p.a < 0.02) { p.ph = 2; p.t = 0; }
-        } else { // hinaus zum Ziel
-          p.t += dt * p.sp; const ty = g.tgtY(p.ti), ex = g.cx + g.R; c = p.tc;
-          x = bez(ex, ex + 40, g.tx - (g.tx - ex) * 0.5, g.tx, Math.min(1, p.t)); y = bez(g.cy, g.cy, ty, ty, Math.min(1, p.t));
-          al = 0.9 * (1 - Math.max(0, p.t - 0.85) / 0.15);
-          if (p.t >= 1) { TARGETS[p.ti].hit = now; parts.splice(i, 1); continue; }
-        }
-        const r = p.big ? 3.2 : 2;
-        ctx.fillStyle = `rgba(${c},${al * 0.25})`; ctx.beginPath(); ctx.arc(x, y, r * 2.6, 0, 7); ctx.fill();
-        ctx.fillStyle = `rgba(${c},${al})`; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
-      }
-      ctx.globalCompositeOperation = 'source-over';
-      // Beschriftung Quellen (links) und Ziele (rechts)
-      ctx.font = (g.narrow ? '11px' : '12px') + ' Inter, system-ui, sans-serif';
-      sources.forEach((s, i) => { const y = g.srcY(i, sources.length); ctx.textAlign = 'right'; ctx.fillStyle = `rgba(${I},.75)`; ctx.fillText(label(s.n, g), g.sx - 12, y + 4); ctx.fillStyle = `rgb(${COL[s.a] || COL.unbekannt})`; ctx.beginPath(); ctx.arc(g.sx - 4, y, 3, 0, 7); ctx.fill(); });
-      TARGETS.forEach((t, i) => { const y = g.tgtY(i), hit = t.hit ? Math.max(0, 1 - (now - t.hit) / 600) : 0;
-        ctx.fillStyle = `rgba(${t.c},${0.35 + 0.65 * hit})`; ctx.beginPath(); ctx.arc(g.tx + 4, y, 3.5 + 3 * hit, 0, 7); ctx.fill();
-        ctx.textAlign = 'left'; ctx.fillStyle = `rgba(${I},.75)`; ctx.fillText(label(t.n, g), g.tx + 14, y + 4); });
+      if (cv.clientWidth !== Math.round(W) || cv.clientHeight !== Math.round(H)) { size(); layout(); }
+      step(dt); draw(now);
       if (!calm) raf = requestAnimationFrame(frame);
     }
     const io = new IntersectionObserver((es) => { vis = es.some((e) => e.isIntersecting); if (vis && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); } });
-    io.observe(cv); size(); raf = requestAnimationFrame(frame);
+    io.observe(cv); size(); layout();
+    if (calm) { for (let i = 0; i < 60; i++) step(0.05); }
+    raf = requestAnimationFrame(frame);
   }
 
   /* echte Ereignisse */
-  if (window.J && J.on) J.on('orb', (s) => { if (s === 'think') pulse('jarvis', 3); });
+  if (window.J && J.on) J.on('orb', (s) => { if (s === 'think') pulse('jarvis', 2); });
   addEventListener('error', () => pulse('fehler'));
-  const wrap = (name, k) => { if (typeof App === 'undefined') return; const o = App[name]; if (typeof o !== 'function') return; App[name] = function () { pulse(k, 2); return o.apply(this, arguments); }; };
+  const wrap = (name, k) => { if (typeof App === 'undefined') return; const o = App[name]; if (typeof o !== 'function') return; App[name] = function () { pulse(k); return o.apply(this, arguments); }; };
   wrap('saveJournal', 'journal'); wrap('saveSessions', 'journal'); wrap('renderStart', 'dash');
   return { mount, pulse };
 })();
