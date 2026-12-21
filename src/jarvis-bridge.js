@@ -20,6 +20,23 @@ const JarvisBridge = (() => {
   const num = (v) => (v == null || !isFinite(+v) ? null : Math.round(+v * 100) / 100);
   const iso = (t) => { try { return new Date(t * 1000).toISOString().slice(0, 10); } catch { return null; } };
 
+  /* v2 (21.12.2026): Systemlage mitschicken – Ampel aller Projekte, Datenfrische, Fehler auf diesem Gerät.
+     Neue Felder, alte bleiben gleich: das HUD versteht weiter alles von v1. */
+  function sysInfo() {
+    try {
+      if (typeof EdgeSys === 'undefined') return null;
+      const S = EdgeSys.cached && EdgeSys.cached(), E = EdgeSys.errors();
+      const own = S && S.projekte ? S.projekte.find((p) => p.id === 'edge-lab') : null;
+      return {
+        gesamt: S ? S.gesamt : null, geprueft: S ? S.erstellt : null,
+        projekte: S && S.projekte ? S.projekte.map((p) => ({ name: p.name, ampel: p.ampel })) : [],
+        daten: own ? own.punkte.filter((x) => x.art === 'daten').map((x) => ({ name: x.name, ampel: x.ampel, text: x.text })) : [],
+        hinweise: S ? (S.hinweise || []).slice(0, 3) : [],
+        fehler: E.length, letzterFehler: E.length ? String(E[E.length - 1].m).slice(0, 160) : null
+      };
+    } catch { return null; }
+  }
+
   function summary() {
     const sess = (App.sessions || []).filter((s) => s && s.created);
     const journal = (App.journal || []).filter((t) => t && t.status !== 'open' && isFinite(t.pnl));
@@ -48,12 +65,13 @@ const JarvisBridge = (() => {
     });
     let lv = null; try { lv = (typeof Pass !== 'undefined') ? (Pass.last || Pass.refresh()) : null; } catch { }
     return {
-      v: 1, t: Date.now(), app: APP,
+      v: 2, t: Date.now(), app: APP,
       total: { sess: sess.length, trades: journal.length, r: num(journal.reduce((x, t) => x + (isFinite(t.r) ? +t.r : 0), 0)), win: journal.length ? num(allWins / journal.length) : null },
       week: span(t0 - WEEK, t0), prev: span(t0 - 2 * WEEK, t0 - WEEK),
       level: lv ? { lv: lv.level, xp: lv.total, from: lv.from, to: lv.to == null ? null : lv.to, next: lv.to == null ? null : lv.to - lv.total } : null,
       goals: lv && lv.week && lv.week.goals ? lv.week.goals.map((g) => ({ label: String(g.label || ''), cur: g.cur, target: g.target, done: !!g.done })) : [],
-      sessions: list
+      sessions: list,
+      system: sysInfo()
     };
   }
 
@@ -63,6 +81,7 @@ const JarvisBridge = (() => {
     const enc = (o) => JSON.stringify(o).replace(/[\u0080-￿]/g, (c) => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
     let body = enc(s);
     while (body.length > 7000 && s.sessions.length > 3) { s.sessions.pop(); body = enc(s); }
+    if (body.length > 7000 && s.system) { s.system.daten = []; s.system.hinweise = []; body = enc(s); }
     return body;
   }
 

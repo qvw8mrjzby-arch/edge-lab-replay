@@ -160,3 +160,4 @@
 .dz-sys-h { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
 .dz-sys-h li { font-size: 12.5px; padding: 7px 10px; border-radius: 10px; background: rgba(240,165,42,.10); border: 1px solid rgba(240,165,42,.22); }
 .dz-a-pausiert { --dz-a: #9aa0ad; }
+.dz-a-lokal { --dz-a: #6f8dff; }

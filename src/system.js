@@ -5,14 +5,15 @@
    - Bewegung: Zahlen zählen hoch, Karten blenden gestaffelt ein, Jarvis-Orb schimmert beim Denken */
 const EdgeSys = (() => {
   const URL_ = 'https://raw.githubusercontent.com/qvw8mrjzby-arch/Visual-Netz-/HEAD/system/status.json';
-  const WORT = { ok: 'alles läuft', warnung: 'läuft, mit Warnungen', fehler: 'braucht Aufmerksamkeit', unbekannt: 'noch nicht geprüft' };
+  const WORT = { ok: 'alles läuft', warnung: 'läuft, mit Warnungen', fehler: 'braucht Aufmerksamkeit', unbekannt: 'noch nicht geprüft', pausiert: 'pausiert', lokal: 'läuft lokal' };
   let cache = null, pending = null;
   async function load() {
     if (cache && Date.now() - cache.at < 10 * 60000) return cache.d;
     if (pending) return pending;
     pending = (async () => {
       try { const r = await fetch(URL_ + '?t=' + Math.floor(Date.now() / 600000), { cache: 'no-store' }); if (r.ok) cache = { at: Date.now(), d: await r.json() }; } catch { }
-      pending = null; return cache && cache.d;
+      pending = null; try { if (cache && window.JarvisBridge) JarvisBridge.schedule(1500); } catch { }
+      return cache && cache.d;
     })();
     return pending;
   }
@@ -81,13 +82,14 @@ const EdgeSys = (() => {
       const own = S.projekte.find((x) => x.id === 'edge-lab');
       const min = Math.round((Date.now() - Date.parse(S.erstellt)) / 60000);
       z.push('**System: ' + (WORT[S.gesamt] || S.gesamt) + '** · geprüft vor ' + (min < 90 ? min + ' Min.' : Math.round(min / 60) + ' Std.'));
-      z.push(S.projekte.map((p) => '- ' + p.name + ': ' + (p.pausiert ? 'pausiert' : WORT[p.ampel] || p.ampel)).join('\n'));
+      z.push(S.projekte.map((p) => '- ' + p.name + ': ' + (WORT[p.ampel] || p.ampel)).join('\n'));
       if (own) z.push('**Daten dieser App**\n' + own.punkte.filter((x) => x.art === 'daten').map((x) => '- ' + x.name + ': ' + x.text + (x.ampel !== 'ok' ? ' ⚠️' : '')).join('\n'));
       if ((S.hinweise || []).length) z.push('**Achtung**\n' + S.hinweise.slice(0, 4).map((h) => '- ' + h).join('\n'));
     }
     z.push(e.length ? '**Dieses Gerät:** ' + e.length + ' abgefangene Fehler in 7 Tagen, zuletzt „' + e[e.length - 1].m + '“. Details: Dashboard → System.' : '**Dieses Gerät:** keine Fehler in den letzten 7 Tagen.');
     return z.join('\n\n');
   }
-  return { load, summary, isSysQ, answer, errors: recent, clearErrors: () => { try { localStorage.removeItem(KEY); } catch { } }, animate, WORT };
+  const cached = () => cache && cache.d;
+  return { load, cached, summary, isSysQ, answer, errors: recent, clearErrors: () => { try { localStorage.removeItem(KEY); } catch { } }, animate, WORT };
 })();
 window.EdgeSys = EdgeSys;
