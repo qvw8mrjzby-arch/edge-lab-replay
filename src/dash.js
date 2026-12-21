@@ -198,11 +198,15 @@ const Dash = (() => {
   async function sysCard(root) {
     const box = root && root.querySelector('.dz-sys'); if (!box) return;
     try {
-      if (!sysCache || Date.now() - sysCache.at > 10 * 60000) {
+      if (window.EdgeSys) sysCache = { at: Date.now(), d: await EdgeSys.load() };
+      else if (!sysCache || Date.now() - sysCache.at > 10 * 60000) {
         const r = await fetch(SYS_URL + '?t=' + Math.floor(Date.now() / 600000), { cache: 'no-store' });
         if (!r.ok) return; sysCache = { at: Date.now(), d: await r.json() };
       }
       const S = sysCache.d; if (!S || !S.projekte) return;
+      const E = window.EdgeSys ? EdgeSys.errors() : [];
+      const errHtml = '<details class="dz-sys-e"><summary>Dieses Gerät: ' + (E.length ? E.length + ' abgefangene Fehler in 7 Tagen' : 'keine Fehler in 7 Tagen') + '</summary>' +
+        (E.length ? '<ol>' + E.slice().reverse().map((x) => '<li>' + esc(x.m) + (x.n > 1 ? ' (' + x.n + '×)' : '') + ' <small>' + new Date(x.t).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' · ' + esc(x.w || '') + '</small></li>').join('') + '</ol><button type="button" class="btn sm" data-sys-clear>Protokoll leeren</button>' : '') + '</details>';
       const own = S.projekte.find((p) => p.id === 'edge-lab');
       const when = new Date(S.erstellt).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
       const proj = S.projekte.map((p) => '<div class="dz-sys-p dz-a-' + p.ampel + '"><i></i><b>' + esc(p.name) + '</b><small>' + (SYS_W[p.ampel] || p.ampel) + '</small></div>').join('');
@@ -210,8 +214,9 @@ const Dash = (() => {
       const hints = (S.hinweise || []).slice(0, 3).map((h) => '<li>' + esc(h) + '</li>').join('');
       box.innerHTML = '<div class="card-h"><h3><span class="dz-sys-dot dz-a-' + S.gesamt + '"><i></i></span>System · ' + (SYS_W[S.gesamt] || '') + '</h3><span class="hint">geprüft ' + when + '</span></div>' +
         '<div class="dz-sys-in"><div><div class="dz-nh-h"><b>Alle Projekte</b></div>' + proj + '</div>' + (feeds ? '<div><div class="dz-nh-h"><b>Daten dieser App</b></div>' + feeds + '</div>' : '') + '</div>' +
-        (hints ? '<ul class="dz-sys-h">' + hints + '</ul>' : '');
+        (hints ? '<ul class="dz-sys-h">' + hints + '</ul>' : '') + errHtml;
       box.hidden = false;
+      const cl = box.querySelector('[data-sys-clear]'); if (cl) cl.addEventListener('click', () => { EdgeSys.clearErrors(); sysCard(root); });
     } catch { }
   }
 
@@ -232,7 +237,7 @@ const Dash = (() => {
     const body = document.getElementById('stBody'); if (!body) return;
     const old = body.querySelector('.dz'); if (old) old.remove();
     body.insertAdjacentHTML('afterbegin', html());
-    today(body.querySelector('.dz')); sysCard(body.querySelector('.dz'));
+    today(body.querySelector('.dz')); sysCard(body.querySelector('.dz')); if (window.EdgeSys) EdgeSys.animate(body.querySelector('.dz'));
     bind(body, (go) => { location.hash = '#' + go; });
     const name = (typeof J !== 'undefined' && J.S && J.S.settings && J.S.settings.name) || '';
     const h = new Date().getHours(), greet = h < 11 ? 'Guten Morgen' : h < 18 ? 'Hallo' : 'Guten Abend';
@@ -244,7 +249,7 @@ const Dash = (() => {
     if (!el) return;
     el.innerHTML = html();
     const nav = (target) => go(target); nav.space = true;
-    today(el.querySelector('.dz')); sysCard(el.querySelector('.dz'));
+    today(el.querySelector('.dz')); sysCard(el.querySelector('.dz')); if (window.EdgeSys) EdgeSys.animate(el.querySelector('.dz'));
     bind(el, nav);
   }
   const orig = App.renderStart;

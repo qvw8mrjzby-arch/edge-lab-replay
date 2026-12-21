@@ -183,3 +183,9 @@ Bereiche: Übersicht · Charts · Journal · Backtests · Statistik · Analyse �
 - `NH.planet` in `src/news-hub.js` (News Intelligence): Planet etwas kleiner, damit Atmosphäre, Mond und Bahnen Platz haben. Neu: Einflug beim Öffnen, Sternenhimmel als Bild (Milchstraße, farbige Sterne, wenige funkelnde, gelegentlich Sternschnuppe), Nachtlichter der Städte (zufällige Landpunkte auf der Nachtseite, funkeln), warmer Dämmerungs-Saum an der Tag/Nacht-Grenze, Sonnenglanz auf dem Meer, hellerer Rand auf der Sonnenseite, zweilagige Atmosphäre, Längen- und Breitengrade, Mond mit Phase zur Sonne, zwei Umlaufbahnen mit Satelliten, animierte Datenbögen der heißesten Brennpunkte zur Wall Street (mit Lichtpuls), additiv leuchtende Lichtsäulen, Wellen an offenen Börsen.
 - Schwache Geräte (≤4 Kerne oder Touch): weniger Bögen, keine Sternschnuppen, halb so viele Nachtlichter.
 - 17.12.2026 (v48): Mond wieder entfernt (Eliano: sah nicht gut aus). Umlaufbahnen mit Satelliten bleiben.
+
+## Systemzentrale (21.12.2026, live, sw.js Cache v49)
+- `src/system.js` + `src/system.css` (in build.py): `EdgeSys.load()` holt die Ampel aller Projekte vom Systemwächter (Repo Visual-Netz-, `system/status.json`, alle 3 Std.); Fehlerprotokoll auf dem Gerät (`elr.errlog`, max. 40, window error/unhandledrejection); `Jarvis.persona()` bekommt die Systemlage angehängt (Jarvis beantwortet „Läuft alles?“, „Wie alt sind die Daten?“); Bewegung: Dashboard-Karten gestaffelt einblenden, Zahlen zählen hoch, Balken wachsen, Jarvis-Orb schimmert beim Denken.
+- Dashboard-Karte „System“ (dash.js `sysCard`): alle Projekte, Datenfrische dieser App, Hinweise, Fehlerliste dieses Geräts.
+- Automatik: Taktgeber-Job in markt.yml/daten.yml (werktags plant jeder Lauf nach 50 Min. den nächsten, weil GitHub geplante Läufe oft ausfallen lässt); fetch-earnings.mjs überspringt hängende Server und hat 10 Min. Deadline, alte Werte bleiben.
+

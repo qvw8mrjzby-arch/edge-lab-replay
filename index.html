@@ -2244,6 +2244,20 @@ html.mode-anim, html.mode-anim * { transition: background-color .35s ease, borde
 .badge.badge-auto { cursor: pointer; background: color-mix(in srgb, var(--accent) 12%, transparent); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); color: var(--accent); font-family: inherit; font-weight: 600; line-height: 16px; }
 .badge.badge-auto:hover { background: color-mix(in srgb, var(--accent) 20%, transparent); }
 
+/* Systemzentrale-Karte im Dashboard (hell und dunkel) */
+.dz-sys .card-h h3 { display: flex; align-items: center; gap: 10px; }
+.dz-sys-in { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px 28px; }
+.dz-sys-p, .dz-sys-f { display: grid; grid-template-columns: 10px 1fr auto; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid rgba(127,127,127,.14); font-size: 13.5px; }
+.dz-sys-p:last-child, .dz-sys-f:last-child { border-bottom: 0; }
+.dz-sys-p small, .dz-sys-f small { opacity: .65; font-size: 12px; text-align: right; }
+.dz-sys-p i, .dz-sys-f i, .dz-sys-dot i { width: 9px; height: 9px; border-radius: 50%; background: var(--dz-a); box-shadow: 0 0 0 3px color-mix(in srgb, var(--dz-a) 20%, transparent), 0 0 10px var(--dz-a); display: block; }
+.dz-sys-dot { display: inline-flex; }
+.dz-sys-dot.dz-a-fehler i { animation: dzSysPuls 1.8s ease-in-out infinite; }
+@keyframes dzSysPuls { 50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--dz-a) 8%, transparent), 0 0 18px var(--dz-a); } }
+.dz-a-ok { --dz-a: #30c27a; } .dz-a-warnung { --dz-a: #f0a52a; } .dz-a-fehler { --dz-a: #ff4f62; } .dz-a-unbekannt { --dz-a: #8b90a0; }
+.dz-sys-h { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.dz-sys-h li { font-size: 12.5px; padding: 7px 10px; border-radius: 10px; background: rgba(240,165,42,.10); border: 1px solid rgba(240,165,42,.22); }
+
 /* Live-Trades, Live-Statistik, Quartalszahlen (src/demo.js, src/earnings.js)
    Nur Theme-Variablen (--up/--dn/--acc/--line/--ink/--mut kommen aus deinem Pass-Design) und halbtransparente Flächen → Glas bleibt, Designs wirken mit. */
 
@@ -3004,6 +3018,25 @@ html.mode-anim, html.mode-anim * { transition: background-color .35s ease, borde
   .jt > .page-hd, .jt > .card, .jt > .split, .jt > div > .card { animation: gIn .35s cubic-bezier(.2,.8,.2,1) both; }
   @keyframes gIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 }
+/* Systemzentrale: Bewegung + Denk-Schimmer + Fehlerliste */
+@keyframes sysIn { from { opacity: 0; transform: translateY(10px) scale(.985); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+.sys-in { animation: sysIn .55s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--sys-i, 0) * 45ms); }
+.dz-spark i { transform-origin: bottom; }
+.sys-in .dz-spark i { animation: sysBar .6s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--sys-i, 0) * 45ms + 180ms); }
+@keyframes sysBar { from { transform: scaleY(.05); } }
+.dz-cols i { transform-origin: bottom; animation: sysBar .7s cubic-bezier(.2,.8,.2,1) both; }
+.dz-cols i:nth-child(3n) { animation-delay: 60ms; } .dz-cols i:nth-child(3n+1) { animation-delay: 120ms; }
+.jt-fab.sys-think { border-color: transparent !important; }
+.jt-fab.sys-think::before { content: ""; position: absolute; inset: -2px; border-radius: inherit; padding: 2px; background: conic-gradient(from var(--sys-a, 0deg), rgba(242,193,78,0), #f2c14e, #6f8dff, rgba(242,193,78,0) 70%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: sysSpin 1.1s linear infinite; pointer-events: none; }
+.jt-fab.sys-think span::after { content: " denkt …"; opacity: .7; }
+@property --sys-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes sysSpin { to { --sys-a: 360deg; } }
+.dz-sys-e { margin-top: 12px; font-size: 12.5px; }
+.dz-sys-e summary { cursor: pointer; opacity: .8; }
+.dz-sys-e ol { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 4px; max-height: 220px; overflow: auto; }
+.dz-sys-e small { opacity: .6; }
+.dz-sys-e button { margin-top: 8px; }
+@media (prefers-reduced-motion: reduce) { .sys-in, .sys-in .dz-spark i, .dz-cols i, .jt-fab.sys-think::before { animation: none !important; } }
 </style>
 </head>
 <body>
@@ -12183,6 +12216,84 @@ JV.context = async (q) => {
 };
 }
 
+/* Systemzentrale im Edge Lab
+   - EdgeSys.load(): Ampel aller Projekte vom Systemwächter (Repo Visual-Netz-, alle 3 Std. geprüft)
+   - Fehlerprotokoll: fängt Fehler auf diesem Gerät ab (localStorage 'elr.errlog', höchstens 40), damit nichts still kaputtgeht
+   - Jarvis kennt die Systemlage: Jarvis.persona() bekommt eine kurze Zeile dazu
+   - Bewegung: Zahlen zählen hoch, Karten blenden gestaffelt ein, Jarvis-Orb schimmert beim Denken */
+const EdgeSys = (() => {
+  const URL_ = 'https://raw.githubusercontent.com/qvw8mrjzby-arch/Visual-Netz-/HEAD/system/status.json';
+  const WORT = { ok: 'alles läuft', warnung: 'läuft, mit Warnungen', fehler: 'braucht Aufmerksamkeit', unbekannt: 'noch nicht geprüft' };
+  let cache = null, pending = null;
+  async function load() {
+    if (cache && Date.now() - cache.at < 10 * 60000) return cache.d;
+    if (pending) return pending;
+    pending = (async () => {
+      try { const r = await fetch(URL_ + '?t=' + Math.floor(Date.now() / 600000), { cache: 'no-store' }); if (r.ok) cache = { at: Date.now(), d: await r.json() }; } catch { }
+      pending = null; return cache && cache.d;
+    })();
+    return pending;
+  }
+  /* ---------- Fehlerprotokoll ---------- */
+  const KEY = 'elr.errlog';
+  const errs = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } };
+  function logErr(msg, where) {
+    msg = String(msg || 'Unbekannter Fehler').slice(0, 300);
+    if (/ResizeObserver loop|Script error\.?$|AbortError|Failed to fetch|NetworkError|Load failed/i.test(msg)) return;
+    const L = errs(), t = Date.now(), last = L[L.length - 1];
+    if (last && last.m === msg && t - last.t < 60000) { last.n = (last.n || 1) + 1; }
+    else L.push({ t, m: msg, w: String(where || location.hash || '').slice(0, 120), v: (document.querySelector('meta[name="elr-build"]') || {}).content || '' });
+    try { localStorage.setItem(KEY, JSON.stringify(L.slice(-40))); } catch { }
+  }
+  addEventListener('error', (e) => { if (e && e.message) logErr(e.message, (e.filename ? e.filename.split('/').pop() : '') + ':' + (e.lineno || '')); });
+  addEventListener('unhandledrejection', (e) => { const r = e && e.reason; if (r && (r.code || r.status)) return; logErr(r && (r.message || r), 'Promise'); });
+  const recent = (days = 7) => errs().filter((x) => Date.now() - x.t < days * 864e5);
+
+  /* ---------- Jarvis kennt die Systemlage ---------- */
+  function summary() {
+    const S = cache && cache.d; const p = [];
+    if (S && S.projekte) {
+      const own = S.projekte.find((x) => x.id === 'edge-lab');
+      p.push('Systemlage (Wächter, ' + new Date(S.erstellt).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + '): insgesamt ' + (WORT[S.gesamt] || S.gesamt) + '.');
+      if (own) p.push('Daten dieser App: ' + own.punkte.filter((x) => x.art === 'daten').map((x) => x.name + ' ' + x.text).join('; ') + '.');
+      if ((S.hinweise || []).length) p.push('Hinweise: ' + S.hinweise.slice(0, 4).join('; ') + '.');
+    }
+    const e = recent(); if (e.length) p.push('Auf diesem Gerät ' + e.length + ' abgefangene Fehler in 7 Tagen, zuletzt: ' + e[e.length - 1].m + '.');
+    return p.join(' ');
+  }
+  const hookPersona = () => {
+    if (!window.Jarvis || !Jarvis.persona || Jarvis.persona.__sys) return;
+    const orig = Jarvis.persona;
+    Jarvis.persona = function () { const s = summary(); return orig.apply(this, arguments) + (s ? '\n' + s + ' Wenn der Nutzer nach dem System, den Daten oder Fehlern fragt, nutze genau diese Angaben; erwähne sie sonst nur, wenn Daten veraltet sind und das die Antwort betrifft.' : ''); };
+    Jarvis.persona.__sys = true;
+  };
+  hookPersona(); load();
+
+  /* ---------- Bewegung ---------- */
+  const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function countUp(root) {
+    if (!root || calm()) return;
+    root.querySelectorAll('.dz-v b').forEach((b) => {
+      const txt = b.textContent, m = txt.match(/^([^\d-]*)(-?[\d.]+)(.*)$/); if (!m) return;
+      const end = parseInt(m[2].replace(/\./g, ''), 10); if (!isFinite(end) || end < 2) return;
+      const t0 = performance.now(), dur = 700 + Math.min(600, end * 4);
+      const step = (now) => { const k = Math.min(1, (now - t0) / dur), v = Math.round(end * (1 - Math.pow(1 - k, 3))); b.textContent = m[1] + v.toLocaleString('de-DE') + m[3]; if (k < 1) requestAnimationFrame(step); else b.textContent = txt; };
+      requestAnimationFrame(step);
+    });
+  }
+  function enter(root) {
+    if (!root || calm()) return;
+    const items = [...root.querySelectorAll('.dz-actions > *, .dz-tile, .dz > .card, .dz-two > .card, .dz-prog, .dz-progress')];
+    items.forEach((el, i) => { el.style.setProperty('--sys-i', Math.min(i, 14)); el.classList.add('sys-in'); });
+  }
+  function animate(root) { enter(root); countUp(root); }
+  /* Jarvis-Orb: Denk-Schimmer */
+  if (window.J && J.on) J.on('orb', (s) => { const f = document.getElementById('jvFab'); if (f) f.classList.toggle('sys-think', s === 'think'); });
+
+  return { load, summary, errors: recent, clearErrors: () => { try { localStorage.removeItem(KEY); } catch { } }, animate, WORT };
+})();
+window.EdgeSys = EdgeSys;
+
 /* Jarvis-Terminal — Bereiche: Marktüberblick, Morning Briefing, Markt-Explorer, News Intelligence, Makroökonomie */
 'use strict';
 {
@@ -15915,7 +16026,7 @@ const Dash = (() => {
     const tl = '<section class="card dz-feed"><div class="card-h"><h3>Zuletzt gemacht</h3><a href="#journal" data-go="journal">Journal</a></div>' +
       (feed.length ? '<div class="dz-list">' + feed.map((x) => '<button type="button" class="dz-row" data-go="' + x.go + '"><span class="dz-ic dz-' + x.k + '">' + ic(x.k) + '</span><span class="dz-m"><b>' + esc(x.txt) + '</b><small class="' + (x.cls || '') + '">' + esc(x.sub) + '</small></span><time>' + ago(x.t) + '</time></button>').join('') + '</div>'
         : '<p class="hint">Noch nichts passiert – starte eine Backtest-Session oder einen Trade im Handels-Desk. Alles, was du machst, erscheint hier.</p>') + '</section>';
-    return h + '<section class="card dz-today"></section><div class="dz-two">' + act + tl + '</div></section>';
+    return h + '<section class="card dz-today"></section><div class="dz-two">' + act + tl + '</div><section class="card dz-sys" hidden></section></section>';
   }
 
   /* ---------- Heute: Börsenzeiten mit Countdown + wichtige Termine ---------- */
@@ -15970,6 +16081,35 @@ const Dash = (() => {
       evb.insertAdjacentHTML('beforeend', '<div class="dz-nh"><div class="dz-nh-h"><b>Top-Meldungen</b><a class="hint" href="#news" data-nh>Alle News →</a></div>' + top.map((n) => '<a class="dz-nh-i" href="#news" data-nh><i class="dz-nh-d ' + n.sev + '"></i><span>' + esc(n.title) + '</span><small>' + esc(n.src || '') + '</small></a>').join('') + '</div>');
     } catch { }
   }
+  /* ---------- Systemzentrale: Ampel über alle Projekte (Wächter im Repo Visual-Netz-, alle 3 Std.) ---------- */
+  const SYS_URL = 'https://raw.githubusercontent.com/qvw8mrjzby-arch/Visual-Netz-/HEAD/system/status.json';
+  const SYS_W = { ok: 'Alles läuft', warnung: 'Läuft, mit Warnungen', fehler: 'Braucht Aufmerksamkeit', unbekannt: 'Noch nicht geprüft' };
+  let sysCache = null;
+  async function sysCard(root) {
+    const box = root && root.querySelector('.dz-sys'); if (!box) return;
+    try {
+      if (window.EdgeSys) sysCache = { at: Date.now(), d: await EdgeSys.load() };
+      else if (!sysCache || Date.now() - sysCache.at > 10 * 60000) {
+        const r = await fetch(SYS_URL + '?t=' + Math.floor(Date.now() / 600000), { cache: 'no-store' });
+        if (!r.ok) return; sysCache = { at: Date.now(), d: await r.json() };
+      }
+      const S = sysCache.d; if (!S || !S.projekte) return;
+      const E = window.EdgeSys ? EdgeSys.errors() : [];
+      const errHtml = '<details class="dz-sys-e"><summary>Dieses Gerät: ' + (E.length ? E.length + ' abgefangene Fehler in 7 Tagen' : 'keine Fehler in 7 Tagen') + '</summary>' +
+        (E.length ? '<ol>' + E.slice().reverse().map((x) => '<li>' + esc(x.m) + (x.n > 1 ? ' (' + x.n + '×)' : '') + ' <small>' + new Date(x.t).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' · ' + esc(x.w || '') + '</small></li>').join('') + '</ol><button type="button" class="btn sm" data-sys-clear>Protokoll leeren</button>' : '') + '</details>';
+      const own = S.projekte.find((p) => p.id === 'edge-lab');
+      const when = new Date(S.erstellt).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      const proj = S.projekte.map((p) => '<div class="dz-sys-p dz-a-' + p.ampel + '"><i></i><b>' + esc(p.name) + '</b><small>' + (SYS_W[p.ampel] || p.ampel) + '</small></div>').join('');
+      const feeds = own ? own.punkte.filter((x) => x.art === 'daten').map((x) => '<div class="dz-sys-f dz-a-' + x.ampel + '"><i></i><span>' + esc(x.name) + '</span><small>' + esc(x.text) + '</small></div>').join('') : '';
+      const hints = (S.hinweise || []).slice(0, 3).map((h) => '<li>' + esc(h) + '</li>').join('');
+      box.innerHTML = '<div class="card-h"><h3><span class="dz-sys-dot dz-a-' + S.gesamt + '"><i></i></span>System · ' + (SYS_W[S.gesamt] || '') + '</h3><span class="hint">geprüft ' + when + '</span></div>' +
+        '<div class="dz-sys-in"><div><div class="dz-nh-h"><b>Alle Projekte</b></div>' + proj + '</div>' + (feeds ? '<div><div class="dz-nh-h"><b>Daten dieser App</b></div>' + feeds + '</div>' : '') + '</div>' +
+        (hints ? '<ul class="dz-sys-h">' + hints + '</ul>' : '') + errHtml;
+      box.hidden = false;
+      const cl = box.querySelector('[data-sys-clear]'); if (cl) cl.addEventListener('click', () => { EdgeSys.clearErrors(); sysCard(root); });
+    } catch { }
+  }
+
   setInterval(() => { document.querySelectorAll('.dz-today').forEach((b) => { if (b.offsetParent) today(b.parentElement); }); }, 60000);
 
   /* Klicks: go = Bereich öffnen, act = Aktion. nav(go) bestimmt, wie navigiert wird (Terminal: Hash, Second Brain: eintauchen). */
@@ -15987,7 +16127,7 @@ const Dash = (() => {
     const body = document.getElementById('stBody'); if (!body) return;
     const old = body.querySelector('.dz'); if (old) old.remove();
     body.insertAdjacentHTML('afterbegin', html());
-    today(body.querySelector('.dz'));
+    today(body.querySelector('.dz')); sysCard(body.querySelector('.dz')); if (window.EdgeSys) EdgeSys.animate(body.querySelector('.dz'));
     bind(body, (go) => { location.hash = '#' + go; });
     const name = (typeof J !== 'undefined' && J.S && J.S.settings && J.S.settings.name) || '';
     const h = new Date().getHours(), greet = h < 11 ? 'Guten Morgen' : h < 18 ? 'Hallo' : 'Guten Abend';
@@ -15999,7 +16139,7 @@ const Dash = (() => {
     if (!el) return;
     el.innerHTML = html();
     const nav = (target) => go(target); nav.space = true;
-    today(el.querySelector('.dz'));
+    today(el.querySelector('.dz')); sysCard(el.querySelector('.dz')); if (window.EdgeSys) EdgeSys.animate(el.querySelector('.dz'));
     bind(el, nav);
   }
   const orig = App.renderStart;
@@ -17650,7 +17790,7 @@ const JarvisBridge = (() => {
 })();
 
 
-Object.assign(window, {$, $$, APP_VERSION, Analysis, App, Archive, Binance, COL, CRYPTO_START, Chart, DEFAULTS, Dash, EMPTY_ART, FONT_MONO, FONT_UI, GLOSSARY, Gallery, Guard, HB, HBFig, HB_GLOSSAR, HB_SHOW, Handbook, IDB, Install, JAI, JT_VIEWS, JX, JarvisBridge, Lightbox, Loader, MIN_BAR_W, MISTAKES, MORE_VIEWS, Mode, NewSess, Onboard, Palette, Pass, PassCore, Photos, RIGHT_PAD_BARS, SESS_FLAGS, SEV_LBL, Sfx, Sheet, Shop, ShopCore, Start, Store, TV, TW, Tips, UI, Update, VIEWS, WD, alpha, bindTabs, closeModal, deepMerge, emptyState, esc, fmtVol, freshDefaults, getPath, hbBox, hbBtns, hbL, hbSetup, lastFocus, localMinute, openModal, raf2, readColors, selectTab, sessionFlagBits, setBusy, setPath, skeleton, store, syncModalState, textW});
+Object.assign(window, {$, $$, APP_VERSION, Analysis, App, Archive, Binance, COL, CRYPTO_START, Chart, DEFAULTS, Dash, EMPTY_ART, EdgeSys, FONT_MONO, FONT_UI, GLOSSARY, Gallery, Guard, HB, HBFig, HB_GLOSSAR, HB_SHOW, Handbook, IDB, Install, JAI, JT_VIEWS, JX, JarvisBridge, Lightbox, Loader, MIN_BAR_W, MISTAKES, MORE_VIEWS, Mode, NewSess, Onboard, Palette, Pass, PassCore, Photos, RIGHT_PAD_BARS, SESS_FLAGS, SEV_LBL, Sfx, Sheet, Shop, ShopCore, Start, Store, TV, TW, Tips, UI, Update, VIEWS, WD, alpha, bindTabs, closeModal, deepMerge, emptyState, esc, fmtVol, freshDefaults, getPath, hbBox, hbBtns, hbL, hbSetup, lastFocus, localMinute, openModal, raf2, readColors, selectTab, sessionFlagBits, setBusy, setPath, skeleton, store, syncModalState, textW});
 </script>
 <script>
 if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => {
