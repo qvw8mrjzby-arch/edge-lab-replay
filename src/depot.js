@@ -5,11 +5,11 @@
    Ohne Worker (alte Browser, gesperrte Umgebung) läuft derselbe Code im Hauptprogramm. */
 'use strict';
 function depotHost(LC, RC, post) {
-  let base = '', db = null, dbTried = false, S = null, sKey = '', P = null, pKey = '', news = null;
-  const openDb = () => dbTried ? Promise.resolve(db) : new Promise((res) => {
-    dbTried = true;
-    try { const r = indexedDB.open('elr-kurse', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => { db = r.result; res(db); }; r.onerror = r.onblocked = () => res(null); setTimeout(() => res(db), 2500); } catch (e) { res(null); }
-  });
+  let base = '', dbP = null, S = null, sKey = '', P = null, pKey = '', news = null;
+  /* genau eine Verbindung, auch wenn sechs Monate gleichzeitig fragen */
+  const openDb = () => dbP || (dbP = new Promise((res) => {
+    try { const r = indexedDB.open('elr-kurse', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => res(r.result); r.onerror = r.onblocked = () => res(null); setTimeout(() => res(null), 4000); } catch (e) { res(null); }
+  }));
   const tx = (mode, fn) => openDb().then((d) => d ? new Promise((res) => { try { const t = d.transaction('f', mode), q = fn(t.objectStore('f')); t.oncomplete = () => res(q && q.result); t.onerror = t.onabort = () => res(null); } catch (e) { res(null); } }) : null);
   const gunzip = async (buf) => {
     if (typeof DecompressionStream === 'undefined') throw new Error('Dieser Browser kann keine .gz-Dateien entpacken.');

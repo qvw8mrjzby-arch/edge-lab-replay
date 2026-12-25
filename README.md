@@ -5,6 +5,8 @@ Kostenloses Backtesting-Terminal im Browser: Bar-Replay ohne Blick in die Zukunf
 **App öffnen:** https://qvw8mrjzby-arch.github.io/edge-lab-replay/
 
 - **Neue Backtest-Session:** zufälliger historischer Tag (z. B. 2021–2024), Start zur New-York-, London- oder Asien-Eröffnung, optional Blind-Modus ohne Datum.
+- **Strategie-Labor:** Regeln einstellen (Opening Range, Liquidity Sweep, IFVG, VWAP, Gap …) und sofort über alle Tage seit 2020 testen, mit Gegenprobe, Zufalls-Test und Trades zum Nachspielen.
+- **Trade-Rat:** 20 Agenten prüfen 720 Varianten aus Einstieg, Stop und Ziel an den ähnlichsten Tagen der Vergangenheit. Statistik, kein Kaufsignal.
 - **Archiv (kostenlos, automatisch):** Nasdaq 100, S&P 500, Dow, Gold und DAX in 1-Minuten-Kerzen ab 2020 von Dukascopy, geladen von einer GitHub Action alle 3 Stunden (`tools/fetch-data.mjs`, `data/`).
 - **Krypto** live und gratis von Binance mit echtem Kauf-/Verkaufsvolumen (Footprint, Delta).
 - **Fehler-Analyse:** findet automatisch Stop-Verschieben, zu frühe Ausstiege, Revenge-Trades, Overtrading, schwache Zeitfenster, Trades gegen den VWAP u. a. – mit geschätzten Kosten in $ und R.

@@ -120,6 +120,9 @@ const UI = {
     for (const n of VIEWS) $('#view-' + n).hidden = n !== v;
     $$('#mainNav a').forEach((a) => { if (a.dataset.view === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     document.body.classList.toggle('view-charts', v === 'charts');
+    /* iPad: im Chart-Bereich Seitenleiste automatisch schmal, damit der Chart den Platz bekommt; sonst gilt die eigene Einstellung */
+    if (v === 'charts' && matchMedia('(min-width: 861px) and (max-width: 1194px)').matches) { document.body.classList.add('side-mini'); this._autoMini = true; }
+    else if (this._autoMini) { this._autoMini = false; document.body.classList.toggle('side-mini', !!store.get('elr.sideMini', 0)); }
     document.body.classList.toggle('jt-on-copilot', v === 'copilot');
     if (typeof J !== 'undefined' && J.updateTabs) J.updateTabs(v);
     $('#indMenu').hidden = true;
@@ -774,6 +777,19 @@ const UI = {
     });
     $('#arLoad').addEventListener('click', () => Loader.archive());
     $('#arCancel').addEventListener('click', () => Loader.cancel());
+    /* Ganzen Markt auf dem Gerät ablegen: Sessions starten dann ohne Netz */
+    const keepInfo = async () => {
+      const t = $('#arKeepTxt'), b = $('#arKeep'), id = $('#arInst').value;
+      try { if (!(await Depot.index())) { b.parentElement.hidden = true; return; } const s = await Depot.saved(id); if ($('#arInst').value !== id) return; t.textContent = s.n >= s.of ? 'Komplett auf diesem Gerät, läuft auch ohne Netz.' : s.n + ' von ' + s.of + ' Monaten auf diesem Gerät.'; b.hidden = s.n >= s.of; if (!b.disabled) b.textContent = 'Offline speichern (' + Math.round(s.mb) + ' MB)'; }
+      catch (e) { b.parentElement.hidden = true; }
+    };
+    $('#arInst').addEventListener('change', keepInfo); $('#btnData').addEventListener('click', () => setTimeout(keepInfo, 300));
+    $('#arKeep').addEventListener('click', async () => {
+      const b = $('#arKeep'), id = $('#arInst').value; b.disabled = true;
+      try { await Depot.keep(id, (m) => { b.textContent = Math.round(m.prog * 100) + ' %'; }); App.toast(id + ' liegt jetzt komplett auf diesem Gerät.', 'good'); }
+      catch (e) { App.toast('Speichern nicht möglich: ' + e.message, 'warn'); }
+      b.disabled = false; keepInfo();
+    });
     $('#bnLoad').addEventListener('click', () => Loader.binance());
     $('#dlCancel').addEventListener('click', () => Loader.cancel());
     $('#csvLoad').addEventListener('click', () => Loader.csv());

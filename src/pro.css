@@ -32,7 +32,7 @@
   :root[data-light] #mainNav { background: #fcfcfe; -webkit-backdrop-filter: none; backdrop-filter: none; }
   :root:not([data-light]) #mainNav { background: var(--panel); }
   :root[data-light] aside.side#side { background: #fcfcfe; box-shadow: 0 -1px 0 var(--line); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  :root[data-light] body.jv-tabs #jvTabs, :root[data-light] header.top { background: rgba(248,249,253,.97); }
+  :root[data-light] body.jv-tabs #jvTabs, :root[data-light] header.top { background: #f7f8fc; }
   :root body #mAct { background: var(--panel) !important; }
   :root[data-light] body #mAct { background: #fcfcfe !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
@@ -40,3 +40,6 @@
   body.view-charts header.top { min-height: 0; height: 0; padding: 0; border: 0; overflow: visible; }
   body.view-charts header.top > :is(.brand, .hspace, .side-foot) { display: none; }
 }
+.ar-keep { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.ar-keep[hidden] { display: none; }
+@media (min-width: 861px) and (max-width: 1194px) { #btnData { min-width: 92px; } #chartBar > .badge { display: none; } }

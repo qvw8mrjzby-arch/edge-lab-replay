@@ -125,7 +125,7 @@
     document.body.classList.toggle('jv-full', tab === 'jarvis');
   };
   J.decorate = v => { try { D[v] && D[v](); } catch (e) { console.warn('Jarvis-Einbau', e); } };
-  J.lightOn = () => { try { return localStorage.getItem('elr.light') !== '0'; } catch { return true; } };
+  J.lightOn = () => { if (/[?&]hud=1/.test(location.search)) return false; try { return localStorage.getItem('elr.light') !== '0'; } catch { return true; } };
   J.initHooks = () => {
     /* Glas-Design (Standard an) und Second Brain beim Öffnen ohne Unterseite */
     /* Privater Import deines Second Brains per Link (#brainimport=…): der Teil nach # verlässt nie dein Gerät */

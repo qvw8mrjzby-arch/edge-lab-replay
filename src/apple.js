@@ -21,7 +21,7 @@
 
 /* Hell (Glas) / Dunkel (Glas): Schalter oben in der Leiste (#jvMode) und in den Einstellungen (#setLight) */
 const Mode = (() => {
-  const on = () => { try { return localStorage.getItem('elr.light') !== '0'; } catch { return true; } };
+  const on = () => { if (/[?&]hud=1/.test(location.search)) return false; try { return localStorage.getItem('elr.light') !== '0'; } catch { return true; } };
   const set = (light) => {
     try { localStorage.setItem('elr.light', light ? '1' : '0'); } catch { }
     const root = document.documentElement;

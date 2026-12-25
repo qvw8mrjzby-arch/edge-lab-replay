@@ -57,6 +57,7 @@
 .rat-hud .view{position:static !important}.rat-hud #view-rat{height:100dvh;overflow-y:auto;padding:14px 22px 40px !important;background:radial-gradient(60% 46% at 50% 24%,rgba(var(--rat-acc,122,150,255),.1),transparent 70%)}
 .rat-hud .jt{--acc:rgb(var(--rat-acc,122,150,255));--card:rgba(255,255,255,.035);--line:var(--rh);--ink:#f2f3f7;--mut:#8f96a6}
 .rat-hud .jt .rt-hd h1{font-size:15px;letter-spacing:.02em;font-weight:600}.rat-hud .jt .rt-hd p{font-size:12.5px}
+.rat-hud .jt .rt-ctl select{background:rgba(255,255,255,.04) !important;border-color:var(--rh) !important;color:#d8dce8;font-size:13px}.rat-hud .jt .rt-ctl select option,.rat-hud .jt .rt-ctl optgroup{background:#101218;color:#e6e9f2}
 .rat-hud .jt .rt-hd{text-align:center}.rat-hud .jt .rt-ctl{justify-content:center}
 .rat-hud .jt .rt-stage{height:clamp(380px,calc(100dvh - 190px),820px)}
 @media (max-width:620px){.rat-hud .jt .rt-stage{height:380px}.rat-hud #view-rat{padding:12px 12px 40px !important}}

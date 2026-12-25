@@ -906,7 +906,7 @@ class Chart {
     if (t.tgt != null) { const yt = this.yOf(t.tgt); ctx.fillStyle = alpha(COL.bull, 0.13); ctx.fillRect(x0, Math.min(ye, yt), x1 - x0, Math.abs(yt - ye)); }
     ctx.strokeStyle = COL.text; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x0, Math.round(ye) + 0.5); ctx.lineTo(x1, Math.round(ye) + 0.5); ctx.stroke();
     const lab = (t.dir > 0 ? 'Long ' : 'Short ') + A.fmtP(t.ent) + (done ? '  ' + (t.r >= 0 ? '+' : '−') + Math.abs(t.r).toFixed(2).replace('.', ',') + 'R' : ''); ctx.font = '600 11px ' + FONT_UI;
-    const w = textW(ctx, lab) + 14, yl = t.dir > 0 ? Math.max(ye, ys) + 6 : Math.min(ye, ys) - 24; ctx.fillStyle = done ? (t.r >= 0 ? COL.buy : COL.sell) : COL.accent; pill(ctx, x0, yl, w, 18, 6); ctx.fillStyle = '#fff'; ctx.fillText(lab, x0 + 7, yl + 13);
+    const w = textW(ctx, lab) + 14, xl = Math.max(4, Math.min(P.w - w - 4, x0)), yl = Math.max(36, Math.min(P.h - 22, t.dir > 0 ? Math.max(ye, ys) + 6 : Math.min(ye, ys) - 24)); ctx.fillStyle = done ? (t.r >= 0 ? COL.buy : COL.sell) : COL.accent; pill(ctx, xl, yl, w, 18, 6); ctx.fillStyle = '#fff'; ctx.fillText(lab, xl + 7, yl + 13);
     if (done) { ctx.fillStyle = COL.text; ctx.beginPath(); ctx.arc(this.xOfTime(t.x), this.yOf(t.px), 3.5, 0, 6.3); ctx.fill(); }
   }
   drawTradeMarks(m, P) {
