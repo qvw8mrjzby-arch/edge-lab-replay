@@ -29,6 +29,8 @@ jobs:
         env:
           BUDGET_MIN: '150'
         run: node tools/fetch-data.mjs
+      - name: Schnelles Binärformat bauen (Strategie-Labor, Trade-Rat, Replay)
+        run: node tools/build-bin.mjs
       - name: Zeitreihen für Jarvis-Terminal bauen
         run: node tools/build-agg.mjs
       - name: Statistiken für die Markt-Statistik bauen
