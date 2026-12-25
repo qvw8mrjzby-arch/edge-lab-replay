@@ -5980,12 +5980,22 @@ function depotHost(LC, RC, post) {
     return new Uint8Array(await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
   };
   const stats = { net: 0, disk: 0, bytes: 0 };
+  /* GitHub Pages antwortet bei vielen Dateien auf einmal ab und zu mit 503/429: kurz warten, nochmal, dann über die Ausweich-Quelle */
+  const RAW = 'https://raw.githubusercontent.com/qvw8mrjzby-arch/edge-lab-replay/main/data/', wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  async function get(rel, name) {
+    let last = '';
+    for (let i = 0; i < 6; i++) {
+      const from = i % 2 && base !== RAW ? RAW : base;
+      try { const r = await fetch(from + rel); if (r.ok) return await r.arrayBuffer(); last = String(r.status); if (r.status === 404 && i > 1) break; } catch (e) { last = 'keine Verbindung'; }
+      await wait(250 * (i + 1) + Math.random() * 300);
+    }
+    throw new Error('Kurse ' + name + ' konnten nicht geladen werden (' + last + '). Was schon geladen ist, bleibt gespeichert.');
+  }
   /* Ein Monat: erst Gerät, dann Netz. e = [Prüfsumme, Bytes, Kerzen] */
   async function month(id, ym, e, onlyStore) {
     const k = id + '/' + ym, hit = await tx('readonly', (s) => s.get(k));
     if (hit && hit.h === e[0]) { stats.disk++; if (onlyStore) return null; try { return LC.decode(await gunzip(hit.b)); } catch (err) { /* beschädigt → neu laden */ } }
-    const r = await fetch(base + 'bin/' + k + '.elb?v=' + e[0]); if (!r.ok) throw new Error('Kursdatei ' + k + ' fehlt (' + r.status + ').');
-    const b = await r.arrayBuffer(); stats.net++; stats.bytes += b.byteLength;
+    const b = await get('bin/' + k + '.elb?v=' + e[0], k); stats.net++; stats.bytes += b.byteLength;
     const m = LC.decode(await gunzip(b));
     /* laufender Monat: Server kann schon neuer sein als das Verzeichnis – dann benutzen, aber nicht unter der alten Prüfsumme merken */
     if (m.n === e[2]) await tx('readwrite', (s) => s.put({ h: e[0], b }, k));
@@ -16138,7 +16148,7 @@ V.copilot = el => {
     const io = new IntersectionObserver((e) => { on = e[0].isIntersecting; if (on && !raf) raf = requestAnimationFrame(loop); }); io.observe(host);
     const at = (ev) => { const r = cv.getBoundingClientRect(), q = geo(); let b = -1, bd = 28; node.forEach((n, i) => { const [x, y] = pos(i, q), d = Math.hypot(ev.clientX - r.left - x, ev.clientY - r.top - y); if (d < bd) { bd = d; b = i; } }); return b; };
     cv.onpointermove = (e) => { hov = at(e); cv.style.cursor = hov >= 0 ? 'pointer' : ''; if (still) draw(performance.now()); }; cv.onpointerleave = () => { hov = -1; }; cv.onclick = (e) => { const i = at(e); if (i >= 0) onPick(i); };
-    return { set(m, tn) { mode = m; tone = tn || null; if (m === 'work') { prog = 0; node.forEach((n) => { n.st = 0; n.v = 0; n.warn = 0; }); } if (still) draw(performance.now()); }, prog(p) { prog = p; if (still) draw(performance.now()); }, busy(i) { if (node[i].st < 1) node[i].st = 1; }, agent(i, r) { node[i].st = 2; node[i].v = r.v || 0; node[i].warn = r.w ? 1 : 0; if (still) draw(performance.now()); }, stop() { on = false; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); cv.remove(); } };
+    return { set(m, tn) { mode = m; tone = tn || null; if (m === 'work' || m === 'idle') { prog = 0; node.forEach((n) => { n.st = 0; n.v = 0; n.warn = 0; }); } if (still) draw(performance.now()); }, prog(p) { prog = p; if (still) draw(performance.now()); }, busy(i) { if (node[i].st < 1) node[i].st = 1; }, agent(i, r) { node[i].st = 2; node[i].v = r.v || 0; node[i].warn = r.w ? 1 : 0; if (still) draw(performance.now()); }, stop() { on = false; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); cv.remove(); } };
   }
 
   /* ---------- Kurs mit Fächer und Zonen ---------- */
@@ -16185,7 +16195,7 @@ V.copilot = el => {
         const x = { r, m, H, news, cal, earn, cot, inter: inter.filter(Boolean), px }, out = [];
         for (let i = 0; i < AG.length; i++) { let a; try { a = AG[i][3](x); } catch (e) { console.error(e); a = { v: null, off: 1, t: 'Auswertung nicht möglich.' }; } if (a.v != null && !isFinite(a.v)) a.v = null; out.push(a); sc.busy(i); say(0.8 + 0.2 * (i + 1) / AG.length, AG[i][1] + ' meldet sich'); await J.sleep(matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 70); if (my !== run || !alive) return; sc.agent(i, a); }
         res = { x, out }; show();
-      } catch (e) { if (e.name === 'AbortError' || my !== run || !alive) return; sc.set('idle'); $('#rtMid').innerHTML = `<div class="rt-n"><span>${esc(e.code === 'missing' ? 'Für diesen Markt fehlen gerade Daten.' : e.message || 'Daten nicht erreichbar.')}</span><button class="btn pri" id="rtGo">Nochmal</button></div>`; $('#rtGo').onclick = go; }
+      } catch (e) { if (e.name === 'AbortError' || my !== run || !alive) return; sc.set('idle'); $('#rtMid').innerHTML = `<div class="rt-n"><span>${esc(e.code === 'missing' ? 'Für diesen Markt fehlen gerade Daten.' : e.message || 'Daten nicht erreichbar.')}</span><button class="btn pri rt-go" id="rtGo">Nochmal</button></div>`; $('#rtGo').onclick = go; }
     };
     const judge = () => {
       const { x: { r }, out } = res, b = r.best, V = out.filter((a) => a.v != null && Math.abs(a.v) > 0.1), yes = V.filter((a) => Math.sign(a.v) === b.d).length, warn = out.filter((a) => a.w).length;
