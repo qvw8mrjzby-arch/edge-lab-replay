@@ -146,9 +146,10 @@
     };
     const judge = () => {
       const { x: { r }, out } = res, b = r.best, V = out.filter((a) => a.v != null && Math.abs(a.v) > 0.1), yes = V.filter((a) => Math.sign(a.v) === b.d).length, warn = out.filter((a) => a.w).length;
-      const ok = b.a.avg > 0 && b.z.avg > 0 && b.z.n >= 10 && b.ev > 0; let k = 'mut', t = 'Kein klarer Vorteil', s = 'Die beste Variante hält der Prüfung nicht stand. Abwarten ist hier auch eine Entscheidung.';
-      if (ok && r.chance <= 0.05 && yes >= V.length / 2) { k = b.d > 0 ? 'up' : 'dn'; t = `${dirN(b.d)} hatte einen Vorteil`; s = 'Auswahl, Gegenprobe und Zufalls-Test passen zusammen.'; }
-      else if (ok && r.chance <= 0.2) { k = b.d > 0 ? 'up' : 'dn'; t = `Leichter Vorteil für ${dirN(b.d)}`; s = 'Es spricht etwas dafür, bewiesen ist es nicht.'; }
+      const ok = b.a.avg > 0 && b.z.avg > 0 && b.z.n >= 10 && b.ev > 0; const daily = r.res === 'Tageskerzen';
+      let k = 'mut', t = 'Kein klarer Vorteil', s = b.z.n < 10 ? `In der Gegenprobe gab es nur ${b.z.n} vergleichbare Fälle. Das ist zu wenig für eine Aussage.` : b.z.avg <= 0 ? 'Die beste Variante verliert in der Gegenprobe. Abwarten ist hier auch eine Entscheidung.' : `Auch auf zufälligen Tagen fand sich in ${pc(r.chance)} der Tests etwas genauso Gutes. Abwarten ist hier auch eine Entscheidung.`;
+      if (ok && !daily && b.z.n >= 20 && r.chance <= 0.05 && yes >= V.length / 2) { k = b.d > 0 ? 'up' : 'dn'; t = `${dirN(b.d)} hatte einen Vorteil`; s = 'Auswahl, Gegenprobe und Zufalls-Test passen zusammen.'; }
+      else if (ok && r.chance <= 0.2) { k = b.d > 0 ? 'up' : 'dn'; t = `Leichter Vorteil für ${dirN(b.d)}`; s = yes < V.length / 2 ? 'Die Zahlen sprechen etwas dafür, die Mehrheit der Agenten aber dagegen.' : daily ? 'Es spricht etwas dafür. Für diesen Markt gibt es aber nur rund 2 Jahre Tageskerzen, das ist dünn.' : 'Es spricht etwas dafür, bewiesen ist es nicht.'; }
       return { k, t, s, yes, of: V.length, warn };
     };
     const show = () => {
