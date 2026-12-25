@@ -16,12 +16,22 @@ function depotHost(LC, RC, post) {
     return new Uint8Array(await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
   };
   const stats = { net: 0, disk: 0, bytes: 0 };
+  /* GitHub Pages antwortet bei vielen Dateien auf einmal ab und zu mit 503/429: kurz warten, nochmal, dann über die Ausweich-Quelle */
+  const RAW = 'https://raw.githubusercontent.com/qvw8mrjzby-arch/edge-lab-replay/main/data/', wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  async function get(rel, name) {
+    let last = '';
+    for (let i = 0; i < 6; i++) {
+      const from = i % 2 && base !== RAW ? RAW : base;
+      try { const r = await fetch(from + rel); if (r.ok) return await r.arrayBuffer(); last = String(r.status); if (r.status === 404 && i > 1) break; } catch (e) { last = 'keine Verbindung'; }
+      await wait(250 * (i + 1) + Math.random() * 300);
+    }
+    throw new Error('Kurse ' + name + ' konnten nicht geladen werden (' + last + '). Was schon geladen ist, bleibt gespeichert.');
+  }
   /* Ein Monat: erst Gerät, dann Netz. e = [Prüfsumme, Bytes, Kerzen] */
   async function month(id, ym, e, onlyStore) {
     const k = id + '/' + ym, hit = await tx('readonly', (s) => s.get(k));
     if (hit && hit.h === e[0]) { stats.disk++; if (onlyStore) return null; try { return LC.decode(await gunzip(hit.b)); } catch (err) { /* beschädigt → neu laden */ } }
-    const r = await fetch(base + 'bin/' + k + '.elb?v=' + e[0]); if (!r.ok) throw new Error('Kursdatei ' + k + ' fehlt (' + r.status + ').');
-    const b = await r.arrayBuffer(); stats.net++; stats.bytes += b.byteLength;
+    const b = await get('bin/' + k + '.elb?v=' + e[0], k); stats.net++; stats.bytes += b.byteLength;
     const m = LC.decode(await gunzip(b));
     /* laufender Monat: Server kann schon neuer sein als das Verzeichnis – dann benutzen, aber nicht unter der alten Prüfsumme merken */
     if (m.n === e[2]) await tx('readwrite', (s) => s.put({ h: e[0], b }, k));

@@ -95,7 +95,7 @@
     const io = new IntersectionObserver((e) => { on = e[0].isIntersecting; if (on && !raf) raf = requestAnimationFrame(loop); }); io.observe(host);
     const at = (ev) => { const r = cv.getBoundingClientRect(), q = geo(); let b = -1, bd = 28; node.forEach((n, i) => { const [x, y] = pos(i, q), d = Math.hypot(ev.clientX - r.left - x, ev.clientY - r.top - y); if (d < bd) { bd = d; b = i; } }); return b; };
     cv.onpointermove = (e) => { hov = at(e); cv.style.cursor = hov >= 0 ? 'pointer' : ''; if (still) draw(performance.now()); }; cv.onpointerleave = () => { hov = -1; }; cv.onclick = (e) => { const i = at(e); if (i >= 0) onPick(i); };
-    return { set(m, tn) { mode = m; tone = tn || null; if (m === 'work') { prog = 0; node.forEach((n) => { n.st = 0; n.v = 0; n.warn = 0; }); } if (still) draw(performance.now()); }, prog(p) { prog = p; if (still) draw(performance.now()); }, busy(i) { if (node[i].st < 1) node[i].st = 1; }, agent(i, r) { node[i].st = 2; node[i].v = r.v || 0; node[i].warn = r.w ? 1 : 0; if (still) draw(performance.now()); }, stop() { on = false; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); cv.remove(); } };
+    return { set(m, tn) { mode = m; tone = tn || null; if (m === 'work' || m === 'idle') { prog = 0; node.forEach((n) => { n.st = 0; n.v = 0; n.warn = 0; }); } if (still) draw(performance.now()); }, prog(p) { prog = p; if (still) draw(performance.now()); }, busy(i) { if (node[i].st < 1) node[i].st = 1; }, agent(i, r) { node[i].st = 2; node[i].v = r.v || 0; node[i].warn = r.w ? 1 : 0; if (still) draw(performance.now()); }, stop() { on = false; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); cv.remove(); } };
   }
 
   /* ---------- Kurs mit Fächer und Zonen ---------- */
@@ -142,7 +142,7 @@
         const x = { r, m, H, news, cal, earn, cot, inter: inter.filter(Boolean), px }, out = [];
         for (let i = 0; i < AG.length; i++) { let a; try { a = AG[i][3](x); } catch (e) { console.error(e); a = { v: null, off: 1, t: 'Auswertung nicht möglich.' }; } if (a.v != null && !isFinite(a.v)) a.v = null; out.push(a); sc.busy(i); say(0.8 + 0.2 * (i + 1) / AG.length, AG[i][1] + ' meldet sich'); await J.sleep(matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 70); if (my !== run || !alive) return; sc.agent(i, a); }
         res = { x, out }; show();
-      } catch (e) { if (e.name === 'AbortError' || my !== run || !alive) return; sc.set('idle'); $('#rtMid').innerHTML = `<div class="rt-n"><span>${esc(e.code === 'missing' ? 'Für diesen Markt fehlen gerade Daten.' : e.message || 'Daten nicht erreichbar.')}</span><button class="btn pri" id="rtGo">Nochmal</button></div>`; $('#rtGo').onclick = go; }
+      } catch (e) { if (e.name === 'AbortError' || my !== run || !alive) return; sc.set('idle'); $('#rtMid').innerHTML = `<div class="rt-n"><span>${esc(e.code === 'missing' ? 'Für diesen Markt fehlen gerade Daten.' : e.message || 'Daten nicht erreichbar.')}</span><button class="btn pri rt-go" id="rtGo">Nochmal</button></div>`; $('#rtGo').onclick = go; }
     };
     const judge = () => {
       const { x: { r }, out } = res, b = r.best, V = out.filter((a) => a.v != null && Math.abs(a.v) > 0.1), yes = V.filter((a) => Math.sign(a.v) === b.d).length, warn = out.filter((a) => a.w).length;
