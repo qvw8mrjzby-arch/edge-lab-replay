@@ -17,7 +17,7 @@ function closeModal(sel) {
 }
 function getPath(o, p) { return p.split('.').reduce((a, k) => (a == null ? a : a[k]), o); }
 function setPath(o, p, v) { const ks = p.split('.'); let a = o; for (let i = 0; i < ks.length - 1; i++) a = a[ks[i]]; a[ks[ks.length - 1]] = v; }
-const JT_VIEWS = ['markt', 'briefing', 'explorer', 'news', 'makro', 'desk', 'funded', 'props', 'demo', 'livestats', 'earnings', 'aktie', 'edge', 'risk', 'rechner', 'quant', 'labor', 'rat', 'regime', 'research', 'copilot'];
+const JT_VIEWS = ['markt', 'briefing', 'explorer', 'news', 'makro', 'desk', 'funded', 'props', 'demo', 'livestats', 'earnings', 'aktie', 'edge', 'risk', 'rechner', 'quant', 'labor', 'rat', 'agenten', 'regime', 'research', 'copilot'];
 const VIEWS = ['start', 'charts', 'journal', 'backtests', 'stats', 'analyse', 'strategien', 'pass', 'shop', 'handbuch', 'tradingview'].concat(JT_VIEWS);
 const MORE_VIEWS = ['strategien', 'pass', 'shop', 'handbuch', 'tradingview'].concat(JT_VIEWS);
 
@@ -32,7 +32,7 @@ const UI = {
     this.bindHeader(); this.bindTools(); this.bindTicket(); this.bindSide(); this.bindReplay(); this.bindPages(); this.bindModals(); this.bindKeys();
     Tips.init(); Start.bind(); Onboard.bind(); Sheet.bind(); Install.init(); Update.init(); Analysis.bind(); Handbook.bind();
     this.fillTicket();
-    App.onPhotosChanged = () => { if (App.view === 'journal') this.renderJournal(); };
+    App.onPhotosChanged = () => { if (App.zeigt('journal')) this.renderJournal(); };
     /* Daten aus IndexedDB (mit einmaliger Migration aus dem localStorage) */
     const bt = $('#bootTxt');
     if (bt) bt.textContent = 'Lade deine Daten …';
@@ -72,6 +72,7 @@ const UI = {
     for (const s of App.sessions) if (s.running && (!pend || pend.replay.id !== s.replayId)) { s.running = false; s.to = s.to || s.from; fixed++; }
     if (fixed) App.saveSessions();
     if (typeof J !== 'undefined' && J.initHooks) J.initHooks();
+    Kacheln.init();
     this.route();
     /* Sync nur, wenn die lokalen Daten sicher geladen sind (sonst würden fehlende Einträge als gelöscht gelten) */
     if (App.dataOk && typeof Sync !== 'undefined') Sync.init().catch((e) => console.warn('[Sync]', e));
@@ -80,12 +81,12 @@ const UI = {
     if (boot) { boot.classList.add('out'); setTimeout(() => boot.remove(), 250); }
     App.bootMs = Math.round(performance.now() - t0);
     /* Schriften kommen nicht-blockierend nach → Canvas-Texte neu messen und zeichnen */
-    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { TW.clear(); App.requestRender(); if (App.view === 'start') App.renderStart(); });
+    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { TW.clear(); App.requestRender(); if (App.zeigt('start')) App.renderStart(); });
     if (!store.get('elr.onboarded', 0) && !store.get('elr.seen', false)) setTimeout(() => Onboard.open(), 250);
     else store.set('elr.onboarded', 1);
     setTimeout(() => Pass.check(), 700);
     App.requestRender();
-    Photos.init().then((ok) => { if (!ok) console.warn(Photos.err); if (App.view === 'journal') this.renderJournal(); });
+    Photos.init().then((ok) => { if (!ok) console.warn(Photos.err); if (App.zeigt('journal')) this.renderJournal(); });
   },
 
   /* ---------- Bereiche ---------- */
@@ -112,22 +113,40 @@ const UI = {
     if (!VIEWS.includes(v)) v = 'start';
     this.showView(v, sub);
   },
-  showView(v, sub) {
-    if (v !== 'journal') this.idFilter = null;
-    const mb = $('#navMore'); if (mb) mb.classList.toggle('cur', MORE_VIEWS.includes(v));
-    App.view = v;
-    if (v !== 'charts' && App.isFs()) App.setFullscreen(false);
-    for (const n of VIEWS) $('#view-' + n).hidden = n !== v;
-    $$('#mainNav a').forEach((a) => { if (a.dataset.view === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    document.body.classList.toggle('view-charts', v === 'charts');
+  /* v wird der aktive Bereich. Ohne Teilung ist er der einzige; bei geteiltem Bildschirm entscheidet kacheln.js, welche Bereiche daneben offen bleiben. */
+  showView(v, sub) { this.setViews(Kacheln.plan(v), v, sub, true); },
+  /* liste = alle sichtbaren Bereiche, v = aktiver, neu = v auch dann neu zeichnen, wenn er schon offen war */
+  setViews(liste, v, sub, neu) {
+    const alt = App.sicht, auf = liste.filter((n) => !alt.includes(n));
+    if (neu && !auf.includes(v)) auf.push(v);
+    if (!liste.includes('journal') || (v !== 'journal' && liste.length === 1)) this.idFilter = null;
+    App.sicht = liste;
+    this.markActive(v);
+    if (!liste.includes('charts') && App.isFs()) App.setFullscreen(false);
+    for (const n of VIEWS) $('#view-' + n).hidden = !liste.includes(n);
+    const ch = liste.includes('charts'), geteilt = liste.length > 1;
+    document.body.classList.toggle('view-charts', ch);
     /* iPad: im Chart-Bereich Seitenleiste automatisch schmal, damit der Chart den Platz bekommt; sonst gilt die eigene Einstellung */
-    if (v === 'charts' && matchMedia('(min-width: 861px) and (max-width: 1194px)').matches) { document.body.classList.add('side-mini'); this._autoMini = true; }
+    if ((ch && matchMedia('(min-width: 861px) and (max-width: 1194px)').matches) || (geteilt && matchMedia('(min-width: 861px) and (max-width: 1599px)').matches)) { if (!this._autoMini) { document.body.classList.add('side-mini'); this._autoMini = true; } }
     else if (this._autoMini) { this._autoMini = false; document.body.classList.toggle('side-mini', !!store.get('elr.sideMini', 0)); }
-    document.body.classList.toggle('jt-on-copilot', v === 'copilot');
+    document.body.classList.toggle('jt-on-copilot', liste.includes('copilot'));
     if (typeof J !== 'undefined' && J.updateTabs) J.updateTabs(v);
     $('#indMenu').hidden = true;
     if (Tips.hide) Tips.hide();
-    if (v !== 'charts') Sheet.set(false);
+    if (!ch) Sheet.set(false);
+    if (typeof J !== 'undefined') for (const n of alt) if (!liste.includes(n) && JT_VIEWS.includes(n)) J.hide(n);
+    Kacheln.legen();
+    for (const n of auf) this.renderView(n, n === v ? sub : null);
+    if (!ch) window.scrollTo(0, 0);
+  },
+  /* aktiver Bereich: Menü, Tastatur */
+  markActive(v) {
+    App.view = v;
+    const mb = $('#navMore'); if (mb) mb.classList.toggle('cur', MORE_VIEWS.includes(v));
+    $$('#mainNav a').forEach((a) => { if (a.dataset.view === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); a.classList.toggle('offen', App.sicht.length > 1 && App.sicht.includes(a.dataset.view)); });
+  },
+  /* Inhalt eines Bereichs zeichnen */
+  renderView(v, sub) {
     if (v === 'start') App.renderStart();
     if (v === 'charts') { App.charts.forEach((c) => c.resize()); App.requestRender(); App.renderResumeCard($('#resumeBar'), App.replay.active ? null : App.pendingResume(), true); }
     if (v === 'journal') this.renderJournal();
@@ -138,11 +157,12 @@ const UI = {
     if (v === 'analyse') App.renderAnalysis();
     if (v === 'pass') Pass.render();
     if (v === 'shop') Shop.render();
-    if (v !== 'charts') window.scrollTo(0, 0);
     if (v === 'handbuch') Handbook.open(sub);
     /* Jarvis-Terminal-Bereiche */
-    if (typeof J !== 'undefined') { if (JT_VIEWS.includes(v)) J.show(v); else { J.hide(); if (J.decorate) J.decorate(v); } }
+    if (typeof J !== 'undefined') { if (JT_VIEWS.includes(v)) J.show(v); else if (J.decorate) J.decorate(v); }
   },
+  /* alle offenen Bereiche neu zeichnen (nach einem Abgleich) */
+  redraw() { for (const n of App.sicht) if (n !== 'charts') this.renderView(n); },
 
   bindHeader() {
     const bc = $('#btnCollapse');
@@ -328,7 +348,7 @@ const UI = {
   },
   sessLabel(rid) {
     const s = App.sessions.find((x) => x.replayId === rid);
-    if (s && App.isRunning(s)) return 'Laufende Session';
+    if ((s && App.isRunning(s)) || (App.isBlind() && rid === App.replay.id)) return 'Laufende Session';
     const j = App.journal.find((x) => x.replay === rid);
     return (s && s.realDay ? s.realDay : j ? App.fmtDate(j.entryT) : 'Session') + (j ? ' · ' + j.sym : '');
   },
@@ -615,7 +635,7 @@ const UI = {
     $('#tdBody').addEventListener('change', (e) => {
       const f = e.target.dataset.f; const j = this._trade; if (!f || !j) return;
       j[f] = e.target.value.trim(); App.saveJournal();
-      if (App.view === 'journal') this.renderJournal();
+      if (App.zeigt('journal')) this.renderJournal();
     });
     $('#tdShow').addEventListener('click', () => { const j = this._trade; closeModal('#tradeModal'); if (j) this.showTrade(j); });
     $('#tdDel').addEventListener('click', () => {
@@ -675,14 +695,14 @@ const UI = {
       App.download('edge-lab-sicherung-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(b), 'application/json');
       App.markBackup();
       App.toast('Sicherung mit ' + b.trades.length + ' Trades und ' + b.photos.length + ' Fotos erstellt.', 'good');
-      if (App.view === 'start') App.renderStart();
+      if (App.zeigt('start')) App.renderStart();
       this.fillStorage();
     } finally { setBusy(btn, false); }
   },
   refreshAfterJournal() {
-    if (App.view === 'journal') this.renderJournal();
-    if (App.view === 'start') App.renderStart();
-    if (App.view === 'stats') this.renderStats();
+    if (App.zeigt('journal')) this.renderJournal();
+    if (App.zeigt('start')) App.renderStart();
+    if (App.zeigt('stats')) this.renderStats();
     App.updatePanels(); App.requestRender();
   },
   openHelp(tab) {

@@ -1245,6 +1245,7 @@ button, a, select, input, label, [role="tab"] { touch-action: manipulation; }
       <a href="#edge" data-view="edge" class="nav-x" title="Markt-Statistik"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17h14"/><rect x="4" y="10" width="2.6" height="5" rx=".8"/><rect x="8.7" y="6" width="2.6" height="9" rx=".8"/><rect x="13.4" y="3" width="2.6" height="12" rx=".8"/></svg><span>Markt-Statistik</span></a>
       <span class="nav-h">Handel</span>
       <a href="#rat" data-view="rat" class="nav-x" title="Trade-Rat"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="2.6"/><circle cx="10" cy="3" r="1.2"/><circle cx="16.4" cy="7" r="1.2"/><circle cx="16.4" cy="13.5" r="1.2"/><circle cx="10" cy="17" r="1.2"/><circle cx="3.6" cy="13.5" r="1.2"/><circle cx="3.6" cy="7" r="1.2"/></svg><span>Trade-Rat</span></a>
+      <a href="#agenten" data-view="agenten" class="nav-x" title="Agenten-Team"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="5" r="2.3"/><circle cx="4.6" cy="14" r="2.3"/><circle cx="15.4" cy="14" r="2.3"/><path d="M8.8 7.1L5.8 12M11.2 7.1l3 4.9M6.9 14h6.2"/></svg><span>Agenten-Team</span></a>
       <a href="#desk" data-view="desk" class="nav-x" title="Handels-Desk"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 14l4-4 2.5 2.5 5-6"/><path d="M11.5 6.5h2.5V9"/><path d="M2.5 17.5h15"/></svg><span>Handels-Desk</span></a>
       <a href="#funded" data-view="funded" class="nav-x" title="Funded-Tracker"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><circle cx="10" cy="10" r="4"/><circle cx="10" cy="10" r="1.2"/></svg><span>Funded-Tracker</span></a>
       <a href="#props" data-view="props" class="nav-x" title="Prop-Firmen"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8l7-4 7 4"/><path d="M4.5 8v7M8.2 8v7M11.8 8v7M15.5 8v7"/><path d="M3 16.5h14"/></svg><span>Prop-Firmen</span></a>
@@ -1562,6 +1563,7 @@ button, a, select, input, label, [role="tab"] { touch-action: manipulation; }
   <section class="view page" id="view-risk" hidden aria-label="Risk Command"><div class="jt" id="jt-risk"></div></section>
   <section class="view page" id="view-labor" hidden aria-label="Strategie-Labor"><div class="jt" id="jt-labor"></div></section>
   <section class="view page" id="view-rat" hidden aria-label="Trade-Rat"><div class="jt" id="jt-rat"></div></section>
+  <section class="view page" id="view-agenten" hidden aria-label="Agenten-Team"><div class="jt" id="jt-agenten"></div></section>
   <section class="view page" id="view-quant" hidden aria-label="Quant Lab"><div class="jt" id="jt-quant"></div></section>
   <section class="view page" id="view-regime" hidden aria-label="Marktregime"><div class="jt" id="jt-regime"></div></section>
   <section class="view page" id="view-research" hidden aria-label="Research Desk"><div class="jt" id="jt-research"></div></section>
@@ -1846,6 +1848,8 @@ button, a, select, input, label, [role="tab"] { touch-action: manipulation; }
         <dt><kbd>B</kbd> / <kbd>S</kbd> / <kbd>X</kbd></dt><dd>Kaufen / Verkaufen / alles schließen</dd>
         <dt><kbd>Shift</kbd>+<kbd>B</kbd> / <kbd>Shift</kbd>+<kbd>S</kbd></dt><dd>Long- / Short-Position im Chart platzieren, dann <kbd>Enter</kbd> oder <kbd>Esc</kbd></dd>
         <dt><kbd>G</kbd></dt><dd>Vollbild-Chart an/aus</dd>
+        <dt><kbd>Strg</kbd> + Klick</dt><dd>Bereich aus der Seitenleiste daneben öffnen (bis zu vier)</dd>
+        <dt><kbd>Alt</kbd> + <kbd>1</kbd> bis <kbd>4</kbd></dt><dd>Zwischen den Kacheln springen, <kbd>Alt</kbd> + <kbd>Eingabe</kbd> macht eine groß</dd>
         <dt><kbd>R</kbd> / <kbd>N</kbd></dt><dd>Startpunkt wählen / Session-Notiz</dd>
         <dt><kbd>H</kbd> <kbd>T</kbd> <kbd>Z</kbd> <kbd>F</kbd> <kbd>M</kbd> <kbd>V</kbd></dt><dd>Linie, Trend, Zone, Fibonacci, Messen, Anchored VWAP</dd>
         <dt><kbd>Shift</kbd>+Klick</dt><dd>Preis ins Order-Ticket</dd>
@@ -1914,6 +1918,7 @@ button, a, select, input, label, [role="tab"] { touch-action: manipulation; }
   <a href="#aktie" class="mm-jt"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5"/><path d="M12.3 12.3 17 17"/><path d="M6.5 10V8.6M8.5 10V6.8M10.5 10V8"/></svg><span><b>Aktien-Analyse</b><small>Fundamental-Check vor dem Kauf</small></span></a>
   <a href="#edge" class="mm-jt"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17h14"/><rect x="4" y="10" width="2.6" height="5" rx=".8"/><rect x="8.7" y="6" width="2.6" height="9" rx=".8"/><rect x="13.4" y="3" width="2.6" height="12" rx=".8"/></svg><span><b>Markt-Statistik</b><small>Levels, News-Reaktion, Tageszeiten</small></span></a>
   <a href="#rat" class="mm-jt"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="2.6"/><circle cx="10" cy="3" r="1.2"/><circle cx="16.4" cy="7" r="1.2"/><circle cx="16.4" cy="13.5" r="1.2"/><circle cx="10" cy="17" r="1.2"/><circle cx="3.6" cy="13.5" r="1.2"/><circle cx="3.6" cy="7" r="1.2"/></svg><span><b>Trade-Rat</b><small>20 Agenten prüfen deinen Trade</small></span></a>
+  <a href="#agenten" class="mm-jt"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="5" r="2.3"/><circle cx="4.6" cy="14" r="2.3"/><circle cx="15.4" cy="14" r="2.3"/><path d="M8.8 7.1L5.8 12M11.2 7.1l3 4.9M6.9 14h6.2"/></svg><span><b>Agenten-Team</b><small>Prüft deine Trades und sagt, was als Nächstes dran ist</small></span></a>
   <a href="#desk" class="mm-jt"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 14l4-4 2.5 2.5 5-6"/><path d="M11.5 6.5h2.5V9"/><path d="M2.5 17.5h15"/></svg><span><b>Handels-Desk</b><small>Positionsrechner & Paper-Trading</small></span></a>
   <a href="#funded" class="mm-jt"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><circle cx="10" cy="10" r="4"/><circle cx="10" cy="10" r="1.2"/></svg><span><b>Funded-Tracker</b><small>Prop-Konten & Payouts</small></span></a>
   <a href="#props" class="mm-jt"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8l7-4 7 4"/><path d="M4.5 8v7M8.2 8v7M11.8 8v7M15.5 8v7"/><path d="M3 16.5h14"/></svg><span><b>Prop-Firmen</b><small>Angebote & Bestehens-Chance</small></span></a>

@@ -315,8 +315,8 @@ const Pass = {
     if (card) this.queueUnlock(card, line);
     else if (line) App.toast(line, 'info');
     if (typeof Shop !== 'undefined') Shop.notify();
-    if (App.view === 'pass') this.render();
-    if (App.view === 'start') App.renderStart();
+    if (App.zeigt('pass')) this.render();
+    if (App.zeigt('start')) App.renderStart();
   },
 
   /* Freischalt-Karte: erscheint nie während einer Session oder über einem anderen Dialog */
@@ -350,7 +350,7 @@ const Pass = {
   },
   wearUnlocked() {
     const r = this._got; closeModal('#passUnlock'); if (!r) return;
-    this.equip(r.type, r.id); App.saveSettings(); if (App.view === 'pass') this.render();
+    this.equip(r.type, r.id); App.saveSettings(); if (App.zeigt('pass')) this.render();
   },
   equip(type, id) {
     const s = this.state();

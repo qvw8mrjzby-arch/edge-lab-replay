@@ -24,7 +24,7 @@
   const askSeason = (cos, cal) => J.jvAsk('Jarvis: Earnings-Saison & NAS100', on => Jarvis.think(`${persona()}\n\nGib mir einen Überblick über die aktuelle Earnings-Saison der Nasdaq-Schwergewichte und was sie für meinen NAS100-Handel bedeutet. Nur die Daten unten, nichts erfinden. Struktur: ### Kurzfazit, ### Wer hat überzeugt / enttäuscht (EPS vs. Erwartung, Umsatztrend), ### Marktreaktion (Aktien und Nasdaq 100 rund um die Termine), ### Kommende Termine, die den NAS100 bewegen können, ### Konkrete Hinweise für meine Trading-Tage.\n\nFirmen:\n${JSON.stringify(cos.map(c => { const x = compact(c); x.quartale = x.quartale.slice(-3); return x; }))}\n\nKalender (nächste 14 Tage, Firmen ab 20 Mrd. $):\n${JSON.stringify(cal.slice(0, 40).map(e => ({ datum: e.date, firma: e.name, symbol: e.sym, zeit: e.time, epsErwartung: e.est, epsVorjahr: e.last })))}`, { onText: ({ text }) => on(text) }), 'Quartalszahlen + Kalender');
 
   J.earnCtx = async () => { const d = await load(); return { stand: d.updated, firmen: (d.companies || []).map(c => { const x = compact(c); x.quartale = x.quartale.slice(-3); return x; }), kalender14Tage: (d.calendar || []).slice(0, 30).map(e => ({ datum: e.date, firma: e.name, symbol: e.sym, zeit: e.time, epsErwartung: e.est })) }; };
-  V.earnings = el => {
+  V.earnings = el => { const { $, $$ } = J.im(el);
     let alive = true;
     el.innerHTML = `<div class="page-hd"><div><h1>Quartalszahlen</h1><p class="mut">Earnings der Nasdaq-Schwergewichte – Umsatz, Gewinn, Erwartung, Marktreaktion</p></div></div><div class="card"><p class="note"><span class="spin"></span> Lade Quartalszahlen …</p></div>`;
     const render = d => {

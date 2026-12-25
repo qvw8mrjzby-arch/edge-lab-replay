@@ -32,7 +32,7 @@
     return {
       gesamt: { trades: g.n, netto: r2(g.net), trefferquote: r2(g.winRate), pf: g.pf === Infinity ? 'unendlich' : r2(g.pf), avgR: r2(g.avgR), maxDrawdown: r2(g.maxDD), laengsteVerlustserie: g.maxLossStreak, regeltreueProzent: r2(g.rulePct) },
       nachStrategie: by(t => t.setup || 'ohne Strategie'), nachMarkt: by(t => t.sym), nachRichtung: by(t => t.side > 0 ? 'Long' : 'Short'),
-      nachStunde: by(t => t.entryT ? hb(t) + ' Uhr' : null), nachWochentag: by(t => t.entryT ? WD[new Date(t.entryT * 1000).getDay()] : null), nachAusstieg: by(t => t.reason), nachQuelle: by(t => t.src === 'desk' ? 'Handels-Desk' : 'Replay/Backtest'),
+      nachStunde: by(t => t.entryT ? hb(t) + ' Uhr' : null), nachWochentag: by(t => t.entryT && !(App.isBlind() && t.replay === App.replay.id) ? WD[new Date(t.entryT * 1000).getDay()] : null), nachAusstieg: by(t => t.reason), nachQuelle: by(t => t.src === 'desk' ? 'Handels-Desk' : 'Replay/Backtest'),
       regeln: by(t => t.rulesTotal ? (t.rulesOk ? 'alle Regeln erfüllt' : 'Regeln verletzt') : null),
       mfeMae: { avgMfeR: r2(mfeR.reduce((a, t) => a + t.mfeR, 0) / (mfeR.length || 1)), avgMaeR: r2(maeR.reduce((a, t) => a + t.maeR, 0) / (maeR.length || 1)), stopVerschobenAnzahl: moved },
       ohneNotiz: T.filter(t => !(t.note || '').trim()).length, ohneStop: T.filter(t => t.sl == null).length,
@@ -118,7 +118,7 @@
   };
   let lastTerm = 'charts';
   J.updateTabs = v => {
-    const tab = v === 'brain' ? 'brain' : v === 'copilot' ? 'jarvis' : v === 'start' ? 'dash' : 'term';
+    const tab = Kacheln.an() && v !== 'brain' ? 'term' : v === 'brain' ? 'brain' : v === 'copilot' ? 'jarvis' : v === 'start' ? 'dash' : 'term';
     if (tab === 'term' && v) lastTerm = v;
     document.querySelectorAll('#jvTabs [data-tab]').forEach(a => a.classList.toggle('on', a.dataset.tab === tab));
     const tt = document.getElementById('jvtTerm'); if (tt) tt.setAttribute('href', '#' + lastTerm);

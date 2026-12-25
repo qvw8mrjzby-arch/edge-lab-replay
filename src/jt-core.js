@@ -3,6 +3,8 @@
 {
   const J = window.J = {};
 J.root = null;
+/* Suche innerhalb eines Bereichs – jeder Bereich holt sich damit sein eigenes $ (wichtig, wenn mehrere gleichzeitig offen sind) */
+J.im = el => ({ $: (s, r) => (r || el).querySelector(s), $$: (s, r) => [...(r || el).querySelectorAll(s)] });
 J.$ = (s, r) => (r || J.root || document).querySelector(s);
 J.$$ = (s, r) => [...(r || J.root || document).querySelectorAll(s)];
 J.esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -58,6 +60,8 @@ J.addXP = () => { /* Fortschritt läuft über deinen Pass (XP aus Journal & Sess
   rechner: {},
   labor: {},
   rat: {},
+  agenten: {},
+  flaechen: [],
   risk: { maxDayLoss: 0, maxTrades: 0, maxRiskPct: 1, maxLossStreak: 3, rules: '' },
   watch: ['ar:NAS100', 'ar:US500', 'ar:US30', 'ar:GER40', 'ar:XAUUSD', 'BTCUSDT', 'ETHUSDT', '^VIX', '^TNX', 'DX-Y.NYB', 'CL=F', 'EURUSD=X']
 };
@@ -66,10 +70,22 @@ J.addXP = () => { /* Fortschritt läuft über deinen Pass (XP aus Journal & Sess
 J.S = {};
   const LS = { get(k) { try { const v = localStorage.getItem('jt.' + k); return v ? JSON.parse(v) : null; } catch { return null; } }, set(k, v) { try { localStorage.setItem('jt.' + k, JSON.stringify(v)); } catch { } } };
   const clone = x => JSON.parse(JSON.stringify(x));
+  const seen = {}; // zuletzt übernommener Stand je Schlüssel (Referenz) – erkennt, ob der Sync etwas Neues gebracht hat
 J.loadState = () => {
   const src = (typeof App !== 'undefined' && App.settings && App.settings.jt) || {};
-  for (const k of SYNCED) { const v = src[k]; J.S[k] = v == null ? clone(DEF[k]) : Array.isArray(DEF[k]) ? (Array.isArray(v) ? v : clone(DEF[k])) : Object.assign(clone(DEF[k]), v); }
+  for (const k of SYNCED) { const v = src[k]; seen[k] = v; J.S[k] = v == null ? clone(DEF[k]) : Array.isArray(DEF[k]) ? (Array.isArray(v) ? v : clone(DEF[k])) : Object.assign(clone(DEF[k]), v); }
   for (const k of Object.keys(LOCAL)) J.S[k] = LS.get(k) || clone(LOCAL[k]);
+};
+/* Während andere Bereiche offen sind: dieselben Objekte behalten (die Bereiche arbeiten damit weiter), nur vom Sync ersetzte Teile übernehmen */
+J.mergeState = () => {
+  const src = (typeof App !== 'undefined' && App.settings && App.settings.jt) || {};
+  for (const k of SYNCED) {
+    const v = src[k]; if (v == null || v === J.S[k] || v === seen[k]) continue;
+    seen[k] = v; const mine = J.S[k];
+    if (Array.isArray(mine)) { if (Array.isArray(v)) mine.splice(0, mine.length, ...v); }
+    else { const next = Object.assign(clone(DEF[k]), v); for (const q of Object.keys(mine)) if (!(q in next)) delete mine[q]; Object.assign(mine, next); }
+    src[k] = mine;
+  }
 };
 J.store = {
   save(k) {
@@ -252,15 +268,26 @@ J.icon = (n, extra = '') => `<svg class="i" viewBox="0 0 24 24" ${extra}>${P[n] 
 
 /* ---------- Einbindung in deine App: Bereiche anzeigen ---------- */
 J.V = {};
-  let cleanup = null, curView = null;
+/* Mehrere Bereiche können gleichzeitig offen sein (geteilter Bildschirm, kacheln.js): live = Bereich → Aufräumfunktion */
+  const live = new Map();
 J.show = (v) => {
-  if (curView === v) return;
-  J.hide();
+  if (live.has(v)) return;
   const el = document.getElementById('jt-' + v); if (!el || !J.V[v]) return;
-  J.loadState(); curView = v; J.root = el; el.innerHTML = '';
-  try { cleanup = J.V[v](el) || null; } catch (e) { console.error(e); el.innerHTML = `<div class="card empty"><b>Bereich konnte nicht geladen werden</b><span>${J.esc(e.message)}</span></div>`; }
+  J.refreshState();
+  live.set(v, null); J.root = el; el.innerHTML = '';
+  try { const c = J.V[v](el); live.set(v, typeof c === 'function' ? c : null); } catch (e) { console.error(e); el.innerHTML = `<div class="card empty"><b>Bereich konnte nicht geladen werden</b><span>${J.esc(e.message)}</span></div>`; }
 };
-J.hide = () => { if (cleanup) { try { cleanup(); } catch { } } cleanup = null; if (curView) { const el = document.getElementById('jt-' + curView); if (el) el.innerHTML = ''; } J.root = null; curView = null; };
+/* ohne Angabe: alle schließen */
+J.hide = (v) => {
+  for (const k of v == null ? [...live.keys()] : [v]) {
+    if (!live.has(k)) continue;
+    const c = live.get(k); live.delete(k); if (c) { try { c(); } catch { } }
+    const el = document.getElementById('jt-' + k); if (el) { el.innerHTML = ''; if (J.root === el) J.root = null; }
+  }
+  if (!J.root && live.size) J.root = document.getElementById('jt-' + [...live.keys()].pop());
+};
+J.live = (v) => live.has(v);
+J.refreshState = () => { if (live.size) J.mergeState(); else J.loadState(); };
+J.again = (v) => { J.hide(v); J.show(v); };
 J.go = v => { location.hash = '#' + v; };
-J.route = () => { const v = curView; if (!v) return; curView = null; J.show(v); };
 }

@@ -375,7 +375,7 @@ function labFactory() {
     for (const y of ys) { const row = []; for (const x of xs) {
       const c = Object.assign({}, cfg, { [px]: x }); if (py) c[py] = y;
       const tr = run(P, c, { news: opt && opt.news }).trades, a = basic(tr.filter((t) => t.dk < sp).map((t) => t.r)), b = basic(tr.filter((t) => t.dk >= sp).map((t) => t.r));
-      row.push({ x, y, is: { n: a.n, avg: a.avg, pf: a.pf }, oos: { n: b.n, avg: b.avg, pf: b.pf } });
+      row.push({ x, y, is: { n: a.n, avg: a.avg, pf: a.pf, t: a.t }, oos: { n: b.n, avg: b.avg, pf: b.pf, t: b.t } });
       if (onProg) onProg(++done / (xs.length * ys.length));
     } g.push(row); }
     return g;

@@ -1,0 +1,81 @@
+/* ===== Geteilter Bildschirm (Dez 2026) – wird als letztes eingebunden ===== */
+#views.kk { --kkH: 34px; display: grid; gap: 10px; padding: 10px; }
+#views.kk > .view.kk-t { position: relative; inset: auto; margin-top: var(--kkH); min-height: 0; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 14px 14px; background: color-mix(in srgb, var(--bg) 72%, transparent); overflow: hidden; }
+#views.kk > .page.kk-t { container: kachel / inline-size; overflow-y: auto; overflow-x: hidden; padding: 16px 16px 24px; overscroll-behavior: contain; }
+#views.kk > .kk-kopf { align-self: start; z-index: 5; height: var(--kkH); display: flex; align-items: center; gap: 2px; padding: 0 5px 0 0; min-width: 0; border: 1px solid var(--line); border-radius: 14px 14px 0 0; background: color-mix(in srgb, var(--panel) 90%, transparent); color: var(--muted); }
+.kk-kopf .kk-n { flex: 1; min-width: 0; align-self: stretch; display: flex; align-items: center; gap: 8px; padding-left: 12px; font: 600 12.5px var(--f-ui); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.kk-kopf .kk-n span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kk-kopf .kk-n svg { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; opacity: .8; }
+.kk-kopf button { flex: none; width: 28px; height: 26px; display: grid; place-items: center; border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; padding: 0; }
+.kk-kopf button svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.kk-kopf button:hover { background: var(--raise); color: var(--text); }
+.kk-kopf.vorn { color: var(--text); }
+.kk-kopf.vorn .kk-n svg { color: var(--accent); opacity: 1; }
+#views.kk > .kk-kopf.vorn, #views.kk > .view.vorn { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
+.kk-kopf.zieht .kk-n { cursor: grabbing; } .kk-kopf.zieht { opacity: .55; }
+#views.kk > .view.ziel::after { content: ""; position: absolute; inset: 0; z-index: 60; pointer-events: none; background: color-mix(in srgb, var(--accent) 14%, transparent); box-shadow: inset 0 0 0 2px var(--accent); border-radius: inherit; }
+body.kk-zug { cursor: grabbing; user-select: none; -webkit-user-select: none; } body.kk-zug iframe { pointer-events: none; }
+.kk-griff { position: absolute; z-index: 25; touch-action: none; outline: 0; }
+.kk-griff.x { width: 22px; margin-left: -6px; cursor: col-resize; } .kk-griff.y { height: 22px; margin-top: -6px; cursor: row-resize; }
+.kk-griff::after { content: ""; position: absolute; inset: 0; margin: auto; border-radius: 3px; background: color-mix(in srgb, var(--muted) 34%, transparent); transition: background .15s; }
+.kk-griff.x::after { width: 4px; height: 46px; } .kk-griff.y::after { height: 4px; width: 46px; }
+.kk-griff:hover::after, .kk-griff.zieht::after, .kk-griff:focus-visible::after { background: var(--accent); }
+@media (pointer: coarse) { #views.kk { --kkH: 42px; } .kk-kopf button { width: 40px; height: 38px; } }
+
+/* Große Überschriften und Nebenflächen in Kacheln kleiner */
+#views.kk > .page.kk-t :is(.page-h h1, .st-head h1, .jt .page-hd h1) { font-size: 20px; }
+@container kachel (max-width: 860px) { .jt .split { grid-template-columns: minmax(0, 1fr) !important; } }
+body.kk-an .jt-fab { display: none; }
+body.kk-an #toasts, body.kk-an:not(.view-charts) #toasts { right: 24px; bottom: 24px; }
+body.fs #views.kk { display: block; padding: 0; } body.fs #views.kk > :is(.kk-kopf, .kk-griff), body.fs #views.kk > .view:not(#view-charts) { display: none !important; }
+body.fs #views.kk > #view-charts { position: absolute; inset: 0; margin: 0; border: 0; border-radius: 0; }
+
+/* Charts als Kachel: unter 980 px klappt das Order-Ticket ein, Kaufen/Verkaufen liegt in der Replay-Leiste */
+.kk-handel { display: none !important; }
+#view-charts.kk-schmal { grid-template-columns: 44px minmax(0, 1fr); grid-template-areas: "cbar cbar" "tools charts" "replay replay"; }
+#view-charts.kk-schmal aside.side { grid-area: auto; position: absolute; z-index: 30; top: 0; right: 0; bottom: 0; width: min(340px, calc(100% - 44px)); transform: translateX(102%); visibility: hidden; transition: transform .22s ease, visibility 0s .22s; box-shadow: -18px 0 40px -22px rgba(0,0,0,.45); background: var(--bg) !important; -webkit-backdrop-filter: none; backdrop-filter: none; overflow-y: auto; }
+body.kk-ticket #view-charts.kk-schmal aside.side { transform: none; visibility: visible; transition: transform .22s ease; bottom: 48px; border-bottom-left-radius: 14px; }
+body:not(.fs) #view-charts.kk-schmal .kk-handel { display: flex !important; margin-left: auto; position: sticky; right: 0; background: var(--bg); box-shadow: -8px 0 0 var(--bg), 12px 0 0 var(--bg); }
+#view-charts.kk-schmal #replayBar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } #view-charts.kk-schmal #replayBar .grp { flex: none; flex-wrap: nowrap; }
+#view-charts.kk-schmal #replayBar :is(.lbl[for="rpUnit"], label[title], .full, #rpStatus) { display: none; } #view-charts.kk-schmal #replayBar .short { display: inline; }
+#view-charts.kk-schmal #chartBar { flex-wrap: nowrap; } #view-charts.kk-schmal #chartBar > .badge, #view-charts.kk-schmal .fs-lbl, #view-charts.kk-schmal #btnJarvis .jl { display: none; } #view-charts.kk-schmal #btnData { max-width: 170px; }
+#view-charts.kk-schmal #replayBar[data-state="idle"] .kk-handel .act-only, #view-charts.kk-schmal #replayBar[data-state="pick"] .kk-handel .act-only { display: none; }
+.kk-buy { color: var(--bull) !important; } .kk-sell { color: var(--bear) !important; }
+#kkTicket[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
+#view-charts.kk-eng #charts[data-layout="2"] { grid-template: 1fr 1fr / 1fr; }
+
+/* Seitenleiste: Plus zum Danebenlegen, Punkt an offenen Bereichen */
+.kk-plus { display: none; }
+@media (min-width: 861px) and (min-height: 501px) {
+  header.top #mainNav a { position: relative; }
+  header.top #mainNav a.offen::before { content: ""; position: absolute; left: 3px; top: 50%; width: 4px; height: 4px; margin-top: -2px; border-radius: 50%; background: var(--accent); }
+}
+@media (min-width: 861px) and (min-height: 501px) and (hover: hover) and (pointer: fine) {
+  body:not(.side-mini) header.top #mainNav a:hover .kk-plus { display: grid; place-items: center; margin-left: auto; margin-right: -6px; width: 24px; height: 24px; border-radius: 7px; font-style: normal; }
+  .kk-plus::before { content: "+"; font: 500 17px/1 var(--f-ui); color: var(--muted); }
+  .offen .kk-plus::before { content: "−"; }
+  .kk-plus:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); } .kk-plus:hover::before { color: var(--accent); }
+}
+
+/* Menü „Teilen“ */
+#jvSplit.on { color: var(--accent); }
+#kkMenu { position: fixed; z-index: 120; width: min(400px, calc(100vw - 24px)); overflow-y: auto; padding: 14px; border-radius: 18px; border: 1px solid var(--line); background: var(--bg); color: var(--text); box-shadow: 0 24px 60px -18px rgba(10,14,40,.45); font: 13px/1.45 var(--f-ui); scrollbar-width: thin; }
+#kkMenu[hidden] { display: none; }
+#kkMenu .kk-mh { display: flex; align-items: baseline; justify-content: space-between; } #kkMenu .kk-mh b { font-size: 15px; } #kkMenu .kk-mh span { color: var(--muted); font-size: 12px; }
+#kkMenu h5 { margin: 16px 0 6px; font-size: 12px; font-weight: 600; color: var(--muted); }
+#kkMenu .kk-zeile { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; } #kkMenu .kk-zeile .btn { display: inline-flex; align-items: center; gap: 6px; }
+#kkMenu .kk-form { display: flex; gap: 6px; margin-top: 8px; } #kkMenu .kk-form[hidden] { display: none; } #kkMenu .kk-form input { flex: 1; min-width: 0; padding: 7px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel2); color: var(--text); font: inherit; }
+#kkMenu .kk-vs { display: grid; gap: 2px; } #kkMenu .kk-mh + .kk-vs { margin-top: 10px; }
+#kkMenu .kk-v { display: flex; align-items: center; } #kkMenu .kk-v > button:first-child { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; text-align: left; padding: 8px 10px; border: 0; border-radius: 11px; background: transparent; color: inherit; cursor: pointer; font: inherit; }
+#kkMenu .kk-v > button:first-child:hover { background: var(--raise); } #kkMenu .kk-v span { display: grid; min-width: 0; } #kkMenu .kk-v b { font-weight: 600; } #kkMenu .kk-v small { color: var(--muted); font-size: 12px; }
+#kkMenu .kk-weg { flex: none; width: 32px; height: 32px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); cursor: pointer; } #kkMenu .kk-weg:hover { background: var(--raise); color: var(--bear); }
+.kk-mini { flex: none; width: 30px; height: 22px; fill: color-mix(in srgb, var(--accent) 26%, transparent); stroke: var(--accent); stroke-width: 1; } .btn .kk-mini { width: 20px; height: 15px; }
+#kkMenu .kk-ls > div { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; } #kkMenu .kk-ls small { flex-basis: 100%; color: var(--faint); font-size: 11.5px; }
+#kkMenu .kk-ls button { padding: 5px 10px; border: 1px solid var(--line); border-radius: 99px; background: transparent; color: var(--text); font: 500 12.5px var(--f-ui); cursor: pointer; } #kkMenu .kk-ls button:hover { border-color: var(--accent); }
+#kkMenu .kk-ls button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+#kkMenu .kk-hilfe { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+@media (pointer: coarse) { #kkMenu .kk-ls button { padding: 9px 13px; } }
+@media (max-width: 860px), (max-height: 500px) { #jvSplit { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { #view-charts.kk-schmal aside.side { transition: none; } }
+#view-charts.kk-schmal #replayBar[data-state="idle"] #rpTime { display: none; }
+#views.kk > .page.kk-t .jt .rt-hd h1 { font-size: 20px; }

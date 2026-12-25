@@ -6,9 +6,9 @@ const Palette = (() => {
   const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss');
   const recent = () => { try { return JSON.parse(localStorage.getItem('elr.pal') || '[]'); } catch { return []; } };
   const remember = id => { try { localStorage.setItem('elr.pal', JSON.stringify([id].concat(recent().filter(x => x !== id)).slice(0, 8))); } catch { } };
-  const nav = h => { if (location.hash === h) { try { const v = h.slice(1); if (typeof J !== 'undefined' && J.V[v]) { J.hide(); J.show(v); } } catch { } } else location.hash = h; };
+  const nav = h => { if (location.hash === h) { try { const v = h.slice(1); if (typeof J !== 'undefined' && J.V[v]) J.again(v); } catch { } } else location.hash = h; };
   // Unterseite eines Bereichs öffnen (Tab vorher im Zustand setzen, dann neu zeichnen)
-  const sub = (view, key, tab, extra) => () => { try { J.S[key] = J.S[key] || {}; J.S[key].tab = tab; Object.assign(J.S[key], extra || {}); J.store.save(key); } catch { } if (location.hash === '#' + view) { J.hide(); J.show(view); } else location.hash = '#' + view; };
+  const sub = (view, key, tab, extra) => () => { try { J.S[key] = J.S[key] || {}; J.S[key].tab = tab; Object.assign(J.S[key], extra || {}); J.store.save(key); } catch { } if (J.live(view)) J.hide(view); if (location.hash === '#' + view) J.show(view); else location.hash = '#' + view; };
   const later = (h, f, ms = 700) => () => { nav(h); setTimeout(() => { try { f(); } catch { } }, ms); };
 
   const items = () => {
@@ -21,6 +21,9 @@ const Palette = (() => {
       ['a:resume', 'Letzte Session fortsetzen', 'weitermachen replay', later('#charts', () => Start.resume())],
       ['a:mode', 'Hell / Dunkel umschalten', 'design dark light modus theme', () => { if (typeof Mode !== 'undefined') Mode.set(!Mode.on()); }],
       ['a:lab', 'Strategie automatisch testen', 'labor backtest orb sweep ifvg vwap regeln', () => nav('#labor')],
+      ['a:team', 'Agenten-Team: was soll ich als Nächstes tun?', 'agenten hinweise muster fehler trainer jarvis', () => nav('#agenten')],
+      ['a:jagd', 'Strategie-Jäger starten', 'agenten suche varianten backtest automatisch', later('#agenten', () => { const b = document.getElementById('agJagd'); if (b) b.scrollIntoView({ behavior: 'smooth' }); })],
+      ['a:split', 'Bildschirm teilen', 'kacheln tabs gleichzeitig nebeneinander fenster', () => { const b = document.getElementById('jvSplit'); if (b) b.click(); }],
       ['a:rat', 'Trade-Rat fragen', 'agenten swing trade wahrscheinlich einstieg stop ziel', () => nav('#rat')],
       ['a:pos', 'Positionsgröße berechnen', 'kontrakte lots risiko stop rechner', sub('rechner', 'rechner', 'pos')],
       ['a:ev', 'Erwartungswert & Breakeven-Trefferquote', 'kelly profit faktor rechner', sub('rechner', 'rechner', 'ev')],
@@ -77,7 +80,7 @@ const Palette = (() => {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
     else if (e.key === 'ArrowDown') { e.preventDefault(); e.stopPropagation(); sel = Math.min(list.length - 1, sel + 1); mark(); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); sel = Math.max(0, sel - 1); mark(); }
-    else if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); run(sel); }
+    else if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); const it = list[sel]; if ((e.ctrlKey || e.metaKey) && it && /^p:/.test(it.id) && it.id !== 'p:brain') { close(); remember(it.id); if (!App.sicht.includes(it.id.slice(2))) Kacheln.dazu(it.id.slice(2)); } else run(sel); }
     else e.stopPropagation();
   }, true);
   // Lupe in der Jarvis-Leiste oben

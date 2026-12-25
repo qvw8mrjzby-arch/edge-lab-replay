@@ -448,7 +448,7 @@
   const PULSE = [['^NDX', 'Nasdaq 100'], ['^GSPC', 'S&P 500'], ['^GDAXI', 'DAX'], ['^VIX', 'VIX'], ['^TNX', 'US 10J'], ['DX-Y.NYB', 'Dollar-Index'], ['GC=F', 'Gold'], ['CL=F', 'Öl (WTI)'], ['BTC-USD', 'Bitcoin']];
   const FLAG = { USD: '🇺🇸', EUR: '🇪🇺', GBP: '🇬🇧', JPY: '🇯🇵', CNY: '🇨🇳', CAD: '🇨🇦', AUD: '🇦🇺', NZD: '🇳🇿', CHF: '🇨🇭', All: '🌐' };
 
-  J.V.news = el => {
+  J.V.news = el => { const { $, $$ } = J.im(el);
     const S = { items: [], updated: null, theme: 'alle', loc: null, q: '', range: 24, sort: 'wichtig', ana: {}, gesamt: null, cal: null, pulse: {}, more: 30 };
     const offs = [];
     el.innerHTML = `<div class="nh">

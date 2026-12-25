@@ -130,7 +130,7 @@ Object.assign(App, {
     if (isNew) this.sessions.push(e);
     this.saveSessions(); closeModal('#sessModal');
     this.toast('Session gespeichert.', 'good');
-    if (this.view === 'start') this.renderStart();
+    if (this.zeigt('start')) this.renderStart();
     this.renderNotes();
   },
   /* Löschen mit „Rückgängig“ statt Bestätigung; Fotos werden erst nach Ablauf entfernt */

@@ -13,7 +13,7 @@
   const tradeLabel = t => `${t.sym} ${t.side > 0 ? 'Long' : 'Short'} · ${t.r != null ? (t.r >= 0 ? '+' : '') + J.num(t.r, 2) + 'R' : J.money(t.pnl, 0)}`;
   const recorded = () => { const m = new Map((App.sessions || []).map(s => [s.replayId, s.created])); return t => t.src === 'desk' ? t.exitT : (m.get(t.replay) || null); };
   S.clusters = () => {
-    J.loadState();
+    J.refreshState();
     const T = J.journal(), sess = App.sessions || [], strat = App.strategies || [], notes = J.S.notes || [], br = J.S.briefings || [], fund = J.S.funded || [];
     const lvl = (typeof Pass !== 'undefined' && Pass.last) ? Pass.last.level : null;
     const mk = [...new Set(['ar:NAS100', 'ar:US500', 'ar:US30', 'ar:GER40', 'ar:XAUUSD', ...(J.S.watch || [])])];
@@ -250,7 +250,7 @@
   const spark = (vals, col) => { const m = Math.max(1, ...vals); return `<div class="bs-bars">${vals.map(v => `<i style="height:${Math.max(6, v / m * 100)}%;background:${col}"></i>`).join('')}</div>`; };
   const weeks = (times, n = 8) => { const now = Date.now() / 1000, out = new Array(n).fill(0); for (const t of times) { if (!t) continue; const k = Math.floor((now - t) / 604800); if (k >= 0 && k < n) out[n - 1 - k]++; } return out; };
   const AREAS = () => J.NAV_ALL;
-  J.NAV_ALL = [['Markt', [['markt', 'Marktüberblick'], ['briefing', 'Morning Briefing'], ['explorer', 'Markt-Explorer'], ['charts', 'Charts & Replay'], ['news', 'News Intelligence'], ['makro', 'Makroökonomie'], ['earnings', 'Quartalszahlen'], ['aktie', 'Aktien-Analyse'], ['edge', 'Markt-Statistik']]], ['Handel', [['rat', 'Trade-Rat'], ['desk', 'Handels-Desk'], ['funded', 'Funded-Tracker'], ['props', 'Prop-Firmen'], ['demo', 'Live-Trades'], ['livestats', 'Live-Statistik'], ['journal', 'Journal'], ['stats', 'Statistik'], ['risk', 'Risk Command'], ['rechner', 'Trading-Rechner']]], ['Research', [['backtests', 'Backtests'], ['analyse', 'Analyse'], ['strategien', 'Strategien'], ['labor', 'Strategie-Labor'], ['quant', 'Quant Lab'], ['regime', 'Marktregime'], ['research', 'Research Desk'], ['copilot', 'Intelligence Copilot']]], ['Wissen & Fortschritt', [['start', 'Dashboard'], ['handbuch', 'Handbuch'], ['tradingview', 'TradingView'], ['pass', 'Pass'], ['shop', 'Shop']]]];
+  J.NAV_ALL = [['Markt', [['markt', 'Marktüberblick'], ['briefing', 'Morning Briefing'], ['explorer', 'Markt-Explorer'], ['charts', 'Charts & Replay'], ['news', 'News Intelligence'], ['makro', 'Makroökonomie'], ['earnings', 'Quartalszahlen'], ['aktie', 'Aktien-Analyse'], ['edge', 'Markt-Statistik']]], ['Handel', [['rat', 'Trade-Rat'], ['agenten', 'Agenten-Team'], ['desk', 'Handels-Desk'], ['funded', 'Funded-Tracker'], ['props', 'Prop-Firmen'], ['demo', 'Live-Trades'], ['livestats', 'Live-Statistik'], ['journal', 'Journal'], ['stats', 'Statistik'], ['risk', 'Risk Command'], ['rechner', 'Trading-Rechner']]], ['Research', [['backtests', 'Backtests'], ['analyse', 'Analyse'], ['strategien', 'Strategien'], ['labor', 'Strategie-Labor'], ['quant', 'Quant Lab'], ['regime', 'Marktregime'], ['research', 'Research Desk'], ['copilot', 'Intelligence Copilot']]], ['Wissen & Fortschritt', [['start', 'Dashboard'], ['handbuch', 'Handbuch'], ['tradingview', 'TradingView'], ['pass', 'Pass'], ['shop', 'Shop']]]];
   const panel = (which, area) => {
     const p = el()?.querySelector('#bsPanel'); if (!p) return;
     if (!which || (p.dataset.k === which && which !== 'area' && !p.hidden)) { p.hidden = true; p.dataset.k = ''; return; }

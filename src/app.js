@@ -99,6 +99,9 @@ const App = {
   },
   saveDrawings() { this.drawingsAll[this.symbol] = this.drawings.filter((d) => d.type !== 'measure'); store.set('elr.drawings', this.drawingsAll); },
   /* Handy: schmal (Hochformat) oder niedrig im Querformat */
+  /* Ist dieser Bereich gerade zu sehen? view = aktiver Bereich (Tastatur), sicht = alle offenen (geteilter Bildschirm) */
+  sicht: [],
+  zeigt(v) { return this.view === v || this.sicht.includes(v); },
   isMobile() { return window.matchMedia('(max-width: 860px), (orientation: landscape) and (max-height: 500px)').matches; },
   isLandscapePhone() { return window.matchMedia('(orientation: landscape) and (max-height: 500px)').matches; },
 
@@ -255,7 +258,7 @@ const App = {
       this._raf = 0;
       /* Beim Ziehen nur den betroffenen Chart neu zeichnen – das hält es flüssig */
       const list = this.dragChart ? [this.dragChart] : this.charts;
-      if (this.view === 'charts') for (const c of list) { try { c.render(); } catch (err) { console.error(err); } }
+      if (this.zeigt('charts')) for (const c of list) { try { c.render(); } catch (err) { console.error(err); } }
       this.updateLive();
     });
   },
@@ -264,7 +267,7 @@ const App = {
     if (this._raf || this._rafO) return;
     this._rafO = requestAnimationFrame(() => {
       this._rafO = 0;
-      if (this._raf || this.view !== 'charts') return;
+      if (this._raf || !this.zeigt('charts')) return;
       for (const c of this.charts) { try { c.renderOverlay(); } catch (err) { console.error(err); } }
     });
   },
@@ -769,7 +772,8 @@ const App = {
   /* ---------- Vollbild ---------- */
   setFullscreen(on) {
     on = on == null ? !document.body.classList.contains('fs') : !!on;
-    if (on && this.view !== 'charts') location.hash = '#charts';
+    if (on && !this.zeigt('charts')) location.hash = '#charts';
+    else if (on && this.view !== 'charts') Kacheln.fokus('charts');
     document.body.classList.toggle('fs', on);
     try {
       if (on && document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});

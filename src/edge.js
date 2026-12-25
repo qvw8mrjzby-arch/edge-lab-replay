@@ -72,7 +72,7 @@
   };
 
   /* ======================= Bereich ======================= */
-  J.V.edge = el => {
+  J.V.edge = el => { const { $, $$ } = J.im(el);
     const S = { id: J.S.settings.edgeId || 'NAS100', tab: J.S.settings.edgeTab || 'heute', kind: 'CPI', pct: true, years: 0 };
     const offs = [];
     el.innerHTML = `<div class="page-hd"><div><h1>Markt-Statistik</h1><p class="mut">Dein Edge aus echten 1-Minuten-Daten seit 2020 – Levels, News-Reaktionen, Tageszeiten, Saison</p></div></div>

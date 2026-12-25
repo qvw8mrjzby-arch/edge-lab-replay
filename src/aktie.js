@@ -217,7 +217,7 @@
   const sgn = (v, d = 1) => ok(v) ? (v > 0 ? '+' : '') + num(v, d) + ' %' : '–';
   const cl = v => ok(v) ? (v >= 0 ? 'up' : 'dn') : '';
 
-  J.V.aktie = el => {
+  J.V.aktie = el => { const { $, $$ } = J.im(el);
     const st = J.S.aktie = J.S.aktie || {}; st.q = st.q || {}; st.wl = st.wl || []; st.cmp = st.cmp || [];
     const o = { g: st.g ?? null, wacc: st.wacc ?? 9, tg: st.tg ?? 2.5 };
     let sym = st.sym || 'AAPL', D = null, list = [], top = null, tab = st.tab || 'an';

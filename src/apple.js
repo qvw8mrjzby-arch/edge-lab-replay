@@ -30,7 +30,7 @@ const Mode = (() => {
     else { root.removeAttribute('data-light'); if (typeof Space !== 'undefined') Space.setGlass(true); else root.setAttribute('data-glass', ''); }
     const box = document.getElementById('setLight'); if (box) box.checked = light;
     const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.content = light ? '#eef0f6' : '#080d19';
-    try { readColors(); App.requestRender(); if (App.view === 'start') App.renderStart(); } catch { }
+    try { readColors(); App.requestRender(); if (App.zeigt('start')) App.renderStart(); } catch { }
   };
   document.addEventListener('click', (e) => {
     if (e.target.closest && e.target.closest('#jvMode')) { set(!on()); if (typeof App !== 'undefined' && App.toast) App.toast(on() ? 'Hell (Glas)' : 'Dunkel (Glas)'); }

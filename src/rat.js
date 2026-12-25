@@ -113,7 +113,7 @@
     host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${P.length} Varianten nach Trefferquote und Durchschnitt"><line class="z" x1="${L}" x2="${W - 10}" y1="${Y(0)}" y2="${Y(0)}"/><text x="${L - 8}" y="${Y(0) + 4}" text-anchor="end">0R</text><text x="${L - 8}" y="14" text-anchor="end">${r2(y1, 1)}R</text><text x="${L - 8}" y="${H - B}" text-anchor="end">${r2(y0, 1)}R</text>${tx}${P.map((c) => `<circle cx="${X(c[0]).toFixed(1)}" cy="${Y(c[1]).toFixed(1)}" r="2.6" class="${c[2] > 0 ? 'l' : 's'}"/>`).join('')}${pick.map((v) => `<circle class="b" cx="${X(v.all.wr)}" cy="${Y(v.all.avg)}" r="7"/>`).join('')}</svg>`;
   }
 
-  J.V.rat = (el) => {
+  J.V.rat = (el) => { const { $, $$ } = J.im(el);
     const st = J.S.rat; st.sym = MK.some((m) => m[0] === st.sym) ? st.sym : 'ar:NAS100'; st.H = st.H || 5; st.dir = st.dir || 0; const save = () => J.store.save('rat');
     let sc = null, alive = true, res = null, run = 0, which = 'best';
     const main = MK.filter((m) => !m[5]).slice(0, 5);

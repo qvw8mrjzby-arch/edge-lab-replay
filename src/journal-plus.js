@@ -11,6 +11,9 @@ const JX = (() => {
   const setView = (v) => { view = v; try { localStorage.setItem('elr.jview', v); } catch { } };
   const tz = () => App.settings.tz;
   const key = (t) => { const p = Core.localParts(t, tz()); return p.y + '-' + String(p.m).padStart(2, '0') + '-' + String(p.d).padStart(2, '0'); };
+  /* Laufende Blind-Session: Datum bleibt auch im Journal verborgen (wichtig, seit es neben dem Chart offen sein kann) */
+  const blind = (j) => App.isBlind() && j.replay === App.replay.id;
+  const dayKey = (j) => (blind(j) ? 'blind' : key(j.entryT));
   const todayKey = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   const money = (v) => App.fmtMoney(v, true);
   const cls = (v) => (v > 0 ? 'up' : v < 0 ? 'dn' : '');
@@ -25,7 +28,7 @@ const JX = (() => {
     if (q) L = L.filter((j) => [j.sym, j.setup, j.note, j.reason, ...tagsOf(j)].join(' ').toLowerCase().includes(q));
     if (S.side) L = L.filter((j) => (S.side === 'long' ? j.side > 0 : j.side < 0));
     if (S.tag) L = L.filter((j) => tagsOf(j).includes(S.tag));
-    if (S.day) L = L.filter((j) => key(j.entryT) === S.day);
+    if (S.day) L = L.filter((j) => dayKey(j) === S.day);
     return L;
   };
 
@@ -68,7 +71,7 @@ const JX = (() => {
     const s = Core.stats(list, 0);
     const wins = list.filter((j) => j.pnl > 0), loss = list.filter((j) => j.pnl <= 0);
     const avgW = wins.length ? wins.reduce((a, j) => a + j.pnl, 0) / wins.length : 0, avgL = loss.length ? loss.reduce((a, j) => a + j.pnl, 0) / loss.length : 0;
-    const days = new Map(); list.forEach((j) => { const k = key(j.entryT); days.set(k, (days.get(k) || 0) + j.pnl); });
+    const days = new Map(); list.forEach((j) => { const k = dayKey(j); days.set(k, (days.get(k) || 0) + j.pnl); });
     const best = Math.max(...days.values()), worst = Math.min(...days.values());
     const pf = s.pf === Infinity ? '∞' : s.n ? App.fmtN(s.pf, 2) : '–';
     const k = (l, v, c, sub) => '<div class="jx-k"><span>' + l + '</span><b class="' + (c || '') + '">' + v + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>';
@@ -117,11 +120,11 @@ const JX = (() => {
   async function daysView(list, el) {
     const thumbs = Photos.ok ? await Photos.owners() : new Map();
     const groups = new Map();
-    list.slice().sort((a, b) => b.entryT - a.entryT).slice(0, 500).forEach((j) => { const k = key(j.entryT); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(j); });
+    list.slice().sort((a, b) => b.entryT - a.entryT).slice(0, 500).forEach((j) => { const k = dayKey(j); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(j); });
     el.innerHTML = '<div class="jx-days">' + [...groups.entries()].map(([k, L]) => {
       const net = L.reduce((a, j) => a + j.pnl, 0), w = L.filter((j) => j.pnl > 0).length, r = L.reduce((a, j) => a + (j.r || 0), 0);
       const mx = Math.max(...L.map((j) => Math.abs(j.r || 0)), .5);
-      return '<section class="jx-day"><header><div><b>' + esc(App.fmtDate(L[0].entryT)) + '</b><small>' + L.length + ' Trade' + (L.length > 1 ? 's' : '') + ' · ' + w + ' Gewinner · ' + App.fmtR(r) + '</small></div>' +
+      return '<section class="jx-day"><header><div><b>' + esc(k === 'blind' ? 'Laufende Blind-Session' : App.fmtDate(L[0].entryT)) + '</b><small>' + L.length + ' Trade' + (L.length > 1 ? 's' : '') + ' · ' + w + ' Gewinner · ' + App.fmtR(r) + '</small></div>' +
         '<span class="jx-mini" aria-hidden="true">' + L.slice().reverse().map((j) => '<i class="' + cls(j.r || j.pnl) + '" style="height:' + Math.max(12, Math.abs(j.r || 0) / mx * 100) + '%"></i>').join('') + '</span>' +
         '<b class="jx-net ' + cls(net) + '">' + money(net) + '</b></header>' +
         L.map((j) => {
@@ -140,6 +143,7 @@ const JX = (() => {
 
   /* ---------- Ansicht „Kalender“: Monat mit Tages- und Wochenergebnis ---------- */
   function calView(list, el) {
+    list = list.filter((j) => !blind(j));
     const m = new Map(); list.forEach((j) => { const k = key(j.entryT); const e = m.get(k) || { pnl: 0, n: 0, w: 0 }; e.pnl += j.pnl; e.n++; if (j.pnl > 0) e.w++; m.set(k, e); });
     if (!S.month) { const last = list.reduce((a, j) => Math.max(a, j.entryT), 0); const p = Core.localParts(last || Date.now() / 1000, tz()); S.month = [p.y, p.m]; }
     const [y, mo] = S.month;
@@ -243,7 +247,7 @@ const JX = (() => {
       j.tags = L; t.setAttribute('aria-pressed', String(i < 0));
     }
     App.saveJournal();
-    if (App.view === 'journal') UI.renderJournal();
+    if (App.zeigt('journal')) UI.renderJournal();
   });
 
   /* ---------- Statistik: Emotionen & Fehler, Bewertung, Wochentag × Uhrzeit ---------- */
@@ -269,7 +273,7 @@ const JX = (() => {
       (gr.some((x) => x.c) ? '<table class="tbl"><tr><th>Bewertung</th><th>Trades</th><th>Netto</th><th>Ø R</th></tr>' + gr.map((x) => '<tr><td>' + '★'.repeat(x.n) + '</td><td>' + x.c + '</td><td class="' + cls(x.pnl) + '">' + (x.c ? money(x.pnl) : '–') + '</td><td class="' + cls(x.r) + '">' + (x.c ? App.fmtR(x.r) : '–') + '</td></tr>').join('') + '</table>' : '<p class="empty">Noch keine Trades bewertet.</p>') + '</div>';
     /* Wochentag × Uhrzeit */
     const cell = new Map(); const hours = new Set();
-    list.forEach((j) => { const p = Core.localParts(j.entryT, tz()); hours.add(p.h); const k = p.wd + '-' + p.h; const e = cell.get(k) || { pnl: 0, n: 0 }; e.pnl += j.pnl; e.n++; cell.set(k, e); });
+    list.filter((j) => !blind(j)).forEach((j) => { const p = Core.localParts(j.entryT, tz()); hours.add(p.h); const k = p.wd + '-' + p.h; const e = cell.get(k) || { pnl: 0, n: 0 }; e.pnl += j.pnl; e.n++; cell.set(k, e); });
     const H = [...hours].sort((a, b) => a - b), wds = [1, 2, 3, 4, 5, 6, 0].filter((w) => H.some((h) => cell.has(w + '-' + h)));
     const cm = Math.max(1, ...[...cell.values()].map((e) => Math.abs(e.pnl)));
     const heat = '<div class="card jx-stat jx-wide"><h3>Wochentag × Uhrzeit</h3><p class="hint">Netto je Einstiegsstunde (' + esc(tz()) + '). Grün = hier verdienst du, Rot = hier verlierst du.</p><div class="jx-heat" style="grid-template-columns:34px repeat(' + H.length + ',minmax(34px,1fr))"><span></span>' +

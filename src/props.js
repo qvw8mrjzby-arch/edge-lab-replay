@@ -70,7 +70,7 @@
     return p.price * months / (s.q / 100) + (p.act || 0);
   };
 
-  J.V.props = el => {
+  J.V.props = el => { const { $, $$ } = J.im(el);
     const js = TA.journalStats(J.journal());
     const real = js.n >= 10 && js.winRate != null && js.avgWin && js.avgLoss;
     const st = J.S.propSim = J.S.propSim || {};

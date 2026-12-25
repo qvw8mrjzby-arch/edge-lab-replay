@@ -119,7 +119,7 @@ const EdgeFlow = (() => {
       const tint = farbe === 'ampel' ? I : mixC(I, core, dark ? 0.55 : 0.45);
       // Bodenschatten
       const sh = proj([0, 0.95, 0]);
-      const gs = ctx.createRadialGradient(sh[0], sh[1] + S * 0.05, 0, sh[0], sh[1] + S * 0.05, S * 1.05);
+      const gs = ctx.createRadialGradient(sh[0], sh[1] + S * 0.05, 0, sh[0], sh[1] + S * 0.05, Math.max(0, S * 1.05));
       gs.addColorStop(0, `rgba(${I},${dark ? 0.06 : 0.07})`); gs.addColorStop(1, `rgba(${I},0)`);
       ctx.save(); ctx.translate(sh[0], sh[1] + S * 0.05); ctx.scale(1, 0.18); ctx.translate(-sh[0], -(sh[1] + S * 0.05));
       ctx.fillStyle = gs; ctx.beginPath(); ctx.arc(sh[0], sh[1] + S * 0.05, S * 1.05, 0, 7); ctx.fill(); ctx.restore();
@@ -148,10 +148,10 @@ const EdgeFlow = (() => {
       }
       const C = proj([0, 0, 0]), br = 0.5 + 0.5 * Math.sin(now / 1100);
       D.push({ z: 0, f: () => {
-        const rg = ctx.createRadialGradient(C[0], C[1], 0, C[0], C[1], S * 0.55);
+        const rg = ctx.createRadialGradient(C[0], C[1], 0, C[0], C[1], Math.max(0, S * 0.55));
         rg.addColorStop(0, `rgba(${core},${0.30 + 0.10 * br})`); rg.addColorStop(1, `rgba(${core},0)`);
         ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(C[0], C[1], S * 0.55, 0, 7); ctx.fill();
-        const cg = ctx.createRadialGradient(C[0] - 2, C[1] - 2, 0, C[0], C[1], 7 + br);
+        const cg = ctx.createRadialGradient(C[0] - 2, C[1] - 2, 0, C[0], C[1], Math.max(0, 7 + br));
         cg.addColorStop(0, '#fff'); cg.addColorStop(0.35, `rgb(${core})`); cg.addColorStop(1, `rgba(${core},0)`);
         ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(C[0], C[1], 7 + br, 0, 7); ctx.fill(); } });
       for (const p of parts) {

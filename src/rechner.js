@@ -42,7 +42,7 @@
     };
   };
 
-  J.V.rechner = el => {
+  J.V.rechner = el => { const { $, $$ } = J.im(el);
     const st = J.S.rechner = J.S.rechner || {};
     const save = J.debounce(() => J.store.save('rechner'), 400);
     const v = (k, d = '') => st[k] ?? d;

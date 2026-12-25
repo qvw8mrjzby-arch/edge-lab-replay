@@ -1,11 +1,22 @@
-import os, json
+import os, json, re
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 tpl = open('template.html').read()
 # labor-core.js und rat-core.js laufen auch als Text im Web Worker (Depot.worker)
-_i = tpl.index('</style>'); tpl = tpl[:_i] + open('jt.css').read() + open('apple.css').read() + open('light.css').read() + open('plus.css').read() + open('clean.css').read() + open('demo.css').read() + open('news-hub.css').read() + open('edge.css').read() + open('props.css').read() + open('aktie.css').read() + open('rechner.css').read() + open('palette.css').read() + open('wissen.css').read() + open('setups.css').read() + open('glass.css').read() + open('system.css').read() + open('labor.css').read() + open('rat.css').read() + open('pro.css').read() + tpl[_i:]
-js = ''.join(open(f).read() + '\n' for f in ['core.js','labor-core.js','rat-core.js','depot.js','chart.js','app.js','econ.js','storage.js','photos.js','sync.js','notes.js','data.js','start.js','analysis.js','handbook.js','wissen.js','pass.js','shop.js','jt-core.js','jt-ta.js','jt-chart.js','jt-brain.js','system.js','jt-views.js','jt-views2.js','news-hub.js','edge.js','setups.js','props.js','aktie.js','rechner.js','labor.js','rat.js','demo.js','earnings.js','jt-hooks.js','jt-space.js','flow.js','dash.js','sound.js','ui.js','journal-plus.js','jt-ai.js','apple.js','palette.js','jarvis-bridge.js'])
+_i = tpl.index('</style>'); tpl = tpl[:_i] + open('jt.css').read() + open('apple.css').read() + open('light.css').read() + open('plus.css').read() + open('clean.css').read() + open('demo.css').read() + open('news-hub.css').read() + open('edge.css').read() + open('props.css').read() + open('aktie.css').read() + open('rechner.css').read() + open('palette.css').read() + open('wissen.css').read() + open('setups.css').read() + open('glass.css').read() + open('system.css').read() + open('labor.css').read() + open('rat.css').read() + open('pro.css').read() + open('agenten.css').read() + open('kacheln.css').read() + tpl[_i:]
+# Geteilter Bildschirm: Jede Regel für schmale Bildschirme gilt auch für schmale Kacheln.
+# Dafür bekommt jedes @media (max-width: N) direkt dahinter ein @container kachel (max-width: N) mit demselben Inhalt.
+# Ohne Teilung gibt es keinen Container „kachel“, dann ändert sich nichts. Der Chart-Bereich ist bewusst kein Container (eigene Regeln in kacheln.css).
+def kacheln(css):
+    out, i = [], 0
+    for m in re.finditer(r'@media\s*\(max-width:\s*(\d+)px\)\s*\{', css):
+        if m.start() < i: continue
+        j, d = m.end(), 1
+        while d: d += (css[j] == '{') - (css[j] == '}'); j += 1
+        out.append(css[i:j] + '\n@container kachel (max-width:%spx){' % m.group(1) + css[m.end():j]); i = j
+    return ''.join(out) + css[i:]
+_a = tpl.index('<style>') + 7; _i = tpl.index('</style>'); tpl = tpl[:_a] + kacheln(tpl[_a:_i]) + tpl[_i:]
+js = ''.join(open(f).read() + '\n' for f in ['core.js','labor-core.js','rat-core.js','depot.js','chart.js','app.js','econ.js','storage.js','photos.js','sync.js','notes.js','data.js','start.js','analysis.js','handbook.js','wissen.js','pass.js','shop.js','jt-core.js','jt-ta.js','jt-chart.js','jt-brain.js','system.js','jt-views.js','jt-views2.js','news-hub.js','edge.js','setups.js','props.js','aktie.js','rechner.js','labor.js','rat.js','agenten-core.js','agenten.js','demo.js','earnings.js','jt-hooks.js','jt-space.js','flow.js','dash.js','sound.js','kacheln.js','ui.js','journal-plus.js','jt-ai.js','apple.js','palette.js','jarvis-bridge.js'])
 assert '</script' not in js
-import re
 # Als Modul-Skript: wird zurückgestellt, der Startbildschirm malt sofort. Globale Namen für Konsole/Tests freigeben.
 names = sorted(set(re.findall(r'^(?:const|let|class|function|async function)\s+([A-Za-z_$][\w$]*)', js, re.M)))
 scripts = '<script type="module">\n' + js + '\nObject.assign(window, {' + ', '.join(names) + '});\n</script>'

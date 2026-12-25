@@ -371,7 +371,7 @@
     refreshUi() {
       try {
         App.renderStratSelects();
-        if (typeof UI !== 'undefined' && App.view && App.view !== 'charts') UI.showView(App.view);
+        if (typeof UI !== 'undefined' && App.view) UI.redraw();
         App.requestRender();
       } catch (e) { console.warn('[Sync] UI', e); }
     },

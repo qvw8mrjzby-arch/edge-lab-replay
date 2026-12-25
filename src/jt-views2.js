@@ -8,7 +8,7 @@
 /* jüngste Kerzen für Live-Kurs/ATR: feinster verfügbarer Zeitrahmen */
 J.lastData = async (s, atr, force) => { for (const tf of (atr ? ['15m', '1h', '1T'] : ['5m', '1h', '1T'])) { try { return await J.load(s, tf, force); } catch (e) { if (e?.code !== 'tf') throw e; } } throw { code: 'nodata' }; };
 /* ===================== Handels-Desk ===================== */
-V.desk = el => {
+V.desk = el => { const { $, $$ } = J.im(el);
   const R = J.S.risk;
   const head = `<div class="page-hd"><div><h1>Handels-Desk</h1><p class="mut">Positionsrechner, Checkliste und Paper-Trading – geschlossene Trades landen in deinem Journal</p></div></div>`;
   const accs = J.S.funded;
@@ -138,7 +138,7 @@ J.riskState = riskState;
   const profit = cur - a.size; const paid = (a.payouts || []).reduce((s, p) => s + p.amt, 0);
   return { cur, peak, floor, room: cur - floor, profit, dayPnl, paid, E };
 };
-V.funded = el => {
+V.funded = el => { const { $, $$ } = J.im(el);
   const render = () => {
     const A = J.S.funded;
     const tot = A.reduce((s, a) => s + (a.phase === 'Funded' ? a.size : 0), 0), paid = A.reduce((s, a) => s + fundedNow(a).paid, 0);
@@ -177,7 +177,7 @@ J.fundedNow = fundedNow;
 
 
 /* ===================== Risk Command ===================== */
-V.risk = el => {
+V.risk = el => { const { $, $$ } = J.im(el);
   const R = J.S.risk; const st = riskState(); const js = TA.journalStats(J.journal());
   const exp = J.S.positions.reduce((a, p) => a + (p.risk || 0), 0);
   el.innerHTML = `<div class="page-hd"><div><h1>Risk Command</h1><p class="mut">Ampel, Tageslimits und Risiko-Simulation</p></div></div><div class="split"><div class="card glass"><div class="row nw" style="gap:20px"><div class="lamp ${st.cls}" style="width:110px;height:110px;font-size:17px">${st.word}</div><div><div class="mid">${st.title}</div><p class="mut" style="margin:6px 0 0">${esc(st.text)}</p></div></div>
@@ -186,7 +186,7 @@ V.risk = el => {
   <div class="card"><h3>Deine Regeln</h3><div class="form"><label class="f">Max. Verlust/Tag<input id="rl" inputmode="decimal" value="${R.maxDayLoss || ''}" placeholder="z. B. 500"></label><label class="f">Max. Trades/Tag<input id="rt" inputmode="numeric" value="${R.maxTrades || ''}" placeholder="z. B. 3"></label><label class="f">Max. Risiko/Trade %<input id="rp" inputmode="decimal" value="${R.maxRiskPct || ''}"></label><label class="f">Pause nach Verlusten<input id="rs" inputmode="numeric" value="${R.maxLossStreak || ''}"></label><label class="f full">Checkliste vor jedem Trade (eine Regel pro Zeile)<textarea id="rr" placeholder="Bias auf höherem Zeitrahmen geprüft&#10;Kein Trade 5 Min. vor News&#10;Stop gesetzt, bevor ich einsteige">${esc(R.rules || '')}</textarea></label></div><div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn pri" id="rsave">Regeln speichern</button></div></div></div>
   <div class="card" style="margin-top:16px"><h3>Risiko-of-Ruin-Simulator <small>2.000 Monte-Carlo-Durchläufe</small></h3><div class="form"><label class="f">Trefferquote %<input id="mw" inputmode="decimal" value="${js.n >= 10 && js.winRate != null ? js.winRate.toFixed(0) : 45}"></label><label class="f">Ø Gewinn in R<input id="mr" inputmode="decimal" value="${js.n >= 10 && js.avgWin && js.avgLoss ? Math.abs(js.avgWin / js.avgLoss).toFixed(2) : 2}"></label><label class="f">Risiko/Trade %<input id="mp" inputmode="decimal" value="${R.maxRiskPct || 1}"></label><label class="f">Trades<input id="mn" inputmode="numeric" value="100"></label><label class="f">Ruin-Grenze (DD %)<input id="md" inputmode="decimal" value="10"></label></div>
   <div class="row" style="margin-top:12px"><button class="btn pri" id="mgo">Simulieren</button><span class="note">${js.n >= 10 ? `Startwerte aus deinen ${js.n} Journal-Trades.` : 'Startwerte sind Beispielannahmen – ab 10 Journal-Trades nimmt Jarvis deine echten Werte.'}</span></div><div id="mout" style="margin-top:14px"></div></div>`;
-  $('#rsave').onclick = () => { Object.assign(R, { maxDayLoss: fnum($('#rl').value) || 0, maxTrades: fnum($('#rt').value) || 0, maxRiskPct: fnum($('#rp').value) || 1, maxLossStreak: fnum($('#rs').value) || 0, rules: $('#rr').value.trim() }); J.store.save('risk'); J.toast('Regeln gespeichert'); J.route(); };
+  $('#rsave').onclick = () => { Object.assign(R, { maxDayLoss: fnum($('#rl').value) || 0, maxTrades: fnum($('#rt').value) || 0, maxRiskPct: fnum($('#rp').value) || 1, maxLossStreak: fnum($('#rs').value) || 0, rules: $('#rr').value.trim() }); J.store.save('risk'); J.toast('Regeln gespeichert'); J.again('risk'); };
   $('#mgo').onclick = () => {
     const w = (fnum($('#mw').value) || 0) / 100, rw = fnum($('#mr').value) || 1, rp = (fnum($('#mp').value) || 1) / 100, n = fnum($('#mn').value) || 100, ruin = (fnum($('#md').value) || 10) / 100;
     const runs = 2000; let ruined = 0; const finals = [], dds = [], paths = [];
@@ -199,7 +199,7 @@ V.risk = el => {
 
 
 /* ===================== Quant Lab ===================== */
-V.quant = el => {
+V.quant = el => { const { $, $$ } = J.im(el);
   const st = J.S.settings.quant = Object.assign({ sym: 'ar:NAS100', tf: '1h', strat: 'ema', params: {}, dir: 'both', cap: 10000, riskPct: 1, slAtr: 1.5, tpAtr: 3, fee: .02, lev: 5, oos: 30 }, J.S.settings.quant || {});
   let d = null, res = null, resO = null, chart = null; const offs = [];
   const pIn = () => { const S = TA.STRATS[st.strat]; const p = { ...TA.defParams(st.strat), ...(st.params[st.strat] || {}) }; return `<p class="note" style="margin:0 0 8px">${esc(S.desc)}${S.intraday ? ' <b class="gold">Nur Intraday (5m–1h).</b>' : ''}</p><div class="form">${S.params.map(([k, l, def, mn, mx, step]) => `<label class="f">${l}<input type="number" data-p="${k}" value="${p[k]}" min="${mn}" max="${mx}" step="${step}"></label>`).join('')}</div>`; };
@@ -221,7 +221,7 @@ V.quant = el => {
   const kp = (m, title) => `<div class="note" style="margin:6px 0">${title}</div><div class="kpis">${[['Netto', `<span class="${cls(m.netPct)}">${pct(m.netPct)}</span>`, J.money(m.net, 0)], ['Buy & Hold', pct(m.bh), 'gleicher Zeitraum'], ['Trades', m.trades, `Exposure ${num(m.exposure, 0)} %`], ['Trefferquote', m.winRate != null ? num(m.winRate, 1) + ' %' : '–', ''], ['Profit-Faktor', m.pf == null ? '–' : m.pf === Infinity ? '∞' : num(m.pf, 2), ''], ['Ø R', m.avgR != null ? num(m.avgR, 2) : '–', ''], ['Max. Drawdown', `<span class="dn">${num(m.maxDD, 1)} %</span>`, ''], ['Sharpe', m.sharpe != null ? num(m.sharpe, 2) : '–', m.cagr != null ? 'CAGR ' + pct(m.cagr, 1) : '']].map(([a, b, c]) => `<div class="kpi"><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join('')}</div>`;
   const run = async () => {
     read(); $('#qres').innerHTML = '<p class="note"><span class="spin"></span> Lade Kurse und rechne …</p>';
-    try { await getData(); } catch (e) { $('#qres').innerHTML = J.errBox(e, true); J.bindErr($('#qres'), run, k => { st.sym = k; J.store.save('settings'); J.route(); }); return; }
+    try { await getData(); } catch (e) { $('#qres').innerHTML = J.errBox(e, true); J.bindErr($('#qres'), run, k => { st.sym = k; J.store.save('settings'); J.again('quant'); }); return; }
     const c = d.candles, n = c.length; if (n < 80) { $('#qres').innerHTML = '<p class="note">Zu wenige Kerzen für einen sinnvollen Test (mind. 80).</p>'; return; }
     const split = st.oos ? Math.floor(n * (1 - st.oos / 100)) : n - 1;
     res = TA.backtest(c, cfgOf(1, split)); const m = TA.metrics(res, c);
@@ -283,7 +283,7 @@ V.quant = el => {
 
 
 /* ===================== Marktregime ===================== */
-V.regime = el => {
+V.regime = el => { const { $, $$ } = J.im(el);
   let sym = J.S.settings.sym || 'ar:NAS100', tf = '1T', chart;
   el.innerHTML = `<div class="page-hd"><div><h1>Marktregime</h1><p class="mut">Trend oder Seitwärts? Und welche Strategie passt gerade?</p></div></div><div class="split"><div class="chartbox"><div class="chartbar"><div class="symsel"><select id="rsym">${J.symOptions(sym)}</select></div><div class="seg" id="rtf">${['1h', '4h', '1T', '1W'].map(k => `<button data-tf="${k}" class="${k === tf ? 'on' : ''}">${k}</button>`).join('')}</div><div class="sp"></div><div class="row note">${Object.values(TA.REG).map(([l, c]) => `<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${c};vertical-align:-1px"></i> ${l}</span>`).join('')}</div></div><div class="ohlc" id="rohlc"></div><div class="cv" id="rcv"></div></div>
   <div class="card glass" id="rnow"><p class="note">Lade …</p></div></div>
@@ -312,7 +312,7 @@ V.regime = el => {
 
 
 /* ===================== Research Desk ===================== */
-V.research = el => {
+V.research = el => { const { $, $$ } = J.im(el);
   let sel = J.S.notes[0]?.id || null, q = '';
   const render = () => {
     const N = J.S.notes.filter(n => !q || (n.title + n.body + n.tags).toLowerCase().includes(q.toLowerCase()));
@@ -340,7 +340,7 @@ V.research = el => {
 
 
 /* ===================== Intelligence Copilot ===================== */
-V.copilot = el => {
+V.copilot = el => { const { $, $$ } = J.im(el);
   const S = J.S.settings; let busy = false, ctrl = null;
   const ai = Jarvis.ai();
   el.innerHTML = `<div class="page-hd"><div><h1>Intelligence Copilot</h1><p class="mut">Jarvis – dein Trading-Gehirn</p></div></div>

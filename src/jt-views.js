@@ -25,7 +25,7 @@ J.brainHint = () => Jarvis.brain() ? '' : `<p class="note">Jarvis braucht ein Ge
 J.calendar = async () => { try { const j = await J.getJSON('calendar.json'); return j; } catch { return null; } };
 
 /* ===================== Marktüberblick ===================== */
-V.markt = el => {
+V.markt = el => { const { $, $$ } = J.im(el);
   const s = J.S.settings; s.ind = s.ind || { e20: true, e50: true, e200: false, vwap: false, bb: false, vol: true, reg: false };
   let sym = s.sym || 'ar:NAS100', tf = s.tf || '1T', d = null, rows = {};
   const IND = [['e20', 'EMA 20'], ['e50', 'EMA 50'], ['e200', 'EMA 200'], ['vwap', 'VWAP'], ['bb', 'Bollinger'], ['vol', 'Volumen'], ['reg', 'Regime']];
@@ -115,7 +115,7 @@ V.markt = el => {
 };
 
 /* ===================== Morning Briefing ===================== */
-V.briefing = el => {
+V.briefing = el => { const { $, $$ } = J.im(el);
   const list = J.S.briefings;
   const show = b => b ? `<div class="row"><span class="chip gold">Jarvis</span><span class="note">${J.dt(b.t)}</span><div class="sp"></div><button class="btn sm" id="bspeak">${J.icon('speaker')}Vorlesen</button><button class="btn sm ghost" id="bcopy">Kopieren</button></div><div class="md" id="btext" style="margin-top:8px">${J.md(b.text)}</div>${b.sources?.length ? `<div class="hr"></div><div class="note">Quellen der Nachrichten:</div><ul class="note" style="margin:6px 0;padding-left:18px">${b.sources.slice(0, 10).map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(String(s.title).slice(0, 110))}</a>${s.src ? ' · ' + esc(s.src) : ''}</li>`).join('')}</ul>` : ''}` : `<div class="empty"><b>Noch kein Briefing</b><span>Jarvis nimmt die echten Kurse deiner Watchlist, die neuesten Schlagzeilen und die Wirtschaftstermine von heute und schreibt dir daraus deinen Tagesplan.</span></div>`;
   el.innerHTML = `<div class="page-hd"><div><h1>Morning Briefing</h1><p class="mut">Dein Tagesplan von Jarvis</p></div></div>
@@ -161,7 +161,7 @@ V.briefing = el => {
   arch: ['Dein Archiv', [['ar:NAS100', 'Nasdaq 100'], ['ar:US500', 'S&P 500'], ['ar:US30', 'Dow Jones'], ['ar:GER40', 'DAX 40'], ['ar:XAUUSD', 'Gold']]],
   de: ['Deutschland', [['^GDAXI', 'DAX'], ['SAP.DE', 'SAP'], ['SIE.DE', 'Siemens'], ['ALV.DE', 'Allianz'], ['RHM.DE', 'Rheinmetall'], ['DTE.DE', 'Telekom'], ['MBG.DE', 'Mercedes-Benz'], ['BMW.DE', 'BMW'], ['BAS.DE', 'BASF'], ['DBK.DE', 'Deutsche Bank'], ['IFX.DE', 'Infineon'], ['ADS.DE', 'Adidas']]]
 };
-V.explorer = el => {
+V.explorer = el => { const { $, $$ } = J.im(el);
   let u = 'sek', sort = ['m1', -1], data = {};
   el.innerHTML = `<div class="page-hd"><div><h1>Markt-Explorer</h1><p class="mut">Wer ist stark, wer schwach – relative Stärke über mehrere Zeiträume</p></div></div>
   <div class="card"><h3><div class="seg" id="xu">${Object.entries(UNIV).map(([k, v]) => `<button data-u="${k}" class="${k === u ? 'on' : ''}">${v[0]}</button>`).join('')}</div></h3><div class="scroll" id="xt"><p class="note">Lade …</p></div><p class="note" style="margin-top:8px">Echte Tagesschlusskurse. RS = 3-Monats-Performance minus S&P 500 (SPY). Zeile antippen öffnet den Markt im Marktüberblick.</p></div>
@@ -185,7 +185,7 @@ V.explorer = el => {
 
 /* ===================== News Intelligence ===================== */
   const TOPICS = { alle: 'Alle', markt: 'Markt', fed: 'Fed & Wirtschaft', tech: 'Tech & KI', krypto: 'Krypto', dax: 'DAX & Deutschland', rohstoff: 'Rohstoffe' };
-V.news = el => {
+V.news = el => { const { $, $$ } = J.im(el);
   let topic = 'alle', items = [], ana = null;
   el.innerHTML = `<div class="page-hd"><div><h1>News Intelligence</h1><p class="mut" id="nupd">Schlagzeilen aus Finanz-Feeds, stündlich aktualisiert</p></div></div>
   <div class="card"><div class="row"><div class="seg" id="nt">${Object.entries(TOPICS).map(([k, v]) => `<button data-t="${k}" class="${k === topic ? 'on' : ''}">${v}</button>`).join('')}</div><div class="sp"></div><form id="nf" class="row nw" style="min-width:min(100%,360px)"><input id="nq" placeholder="Thema filtern oder Jarvis im Web fragen"><button class="btn">Filtern</button><button class="btn gold" type="button" id="nweb">Web</button></form></div></div>
@@ -224,7 +224,7 @@ V.news = el => {
 };
 
 /* ===================== Makroökonomie ===================== */
-V.makro = el => {
+V.makro = el => { const { $, $$ } = J.im(el);
   const M = [['^IRX', 'US 3 Monate', '%'], ['^FVX', 'US 5 Jahre', '%'], ['^TNX', 'US 10 Jahre', '%'], ['^TYX', 'US 30 Jahre', '%'], ['DX-Y.NYB', 'Dollar-Index', ''], ['^VIX', 'VIX', ''], ['CL=F', 'WTI Öl', '$'], ['GC=F', 'Gold', '$'], ['HG=F', 'Kupfer', '$'], ['EURUSD=X', 'EUR/USD', '']];
   el.innerHTML = `<div class="page-hd"><div><h1>Makroökonomie</h1><p class="mut">Zinsen, Dollar, Volatilität, Rohstoffe und Termine</p></div></div>
   <div class="grid g4" id="mt">${M.map(m => `<div class="tile"><div class="nm"><span>${m[1]}</span></div><div class="pr skel">0000</div></div>`).join('')}</div>

@@ -123,7 +123,7 @@
     } catch (e) { J.toast(e.message, 'bad'); }
   };
 
-  J.V.labor = (el) => {
+  J.V.labor = (el) => { const { $, $$ } = J.im(el);
     const st = J.S.labor, save = J.debounce(() => J.store.save('labor'), 600);
     st.market = st.market || 'NAS100'; st.sess = st.sess || 'ny'; st.split = st.split || '2024-01-01'; st.saved = st.saved || []; st.tab = st.tab || 'jahre';
     if (!st.cfg) { st.cfg = { ...LabCore.DEF, ...TPL[0][2], cost: 1 }; st.name = TPL[0][0]; } else st.cfg = { ...LabCore.DEF, ...st.cfg };
@@ -242,5 +242,5 @@
     head(); rules(); saved(); go();
     return () => { alive = false; if (off) off(); if (gridBusy) Depot.stop('calc'); };
   };
-  J.laborDescribe = describe; J.laborOpenTrade = openTrade; J.laborTpl = TPL;
+  J.laborDescribe = describe; J.laborOpenTrade = openTrade; J.laborTpl = TPL; J.laborMk = MK; J.laborNews = newsDays;
 }

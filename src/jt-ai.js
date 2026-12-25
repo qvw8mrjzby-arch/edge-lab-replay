@@ -29,7 +29,7 @@ const JAI = (() => {
     if (!a.sync) { try { if (J.S.settings.aiSync) { delete J.S.settings.aiSync; J.store.save('settings'); } } catch { } }
     msg.textContent = 'Teste Verbindung …'; b.disabled = true;
     try { await Jarvis.think('Antworte nur mit: OK'); msg.textContent = 'Verbunden ✓'; J.toast('Jarvis ist verbunden', 'good');
-      setTimeout(() => { if (App.view === 'start') { localStorage.removeItem('jx.insight'); const c = document.getElementById('jxIns'); if (c) c.remove(); App.renderStart(); } else if (App.view === 'journal') UI.renderJournal(); }, 400);
+      setTimeout(() => { if (App.zeigt('start')) { localStorage.removeItem('jx.insight'); const c = document.getElementById('jxIns'); if (c) c.remove(); App.renderStart(); } if (App.zeigt('journal')) UI.renderJournal(); }, 400);
     } catch (err) { msg.textContent = Jarvis.err(err); a.gemini = ''; Jarvis.saveAi(a); }
     b.disabled = false;
   });
