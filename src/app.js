@@ -319,8 +319,9 @@ const App = {
     this.replay.picking = !this.replay.picking;
     this.updateReplayBar(); this.requestRender();
   },
+  labTrade: null, /* Beispiel-Trade aus dem Strategie-Labor (labor.js), nur zum Ansehen */
   startReplayAt(idx, opt) {
-    opt = opt || {};
+    opt = opt || {}; this.labTrade = null;
     idx = Math.max(1, Math.min(this.base.length - 2, idx));
     this.replay.active = true; this.replay.picking = false; this.replay.playing = false;
     this.replay.id = Date.now();

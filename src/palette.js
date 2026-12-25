@@ -20,6 +20,8 @@ const Palette = (() => {
       ['a:new', 'Neue Backtest-Session starten', 'replay zufälliger tag üben', later('#backtests', () => NewSess.open())],
       ['a:resume', 'Letzte Session fortsetzen', 'weitermachen replay', later('#charts', () => Start.resume())],
       ['a:mode', 'Hell / Dunkel umschalten', 'design dark light modus theme', () => { if (typeof Mode !== 'undefined') Mode.set(!Mode.on()); }],
+      ['a:lab', 'Strategie automatisch testen', 'labor backtest orb sweep ifvg vwap regeln', () => nav('#labor')],
+      ['a:rat', 'Trade-Rat fragen', 'agenten swing trade wahrscheinlich einstieg stop ziel', () => nav('#rat')],
       ['a:pos', 'Positionsgröße berechnen', 'kontrakte lots risiko stop rechner', sub('rechner', 'rechner', 'pos')],
       ['a:ev', 'Erwartungswert & Breakeven-Trefferquote', 'kelly profit faktor rechner', sub('rechner', 'rechner', 'ev')],
       ['a:ser', 'Verlustserien berechnen', 'pechstraehne drawdown wahrscheinlichkeit', sub('rechner', 'rechner', 'ser')],

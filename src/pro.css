@@ -1,0 +1,42 @@
+/* ==========================================================================
+   Feinschliff (25.12.2026, Claude) – wird als letztes eingebunden.
+   Ruhigerer Hintergrund, Chart als Hauptdarsteller, Handy: mehr Chart, dichte Leisten.
+   Karten sind weiter Milchglas, aber ohne teure Unschärfe je Karte: Hinter ihnen liegt nur
+   ein weicher Verlauf, dort sieht man keinen Unterschied – Scrollen wird auf iPad und Handy flüssiger.
+   ========================================================================== */
+:root[data-light] { --bg: #fdfdff; --grid: #f0f1f5; --line: #e1e3ea; --muted: #62656f; }
+:root[data-light] body {
+  background-color: #eff1f7;
+  background-image: radial-gradient(60% 52% at 0% 0%, rgba(60,130,246,.13), transparent 72%), radial-gradient(52% 46% at 100% 0%, rgba(120,110,240,.1), transparent 72%), linear-gradient(180deg, #f3f5fa 0%, #edeff6 100%);
+}
+:root[data-light] { --g-bg: rgba(255,255,255,.66); --g-bg-hover: rgba(255,255,255,.8); --g-in: rgba(255,255,255,.55); --g-edge: rgba(255,255,255,.95); --g-shadow: 0 0 0 .5px rgba(30,40,80,.07), 0 1px 2px rgba(30,40,80,.04), 0 14px 32px -22px rgba(30,40,90,.24); --g-shadow-hover: 0 0 0 .5px rgba(30,40,80,.1), 0 2px 4px rgba(30,40,80,.05), 0 18px 38px -22px rgba(30,40,90,.3); }
+:root[data-light] body :is(.card, .strat-card, .welcome, .sess, .jt .card, .jt .tile, .pass-hero, .an-hero, .empty-state, .hero, .dz-tile, .dz-act-btn:not(.pri), .hb-box, .hb-check li),
+:root[data-light] :is(.seg, .jt .seg) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root:not([data-light]) .jt .seg { -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-light] :is(.seg, .jt .seg) { background: rgba(110,120,150,.11); border-color: transparent; box-shadow: none; }
+
+/* Charts: eigene, abgesetzte Fläche mit runden Ecken */
+@media (min-width: 861px) and (min-height: 501px) {
+  body:not(.fs) #charts { padding: 8px; gap: 8px; background: transparent; }
+  body:not(.fs) .chart { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 12px 30px -22px rgba(20,30,70,.35); }
+  body:not(.fs) #charts[data-layout="2"] .chart.active .chart-head, body:not(.fs) #charts[data-layout="4"] .chart.active .chart-head { box-shadow: none; }
+  body:not(.fs) #charts:not([data-layout="1"]) .chart.active { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+  #chartBar { background: transparent; border-bottom-color: transparent; }
+}
+.chart-head { height: 36px; padding: 0 10px; background: color-mix(in srgb, var(--panel2) 55%, transparent); }
+.chart-title { font-weight: 600; }
+.chart-head .tf-sel { border-radius: 8px; font-weight: 700; }
+
+/* Handy: im Chart-Bereich fällt die Zeile „Edge Lab Replay“ weg (Konto, Hilfe und Einstellungen stehen auf allen anderen Seiten), Leisten decken voll */
+@media (max-width: 860px) {
+  :root[data-light] #mainNav { background: #fcfcfe; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  :root:not([data-light]) #mainNav { background: var(--panel); }
+  :root[data-light] aside.side#side { background: #fcfcfe; box-shadow: 0 -1px 0 var(--line); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  :root[data-light] body.jv-tabs #jvTabs, :root[data-light] header.top { background: rgba(248,249,253,.97); }
+  :root body #mAct { background: var(--panel) !important; }
+  :root[data-light] body #mAct { background: #fcfcfe !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (max-width: 860px) and (min-height: 501px) {
+  body.view-charts header.top { min-height: 0; height: 0; padding: 0; border: 0; overflow: visible; }
+  body.view-charts header.top > :is(.brand, .hspace, .side-foot) { display: none; }
+}

@@ -249,9 +249,12 @@ const Archive = {
         const j = await r.json();
         if (!j || !Array.isArray(j.instruments) || !j.instruments.length) continue;
         this.base = b; this.index = j;
+        try { localStorage.setItem('elr.arIdx', JSON.stringify({ b, j })); } catch (e) { /* voll */ }
         return j;
       } catch (e) { if (e.name === 'AbortError') throw e; }
     }
+    /* offline: letztes bekanntes Verzeichnis – gespeicherte Monate lassen sich damit weiter nutzen */
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) { try { const z = JSON.parse(localStorage.getItem('elr.arIdx') || 'null'); if (z && z.j) { this.base = z.b; this.index = z.j; return z.j; } } catch (e) { /* egal */ } }
     throw new Error(this.MISSING);
   },
   inst(id) { return this.index && this.index.instruments.find((x) => x.id === id); },
@@ -279,6 +282,11 @@ const Archive = {
   async month(id, ym, signal) {
     const k = id + '/' + ym;
     if (this.cache.has(k)) return this.cache.get(k);
+    /* schneller Weg: Binärformat aus dem Depot (Worker + Gerätespeicher); klappt er nicht, die alte Textdatei */
+    let fast = null;
+    try { fast = await Depot.month(id, ym); } catch (e) { fast = null; }
+    if (signal && signal.aborted) { const e = new Error('Abgebrochen.'); e.name = 'AbortError'; throw e; }
+    if (fast) { if (this.cache.size > 24) this.cache.delete(this.cache.keys().next().value); this.cache.set(k, fast); return fast; }
     const r = await fetch(this.base + id + '/' + ym + '.csv.gz', { signal });
     if (!r.ok) throw new Error('Archiv-Datei ' + id + ' ' + ym + ' fehlt (' + r.status + ').');
     const rows = this.parseMonth(await this.gunzipText(await r.arrayBuffer()));
@@ -292,7 +300,7 @@ const Archive = {
     const have = new Set(inst.months || []);
     const months = Core.monthsBetween(fromT, toT - 1).filter((m) => have.has(m));
     if (!months.length) throw new Error('Für diesen Zeitraum gibt es im Archiv keine Daten.');
-    /* Monate parallel laden (höchstens 3 gleichzeitig), Fortschritt je fertiger Datei */
+    /* Monate parallel laden (höchstens 4 gleichzeitig), Fortschritt je fertiger Datei */
     let done = 0, next = 0;
     const res = new Array(months.length);
     if (onProg) onProg(0, months[0]);
@@ -303,7 +311,7 @@ const Archive = {
         done++; if (onProg) onProg(done / months.length, months[Math.min(next, months.length - 1)]);
       }
     };
-    await Promise.all([0, 1, 2].slice(0, months.length).map(worker));
+    await Promise.all([0, 1, 2, 3].slice(0, months.length).map(worker));
     const bars = [];
     for (const rows of res) for (const b of rows) if (b.t >= fromT && b.t < toT) bars.push(Object.assign({}, b));
     if (onProg) onProg(1);

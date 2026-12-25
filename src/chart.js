@@ -6,13 +6,15 @@ function readColors() {
   ['bg', 'panel', 'panel2', 'line', 'grid', 'text', 'muted', 'faint', 'bull', 'bear', 'buy', 'sell', 'vwap', 'band', 'accent', 'info', 'warn', 'ema1', 'ema2', 'ema3', 'ema4', 'poc', 'va', 'sessA', 'sessL', 'sessN', 'draw', 'sel', 'rth'].forEach((k) => { COL[k] = cs.getPropertyValue('--' + k).trim() || '#888'; });
 }
 const FONT_MONO = "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
-const FONT_UI = "'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+const FONT_UI = "'Inter', 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
 function alpha(hex, a) {
   if (!hex || hex[0] !== '#') return hex;
   let h = hex.slice(1); if (h.length === 3) h = h.split('').map((c) => c + c).join('');
   const n = parseInt(h, 16);
   return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
 }
+/* halbtransparente Hintergrundfarbe als Textfarbe: Deckkraft voll */
+function solid(c) { const m = String(c).match(/^rgba?\(([^)]+)\)/); if (!m) return c; return 'rgb(' + m[1].split(/[ ,/]+/).slice(0, 3).join(',') + ')'; }
 function fmtVol(v) {
   const a = Math.abs(v);
   const de = (x, d) => x.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -26,6 +28,8 @@ function fmtVol(v) {
   if (a === 0) return '0';
   return de(v, 3);
 }
+/* Fläche mit runden Ecken (Preis-Schilder, Legende, Level-Namen) */
+function pill(ctx, x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); ctx.fill(); }
 const RIGHT_PAD_BARS = 8;
 const MIN_BAR_W = 0.2;
 /* Session-Flags je Kerzenzeit – ohne Date-Objekte, mit Cache (heißer Pfad beim Zeichnen) */
@@ -222,7 +226,7 @@ class Chart {
     const ctx = this.ctx, A = this.app, S = A.settings;
     if (!this.W || this.cv.width === 0) return;
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    ctx.fillStyle = COL.bg; ctx.fillRect(0, 0, this.W, this.H);
+    ctx.clearRect(0, 0, this.W, this.H); ctx.fillStyle = COL.bg; ctx.fillRect(0, 0, this.W, this.H);
     this.layout();
     const m = this.model(); this.m = m;
     this.title.textContent = A.symbol ? A.symbol + ' · ' + Core.tfLabel(this.tf) : '';
@@ -260,6 +264,7 @@ class Chart {
     }
     ctx.save(); ctx.beginPath(); ctx.rect(P.x, P.y, P.w, P.h); ctx.clip();
     this.drawGrid(P);
+    this.drawWatermark(P);
     if (S.ind.sessions && this.tf <= 1800) this.drawSessions(m, i0, i1, P);
     let vpInfo = null;
     if (S.ind.vp) vpInfo = this.drawProfile(m, i0, i1, P);
@@ -276,7 +281,9 @@ class Chart {
     if (S.ind.rth && this.tf <= 3600) this.drawRth(m, P);
     this.flushLevelLabels(P);
     this.drawDrawings(P);
+    if (A.labTrade) this.drawLabTrade(m, P);
     this.drawTradeMarks(m, P);
+    this.drawLastLine(m, P);
     this.drawEcon(m, i0, i1, P);
     ctx.restore();
     this.drawOrderLines(P);
@@ -312,16 +319,16 @@ class Chart {
     ctx.font = '11px ' + FONT_MONO;
     if (this.hover.y < P.h) {
       const y = Math.max(8, Math.min(P.h - 8, this.hover.y));
-      ctx.fillStyle = COL.text; ctx.fillRect(this.axisX + 1, y - 8, this.W - this.axisX - 1, 16);
-      ctx.fillStyle = COL.bg; ctx.textBaseline = 'middle'; ctx.fillText(A.fmtP(this.priceAt(this.hover.y)), this.axisX + 6, y); ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = COL.text; pill(ctx, this.axisX + 2, y - 9, this.W - this.axisX - 4, 18, 5);
+      ctx.fillStyle = solid(COL.bg); ctx.textBaseline = 'middle'; ctx.fillText(A.fmtP(this.priceAt(this.hover.y)), this.axisX + 6, y); ctx.textBaseline = 'alphabetic';
     }
     const idx = this.idxAt(this.hover.x);
     if (idx >= 0 && idx < m.n) {
       const s = A.fmtT(m.bar(idx).t, this.tf);
       ctx.textAlign = 'center';
       const w = textW(ctx, s) + 12, x = Math.max(w / 2, Math.min(this.axisX - w / 2, this.xOf(idx)));
-      ctx.fillStyle = COL.text; ctx.fillRect(x - w / 2, this.timeY + 2, w, 18);
-      ctx.fillStyle = COL.bg; ctx.fillText(s, x, this.timeY + 15);
+      ctx.fillStyle = COL.text; pill(ctx, x - w / 2, this.timeY + 2, w, 18, 5);
+      ctx.fillStyle = solid(COL.bg); ctx.fillText(s, x, this.timeY + 15);
       ctx.textAlign = 'left';
     }
   }
@@ -370,6 +377,12 @@ class Chart {
     const txt = warn ? warn.text : '';
     if (txt !== this._ew) { this._ew = txt; this.econEl.textContent = txt; this.econEl.hidden = !txt; }
   }
+  /* Markt und Timeframe groß und ganz zart im Hintergrund */
+  drawWatermark(P) {
+    if (P.w < 300 || P.h < 160) return;
+    const ctx = this.ctx, s = (this.app.symbol || '') + '  ' + Core.tfLabel(this.tf), fs = Math.max(20, Math.min(58, P.w / 11));
+    ctx.save(); ctx.font = '700 ' + fs + 'px ' + FONT_UI; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = alpha(COL.text, 0.035); ctx.fillText(s, P.w / 2, P.h * 0.42); ctx.restore();
+  }
   drawGrid(P) {
     const ctx = this.ctx, v = this.view;
     const step = Core.niceStep((v.yMax - v.yMin) / Math.max(2, P.h / 60));
@@ -391,8 +404,9 @@ class Chart {
     ctx.font = '10.5px ' + FONT_UI;
     const flush = (k, endX) => {
       const r = runs[k]; if (r == null) return;
-      ctx.fillStyle = alpha(colors[k], 0.05); ctx.fillRect(r, 0, endX - r, P.h);
-      ctx.fillStyle = alpha(colors[k], 0.55); ctx.fillRect(r, 0, endX - r, 2);
+      const gr = ctx.createLinearGradient(0, 0, 0, P.h); gr.addColorStop(0, alpha(colors[k], 0.1)); gr.addColorStop(0.55, alpha(colors[k], 0.025)); gr.addColorStop(1, alpha(colors[k], 0.01));
+      ctx.fillStyle = gr; ctx.fillRect(r, 0, endX - r, P.h);
+      ctx.fillStyle = alpha(colors[k], 0.6); ctx.fillRect(r, 0, endX - r, 2);
       /* Name links an den sichtbaren Bereich klemmen, unter der Legende */
       const lx = Math.max(4, r + 4);
       const w = textW(ctx, names[k]);
@@ -440,7 +454,7 @@ class Chart {
       ctx.fillStyle = COL.bear; ctx.fill(wD);
       return;
     }
-    const half = body / 2, rb = Math.round(body), thin = body <= 2;
+    const half = body / 2, rb = Math.round(body), thin = body <= 2, rad = rb >= 6 && bU.roundRect ? Math.min(2, rb / 5) : 0;
     for (let i = i0; i <= i1; i++) {
       const b = m.bar(i);
       const x = this.xOf(i);
@@ -453,6 +467,7 @@ class Chart {
       const top = yo < yc ? yo : yc, h = Math.abs(yc - yo);
       const bp = up ? bU : bD;
       if (thin) bp.rect(Math.round(x - half), top, Math.max(1, body), Math.max(1, h));
+      else if (rad && h > 3) bp.roundRect(Math.round(x - half), Math.round(top), rb, Math.round(h), rad);
       else bp.rect(Math.round(x - half), Math.round(top), rb, Math.max(1, Math.round(h)));
       if (b.partial) partial = { x, yh, yl };
     }
@@ -642,7 +657,9 @@ class Chart {
       ctx.fillRect(right - len + len * bl, yT, len * (1 - bl), h);
     }
     const yP = this.yOf(va.poc);
-    ctx.strokeStyle = alpha(COL.poc, 0.85); ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(0, yP); ctx.lineTo(P.w, yP); ctx.stroke();
+    /* POC kräftig am Profil, im Kerzenbereich nur angedeutet (sonst sieht er aus wie der VWAP) */
+    ctx.lineWidth = 1; ctx.strokeStyle = alpha(COL.poc, 0.28); ctx.setLineDash([1, 4]); ctx.beginPath(); ctx.moveTo(0, yP); ctx.lineTo(right - width, yP); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = alpha(COL.poc, 0.95); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(right - width, yP); ctx.lineTo(P.w, yP); ctx.stroke();
     ctx.strokeStyle = alpha(COL.va, 0.5); ctx.setLineDash([2, 3]); ctx.lineWidth = 1;
     for (const p of [va.vah, va.val]) { const y = this.yOf(p); ctx.beginPath(); ctx.moveTo(right - width, y); ctx.lineTo(P.w, y); ctx.stroke(); }
     ctx.setLineDash([]);
@@ -670,7 +687,7 @@ class Chart {
       while (placed.some((u) => Math.abs(u.y - l.y) < (u.h || 12) && x < u.x + u.w && u.x < x + w) && guard++ < 40) x += 46;
       if (x + w > P.w - (this.profW || 0) - 4) continue; /* lieber weglassen als überlappen */
       placed.push({ x, y: l.y, w });
-      ctx.fillStyle = alpha(COL.bg, 0.7); ctx.fillRect(x - 2, l.y - 13, w, 12);
+      ctx.fillStyle = COL.bg; ctx.globalAlpha = 0.78; pill(ctx, x - 3, l.y - 14, w + 2, 13, 4); ctx.globalAlpha = 1;
       ctx.fillStyle = alpha(l.col, 0.95); ctx.fillText(l.name, x, l.y - 3);
     }
   }
@@ -785,7 +802,7 @@ class Chart {
     }
     drawn.reverse();
     for (const t of drawn) {
-      ctx.fillStyle = t.bg; ctx.fillRect(ax + 1, t.y - 8, this.W - ax - 1, 16);
+      ctx.fillStyle = t.bg; pill(ctx, ax + 2, t.y - 9, this.W - ax - 4, 18, 5);
       ctx.fillStyle = t.fg; ctx.fillText(t.txt || A.fmtP(t.p), ax + 6, t.y);
     }
     ctx.textBaseline = 'alphabetic';
@@ -864,7 +881,7 @@ class Chart {
     let x = 8; const y = A.replay.picking ? 44 : 16;
     const up = b.c >= b.o;
     this.legendW = Math.min(maxW + 4, width(use) + 8) + 8;
-    ctx.fillStyle = alpha(COL.bg, 0.75); ctx.fillRect(4, y - 12, this.legendW - 8, 17);
+    ctx.fillStyle = COL.bg; ctx.globalAlpha = 0.8; pill(ctx, 4, y - 13, this.legendW - 6, 19, 6); ctx.globalAlpha = 1;
     for (const [k, val] of use) {
       ctx.fillStyle = COL.muted; ctx.fillText(k, x, y); x += textW(ctx, k) + 3;
       ctx.fillStyle = k === 'Δ' ? (b.d >= 0 ? COL.bull : COL.bear) : k === 'VWAP' ? COL.vwap : (up ? COL.bull : COL.bear);
@@ -875,6 +892,23 @@ class Chart {
   }
 
   /* ---------- Trades & Orders ---------- */
+  /* feine Linie vom letzten Kurs zur Preisachse */
+  drawLastLine(m, P) {
+    const ctx = this.ctx, y = Math.round(this.yOf(m.last.c)) + 0.5, x = Math.max(0, this.xOf(m.n - 1)); if (y < 0 || y > P.h || x >= P.w) return;
+    ctx.strokeStyle = m.last.c >= m.last.o ? COL.bull : COL.bear; ctx.globalAlpha = 0.6; ctx.lineWidth = 1; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(P.w, y); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+  }
+  /* Trade aus dem Strategie-Labor: erscheint erst, wenn der Replay den Einstieg erreicht – das Ergebnis erst beim Ausstieg (kein Blick in die Zukunft) */
+  drawLabTrade(m, P) {
+    const A = this.app, t = A.labTrade, ctx = this.ctx; if (!t || t.sym !== A.symbol) return;
+    const now = A.base[A.cursor].t; if (now < t.t) return;
+    const done = now >= t.x, x0 = this.xOfTime(t.t), x1 = Math.max(x0 + 26, done ? this.xOfTime(t.x) : this.xOfTime(now) + 60), ye = this.yOf(t.ent), ys = this.yOf(t.stop);
+    ctx.fillStyle = alpha(COL.bear, 0.13); ctx.fillRect(x0, Math.min(ye, ys), x1 - x0, Math.abs(ys - ye));
+    if (t.tgt != null) { const yt = this.yOf(t.tgt); ctx.fillStyle = alpha(COL.bull, 0.13); ctx.fillRect(x0, Math.min(ye, yt), x1 - x0, Math.abs(yt - ye)); }
+    ctx.strokeStyle = COL.text; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x0, Math.round(ye) + 0.5); ctx.lineTo(x1, Math.round(ye) + 0.5); ctx.stroke();
+    const lab = (t.dir > 0 ? 'Long ' : 'Short ') + A.fmtP(t.ent) + (done ? '  ' + (t.r >= 0 ? '+' : '−') + Math.abs(t.r).toFixed(2).replace('.', ',') + 'R' : ''); ctx.font = '600 11px ' + FONT_UI;
+    const w = textW(ctx, lab) + 14, yl = t.dir > 0 ? Math.max(ye, ys) + 6 : Math.min(ye, ys) - 24; ctx.fillStyle = done ? (t.r >= 0 ? COL.buy : COL.sell) : COL.accent; pill(ctx, x0, yl, w, 18, 6); ctx.fillStyle = '#fff'; ctx.fillText(lab, x0 + 7, yl + 13);
+    if (done) { ctx.fillStyle = COL.text; ctx.beginPath(); ctx.arc(this.xOfTime(t.x), this.yOf(t.px), 3.5, 0, 6.3); ctx.fill(); }
+  }
   drawTradeMarks(m, P) {
     const A = this.app, ctx = this.ctx;
     const list = A.chartTrades();
