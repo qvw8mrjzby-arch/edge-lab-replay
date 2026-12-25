@@ -3055,6 +3055,190 @@ html.mode-anim, html.mode-anim * { transition: background-color .35s ease, borde
 .dz-flow-farben button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 /* Handy: Platz unter der Systemkarte, damit der Jarvis-Knopf (FAB) die letzte Zeile nicht verdeckt */
 @media (max-width: 640px) { .dz-sys { padding-bottom: 72px; } }
+/* ===== Strategie-Labor (Dez 2026) ===== */
+.jt .lb-hd{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.jt .lb-data{font-size:12.5px;color:var(--mut);display:inline-flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
+.jt .lb-data i{width:7px;height:7px;border-radius:50%;background:var(--bull)}
+.jt .lb-top{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.jt :is(.lb-top,.rt-ctl) .seg{max-width:100%;overflow-x:auto !important;scrollbar-width:none;flex-wrap:nowrap}.jt :is(.lb-top,.rt-ctl,.lb-tabs) button{white-space:nowrap;flex:none}
+.jt .lb-tabs{flex-wrap:nowrap}
+.jt .lb-tpl{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:thin;scroll-snap-type:x proximity}
+.jt .lb-tpl button{flex:0 0 196px;scroll-snap-align:start;text-align:left;display:grid;gap:3px;align-content:start;padding:11px 13px;border-radius:14px;border:1px solid var(--line);background:color-mix(in srgb,var(--card,var(--side)) 70%,transparent);color:var(--ink);cursor:pointer;transition:border-color .15s,background-color .15s}
+.jt .lb-tpl b{font-size:13.5px;font-weight:600}.jt .lb-tpl small{font-size:12px;line-height:1.35;color:var(--mut)}
+.jt .lb-tpl button:hover{border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
+.jt .lb-tpl button.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 9%,var(--card,var(--side)))}
+.jt .lb-main{display:grid;grid-template-columns:minmax(264px,310px) minmax(0,1fr);gap:14px;align-items:start}
+.jt .lb-rules{padding:6px 16px 10px}
+.jt .lb-rh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0 6px}.jt .lb-rh b{font-size:15px}
+.jt .lb-g{border-top:1px solid var(--line)}
+.jt .lb-g summary{list-style:none;cursor:pointer;padding:12px 0;font-size:13px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.jt .lb-g summary::-webkit-details-marker{display:none}
+.jt .lb-g summary::after{content:"";width:7px;height:7px;border-right:1.6px solid var(--mut);border-bottom:1.6px solid var(--mut);transform:rotate(45deg);transition:transform .18s;margin:-3px 4px 0 0}
+.jt .lb-g[open] summary::after{transform:rotate(-135deg);margin-top:3px}
+.jt .lb-g>div{display:grid;gap:13px;padding:0 0 15px}
+.jt .lb-f{display:grid;gap:6px;font-size:12.5px;color:var(--mut)}
+.jt .lb-f>span{display:flex;justify-content:space-between;gap:8px}
+.jt .lb-f output{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.jt .lb-f select{width:100%;min-height:38px;font-size:13.5px}
+.jt .lb-f input[type=range]{width:100%;height:22px;accent-color:var(--acc);cursor:pointer;margin:0;background:none;border:0;padding:0;box-shadow:none}
+.jt .lb-wd{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.jt .lb-wd button{min-height:36px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--mut);font-weight:600;font-size:12.5px;cursor:pointer}
+.jt .lb-wd button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.jt .lb-res{container:lbres/inline-size;display:grid;gap:14px;min-width:0}
+.jt .lb-res>.card{min-width:0}
+.jt .lb-load{min-height:380px;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center}.jt .lb-load small{color:var(--mut)}
+.jt .lb-bar{width:min(280px,60vw);height:5px;border-radius:3px;background:var(--line);overflow:hidden}.jt .lb-bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:inherit;transition:width .2s}
+.jt .lb-spin{width:30px;height:30px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--acc);animation:lbs .8s linear infinite}@keyframes lbs{to{transform:rotate(360deg)}}
+.jt .lb-hero{padding:22px 24px}
+.jt .lb-v h2{margin:0;font-size:clamp(24px,3vw,34px);letter-spacing:-.025em;line-height:1.1;text-wrap:balance}
+.jt .lb-v p{margin:7px 0 0;color:var(--mut);font-size:14.5px;max-width:62ch;line-height:1.5}
+.jt .lb-v.up h2,.jt .rt-v.up h2{color:var(--bull)}.jt .lb-v.dn h2{color:var(--bear)}.jt .lb-v.wn h2{color:var(--warn)}
+.jt .lb-ks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 20px;margin:20px 0 6px}
+.jt .lb-k{display:grid;gap:2px;align-content:start}.jt .lb-k span{font-size:12px;color:var(--mut)}.jt .lb-k b{font-size:21px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.jt .lb-k small{font-size:11.5px;color:var(--mut)}
+.jt .lb-curve{position:relative;height:300px;margin:12px -6px 0}.jt .lb-curve canvas{width:100%;height:100%;display:block;touch-action:pan-y}
+.jt .lb-tip{position:absolute;top:4px;pointer-events:none;background:var(--ink);color:var(--bg,#fff);border-radius:9px;padding:6px 10px;font-size:12px;display:grid;white-space:nowrap}
+:root[data-light] .jt .lb-tip{color:#fff}:root:not([data-light]) .jt .lb-tip{color:#0b0f1a}
+.jt .lb-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.jt .lb-tabs{margin-bottom:16px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.jt .lb-lead{margin:0 0 14px;font-size:15px;font-weight:550}
+.jt .lb-res h4{margin:20px 0 10px;font-size:13px;font-weight:600;color:var(--mut)}
+.jt .lb-bars{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px;text-align:center;font-variant-numeric:tabular-nums}
+.jt .lb-bars>div{display:grid;gap:3px;min-width:0}.jt .lb-bars b{font-size:12px;font-weight:600}.jt .lb-bars em{font-style:normal;font-size:12px}.jt .lb-bars small{font-size:11px;color:var(--mut)}
+.jt .lb-bars span{height:112px;position:relative;display:block;background:linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat}
+.jt .lb-bars i{position:absolute;left:50%;transform:translateX(-50%);width:min(34px,72%);border-radius:5px;min-height:2px}.jt .lb-bars i.p{bottom:50%;background:var(--bull)}.jt .lb-bars i.m{top:50%;background:var(--bear)}
+.jt .lb-heat{border-collapse:separate;border-spacing:3px;width:100%;font-variant-numeric:tabular-nums}
+.jt .lb-heat th{font-size:11.5px;font-weight:500;color:var(--mut);padding:4px;border:0;background:none;text-align:center;white-space:nowrap}
+.jt .lb-heat td{border:0;border-radius:7px;text-align:center;font-size:12px;padding:8px 5px;min-width:42px;white-space:nowrap}
+.jt .lb-heat td.p{background:color-mix(in srgb,var(--bull) var(--a),transparent)}.jt .lb-heat td.m{background:color-mix(in srgb,var(--bear) var(--a),transparent)}
+.jt .lb-grid td{cursor:pointer;padding:12px 6px;font-weight:600}.jt .lb-grid td:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}.jt .lb-grid td.cur{box-shadow:inset 0 0 0 2px var(--acc)}
+.jt .lb-hb{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:12px;font-size:13px;color:var(--mut)}.jt .lb-hb select{min-height:36px;margin-left:6px;width:auto}
+.jt .lb-stack{display:flex;gap:3px;height:56px}.jt .lb-stack div{border-radius:9px;display:grid;place-content:center;text-align:center;font-size:12px;min-width:44px;overflow:hidden}.jt .lb-stack b{font-size:15px}
+.jt .lb-stack .p{background:color-mix(in srgb,var(--bull) 30%,transparent)}.jt .lb-stack .m{background:color-mix(in srgb,var(--bear) 28%,transparent)}.jt .lb-stack .z,.jt .lb-stack .e{background:color-mix(in srgb,var(--mut) 20%,transparent)}
+.jt .lb-li{margin:18px 0 0;padding-left:18px;display:grid;gap:8px;font-size:14px;line-height:1.5}
+.jt .lb-tr{width:100%;font-variant-numeric:tabular-nums}.jt .lb-tr td,.jt .lb-tr th{white-space:nowrap}.jt .lb-tr .r{text-align:right}
+.jt .lb-more{margin-top:12px}
+.jt .lb-savedbox{margin-top:14px}
+.jt .lb-chip{font-size:12px;font-weight:600}.jt .lb-chip.up{color:var(--bull)}.jt .lb-chip.dn{color:var(--bear)}.jt .lb-chip.wn{color:var(--warn)}.jt .lb-chip.mut{color:var(--mut)}
+:root[data-light] :is(#jt-labor,#jt-rat){--warn:#b05f00}
+.jt .lb-ks.k4{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:4px}
+@container lbres (min-width:900px){.jt .lb-hero .lb-ks{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media (max-width:1080px){.jt .lb-main{grid-template-columns:1fr}.jt .lb-res{order:-1}}
+@media (max-width:620px){.jt .lb-hero{padding:18px 16px}.jt .lb-ks,.jt .lb-ks.k4{grid-template-columns:1fr 1fr}.jt .lb-curve{height:230px}.jt .lb-bars{gap:3px}.jt .lb-bars b,.jt .lb-bars em{font-size:10.5px}.jt .lb-bars small{font-size:10px}.jt .lb-bars span{height:88px}.jt .lb-act .btn{flex:1 1 auto;min-height:44px}.jt .lb-tpl button{flex-basis:170px}}
+/* ===== Trade-Rat (Dez 2026) ===== */
+.jt .rt{max-width:1240px;margin:0 auto}
+.jt .rt-hd h1{margin:0}.jt .rt-hd p{margin:4px 0 0}
+.jt .rt-ctl{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 0;align-items:center}
+.jt .rt-ctl .seg{max-width:100%;overflow-x:auto;scrollbar-width:none}
+.jt .rt-ctl select{width:auto;min-height:38px;border-radius:12px;font-weight:550}.jt .rt-ctl select.on{border-color:var(--acc);color:var(--acc)}
+.jt .rt-stage{position:relative;height:clamp(340px,54vh,560px);margin:6px 0 10px}
+.jt .rt-stage canvas{position:absolute;inset:0;display:block;touch-action:pan-y}
+.jt .rt-mid{z-index:1;position:absolute;inset:0;display:grid;place-content:center;justify-items:center;pointer-events:none}
+.jt .rt-mid>*{pointer-events:auto}
+.jt .rt-go{font-size:16px;padding:13px 26px;border-radius:999px;min-height:48px}
+.jt .rt-n{display:grid;justify-items:center;gap:4px;text-align:center;max-width:220px;pointer-events:none}.jt .rt-n .btn{pointer-events:auto;margin-top:8px}
+.jt .rt-n b{font-size:clamp(38px,6vw,58px);line-height:1;letter-spacing:-.04em;font-weight:700;font-variant-numeric:tabular-nums}
+.jt .rt-n b.w{font-size:clamp(28px,4vw,42px)}
+.jt .rt-n span{font-size:13px;color:var(--ink);opacity:.8;line-height:1.35}
+.jt .rt-n b,.jt .rt-n span{text-shadow:0 0 14px var(--rt-halo,rgba(255,255,255,.95)),0 0 4px var(--rt-halo,rgba(255,255,255,.9))}
+:root:not([data-light]) .jt .rt-n{--rt-halo:rgba(4,7,16,.95)}
+.jt .rt-out{display:grid;gap:14px}.jt .rt-out:empty{display:none}
+.jt .rt-v{padding:22px 24px}
+.jt .rt-vh{display:flex;justify-content:space-between;gap:20px;align-items:flex-start}
+.jt .rt-vh h2{margin:0;font-size:clamp(24px,3vw,34px);letter-spacing:-.025em;line-height:1.1}.jt .rt-vh p{margin:7px 0 0;color:var(--mut);font-size:14.5px;line-height:1.5;max-width:56ch}
+.jt .rt-v.dn h2{color:var(--bear)}
+.jt .rt-vote{text-align:right;flex:none;display:grid}.jt .rt-vote b{font-size:21px;font-variant-numeric:tabular-nums}.jt .rt-vote span{font-size:12px;color:var(--mut)}
+.jt .rt-w{margin:18px 0 0;width:fit-content;max-width:100%}
+.jt .rt-sc{display:grid;grid-template-columns:minmax(250px,320px) minmax(0,1fr);gap:28px;margin-top:18px;align-items:start}
+.jt .rt-dir{font-size:26px;font-weight:700;letter-spacing:-.02em;display:grid}.jt .rt-dir small{font-size:13px;font-weight:500;color:var(--mut);letter-spacing:0}
+.jt .rt-plan dl{margin:16px 0 0;display:grid}.jt .rt-plan dl>div{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.jt .rt-plan dt{color:var(--mut);font-size:13.5px;padding-top:2px}.jt .rt-plan dd{margin:0;text-align:right;font-weight:650;font-size:18px;font-variant-numeric:tabular-nums;display:grid}.jt .rt-plan dd small{font-size:12px;font-weight:450;color:var(--mut)}
+.jt .rt-k{display:grid;grid-template-columns:1fr 1fr;gap:14px;border-top:1px solid var(--line);padding-top:14px}.jt .rt-k div{display:grid;gap:1px}.jt .rt-k span{font-size:12px;color:var(--mut)}.jt .rt-k b{font-size:18px;font-variant-numeric:tabular-nums}
+.jt .rt b.wn{color:var(--warn)}
+.jt .rt-ch svg,.jt .rt-cl svg{width:100%;height:auto;display:block;overflow:visible}
+.jt .rt-ch text{font-size:12.5px;font-weight:600;fill:#fff}
+.jt .rt-ch .p rect{fill:var(--bull)}.jt .rt-ch .m rect{fill:var(--bear)}.jt .rt-ch .e rect{fill:var(--ink)}:root:not([data-light]) .jt .rt-ch .e text,:root:not([data-light]) .jt .rt-ch .p text{fill:#07101d}
+.jt .rt-ch g line{stroke-width:1.4}.jt .rt-ch .p line{stroke:var(--bull)}.jt .rt-ch .m line{stroke:var(--bear)}.jt .rt-ch .e line{stroke:var(--ink)}
+.jt .rt-ch .zp{fill:var(--bull);opacity:.09}.jt .rt-ch .zm{fill:var(--bear);opacity:.09}
+.jt .rt-ch .f1{fill:var(--acc);opacity:.1}.jt .rt-ch .f2{fill:var(--acc);opacity:.2}.jt .rt-ch .f3{fill:none;stroke:var(--acc);stroke-width:2}
+.jt .rt-ch .cu line{stroke:var(--bull)}.jt .rt-ch .cd line{stroke:var(--bear)}.jt .rt-ch .cu rect{fill:var(--bull)}.jt .rt-ch .cd rect{fill:var(--bear)}
+.jt .rt-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.jt .rt-warns{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.jt .rt-warns>div{display:grid;gap:2px;padding:12px 15px;border-radius:14px;background:color-mix(in srgb,var(--warn) 11%,transparent);font-size:13.5px;line-height:1.45}.jt .rt-warns b{color:var(--warn);font-size:13px}
+.jt .rt-h{margin:14px 0 0;font-size:18px;letter-spacing:-.01em}
+.jt .rt-ag{display:grid;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:12px}
+.jt .rt-ag .card{padding:14px 16px;display:grid;gap:8px;align-content:start;transition:box-shadow .3s}.jt .rt-ag .card.off{opacity:.6}.jt .rt-ag .card.hit{box-shadow:0 0 0 2px var(--acc)}
+.jt .rt-ag header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.jt .rt-ag header b{font-size:14.5px}.jt .rt-ag em{font-style:normal;font-size:12.5px;font-weight:600;color:var(--mut)}.jt .rt-ag em.up{color:var(--bull)}.jt .rt-ag em.dn{color:var(--bear)}
+.jt .rt-ag p{margin:0;font-size:13.5px;line-height:1.5;overflow-wrap:anywhere}.jt .rt-ag small{color:var(--mut);font-size:12px}
+.jt .rt-m{height:4px;border-radius:2px;background:var(--line);position:relative}.jt .rt-m::after{content:"";position:absolute;left:50%;top:-2px;height:8px;width:1px;background:var(--mut)}.jt .rt-m i{position:absolute;top:0;bottom:0;border-radius:2px;background:var(--mut)}.jt .rt-m i.up{background:var(--bull)}.jt .rt-m i.dn{background:var(--bear)}
+.jt .rt-cl text{font-size:12px;fill:var(--mut)}.jt .rt-cl .z{stroke:var(--mut);stroke-dasharray:3 4;opacity:.6}.jt .rt-cl .l{fill:var(--bull);opacity:.5}.jt .rt-cl .s{fill:var(--bear);opacity:.5}.jt .rt-cl .b{fill:none;stroke:var(--ink);stroke-width:2}
+.jt .rt .note i{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:baseline}.jt .rt .note i.l{background:var(--bull)}.jt .rt .note i.s{background:var(--bear);margin-left:8px}
+@media (max-width:900px){.jt .rt-sc{grid-template-columns:1fr;gap:18px}}
+@media (max-width:620px){.jt .rt-stage{height:360px;margin:2px -8px 6px}.jt .rt-v{padding:18px 16px}.jt .rt-vh{flex-direction:column;gap:12px}.jt .rt-vote{text-align:left}.jt .rt-ag{grid-template-columns:1fr}.jt .rt-ctl select{min-height:44px;flex:1}}
+
+/* ---------- Ansicht im Jarvis-HUD: nur der Rat, dunkel, ohne Kästen ---------- */
+.rat-hud{--rh:rgba(255,255,255,.08)}
+.rat-hud body,.rat-hud #app{background:#060708 !important;background-image:none !important}
+.rat-hud #jvTabs,.rat-hud header.top,.rat-hud #jvFab,.rat-hud #mainNav,.rat-hud #app::before,.rat-hud .modal:not(#confirmModal),.rat-hud #passUnlock,.rat-hud .banner,.rat-hud #updateBar{display:none !important}
+.rat-hud #app{display:block !important;height:100dvh;padding:0 !important}
+.rat-hud .view{position:static !important}.rat-hud #view-rat{height:100dvh;overflow-y:auto;padding:14px 22px 40px !important;background:radial-gradient(60% 46% at 50% 24%,rgba(var(--rat-acc,122,150,255),.1),transparent 70%)}
+.rat-hud .jt{--acc:rgb(var(--rat-acc,122,150,255));--card:rgba(255,255,255,.035);--line:var(--rh);--ink:#f2f3f7;--mut:#8f96a6}
+.rat-hud .jt .rt-hd h1{font-size:15px;letter-spacing:.02em;font-weight:600}.rat-hud .jt .rt-hd p{font-size:12.5px}
+.rat-hud .jt .rt-ctl select{background:rgba(255,255,255,.04) !important;border-color:var(--rh) !important;color:#d8dce8;font-size:13px}.rat-hud .jt .rt-ctl select option,.rat-hud .jt .rt-ctl optgroup{background:#101218;color:#e6e9f2}
+.rat-hud .jt .rt-hd{text-align:center}.rat-hud .jt .rt-ctl{justify-content:center}
+.rat-hud .jt .rt-stage{height:clamp(380px,calc(100dvh - 190px),820px)}
+@media (max-width:620px){.rat-hud .jt .rt-stage{height:380px}.rat-hud #view-rat{padding:12px 12px 40px !important}}
+.rat-hud .jt .seg{background:rgba(255,255,255,.03) !important;border-color:var(--rh) !important;box-shadow:none !important}.rat-hud .jt .seg button.on{background:rgba(var(--rat-acc,122,150,255),.2) !important;color:#fff}
+.rat-hud .jt .card{background:rgba(255,255,255,.028) !important;border:1px solid var(--rh) !important;box-shadow:none !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
+.rat-hud .jt .rt-go{background:rgba(var(--rat-acc,122,150,255),.16) !important;border:1px solid rgba(var(--rat-acc,122,150,255),.6) !important;color:#fff !important;box-shadow:0 0 44px rgba(var(--rat-acc,122,150,255),.35)}
+.rat-hud ::-webkit-scrollbar{width:8px}.rat-hud ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:4px}
+.jt .rt-ends{height:50px;margin-top:14px}.jt .rt-ends div{padding:0 6px;line-height:1.25}
+@media (max-width:620px){.jt .rt-ends{height:62px}.jt .rt-ends span{font-size:11px}}
+.rat-hud .jt .rt-ch :is(.f1,.f2){fill:#b4bccf}.rat-hud .jt .rt-ch .f3{stroke:#e8ecf5}
+/* ==========================================================================
+   Feinschliff (25.12.2026, Claude) – wird als letztes eingebunden.
+   Ruhigerer Hintergrund, Chart als Hauptdarsteller, Handy: mehr Chart, dichte Leisten.
+   Karten sind weiter Milchglas, aber ohne teure Unschärfe je Karte: Hinter ihnen liegt nur
+   ein weicher Verlauf, dort sieht man keinen Unterschied – Scrollen wird auf iPad und Handy flüssiger.
+   ========================================================================== */
+:root[data-light] { --bg: #fdfdff; --grid: #f0f1f5; --line: #e1e3ea; --muted: #62656f; }
+:root[data-light] body {
+  background-color: #eff1f7;
+  background-image: radial-gradient(60% 52% at 0% 0%, rgba(60,130,246,.13), transparent 72%), radial-gradient(52% 46% at 100% 0%, rgba(120,110,240,.1), transparent 72%), linear-gradient(180deg, #f3f5fa 0%, #edeff6 100%);
+}
+:root[data-light] { --g-bg: rgba(255,255,255,.66); --g-bg-hover: rgba(255,255,255,.8); --g-in: rgba(255,255,255,.55); --g-edge: rgba(255,255,255,.95); --g-shadow: 0 0 0 .5px rgba(30,40,80,.07), 0 1px 2px rgba(30,40,80,.04), 0 14px 32px -22px rgba(30,40,90,.24); --g-shadow-hover: 0 0 0 .5px rgba(30,40,80,.1), 0 2px 4px rgba(30,40,80,.05), 0 18px 38px -22px rgba(30,40,90,.3); }
+:root[data-light] body :is(.card, .strat-card, .welcome, .sess, .jt .card, .jt .tile, .pass-hero, .an-hero, .empty-state, .hero, .dz-tile, .dz-act-btn:not(.pri), .hb-box, .hb-check li),
+:root[data-light] :is(.seg, .jt .seg) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root:not([data-light]) .jt .seg { -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-light] :is(.seg, .jt .seg) { background: rgba(110,120,150,.11); border-color: transparent; box-shadow: none; }
+
+/* Charts: eigene, abgesetzte Fläche mit runden Ecken */
+@media (min-width: 861px) and (min-height: 501px) {
+  body:not(.fs) #charts { padding: 8px; gap: 8px; background: transparent; }
+  body:not(.fs) .chart { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 12px 30px -22px rgba(20,30,70,.35); }
+  body:not(.fs) #charts[data-layout="2"] .chart.active .chart-head, body:not(.fs) #charts[data-layout="4"] .chart.active .chart-head { box-shadow: none; }
+  body:not(.fs) #charts:not([data-layout="1"]) .chart.active { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+  #chartBar { background: transparent; border-bottom-color: transparent; }
+}
+.chart-head { height: 36px; padding: 0 10px; background: color-mix(in srgb, var(--panel2) 55%, transparent); }
+.chart-title { font-weight: 600; }
+.chart-head .tf-sel { border-radius: 8px; font-weight: 700; }
+
+/* Handy: im Chart-Bereich fällt die Zeile „Edge Lab Replay“ weg (Konto, Hilfe und Einstellungen stehen auf allen anderen Seiten), Leisten decken voll */
+@media (max-width: 860px) {
+  :root[data-light] #mainNav { background: #fcfcfe; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  :root:not([data-light]) #mainNav { background: var(--panel); }
+  :root[data-light] aside.side#side { background: #fcfcfe; box-shadow: 0 -1px 0 var(--line); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  :root[data-light] body.jv-tabs #jvTabs, :root[data-light] header.top { background: #f7f8fc; }
+  :root body #mAct { background: var(--panel) !important; }
+  :root[data-light] body #mAct { background: #fcfcfe !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (max-width: 860px) and (min-height: 501px) {
+  body.view-charts header.top { min-height: 0; height: 0; padding: 0; border: 0; overflow: visible; }
+  body.view-charts header.top > :is(.brand, .hspace, .side-foot) { display: none; }
+}
+.ar-keep { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.ar-keep[hidden] { display: none; }
+@media (min-width: 861px) and (max-width: 1194px) { #btnData { min-width: 92px; } #chartBar > .badge { display: none; } }
 </style>
 </head>
 <body>
@@ -3080,6 +3264,7 @@ html.mode-anim, html.mode-anim * { transition: background-color .35s ease, borde
       <a href="#aktie" data-view="aktie" class="nav-x" title="Aktien-Analyse"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5"/><path d="M12.3 12.3 17 17"/><path d="M6.5 10V8.6M8.5 10V6.8M10.5 10V8"/></svg><span>Aktien-Analyse</span></a>
       <a href="#edge" data-view="edge" class="nav-x" title="Markt-Statistik"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17h14"/><rect x="4" y="10" width="2.6" height="5" rx=".8"/><rect x="8.7" y="6" width="2.6" height="9" rx=".8"/><rect x="13.4" y="3" width="2.6" height="12" rx=".8"/></svg><span>Markt-Statistik</span></a>
       <span class="nav-h">Handel</span>
+      <a href="#rat" data-view="rat" class="nav-x" title="Trade-Rat"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="2.6"/><circle cx="10" cy="3" r="1.2"/><circle cx="16.4" cy="7" r="1.2"/><circle cx="16.4" cy="13.5" r="1.2"/><circle cx="10" cy="17" r="1.2"/><circle cx="3.6" cy="13.5" r="1.2"/><circle cx="3.6" cy="7" r="1.2"/></svg><span>Trade-Rat</span></a>
       <a href="#desk" data-view="desk" class="nav-x" title="Handels-Desk"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 14l4-4 2.5 2.5 5-6"/><path d="M11.5 6.5h2.5V9"/><path d="M2.5 17.5h15"/></svg><span>Handels-Desk</span></a>
       <a href="#funded" data-view="funded" class="nav-x" title="Funded-Tracker"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><circle cx="10" cy="10" r="4"/><circle cx="10" cy="10" r="1.2"/></svg><span>Funded-Tracker</span></a>
       <a href="#props" data-view="props" class="nav-x" title="Prop-Firmen"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8l7-4 7 4"/><path d="M4.5 8v7M8.2 8v7M11.8 8v7M15.5 8v7"/><path d="M3 16.5h14"/></svg><span>Prop-Firmen</span></a>
@@ -3093,6 +3278,7 @@ html.mode-anim, html.mode-anim * { transition: background-color .35s ease, borde
       <a href="#backtests" data-view="backtests" title="Backtests"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10a6 6 0 1 0 2-4.5"/><path d="M3.5 3v3.5H7"/><path d="M10 6.5V10l2.5 2"/></svg><span>Backtests</span></a>
       <a href="#analyse" data-view="analyse" title="Analyse"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.6 12.6L17 17"/><path d="M6.3 10.5V9M8.5 10.5V6.5M10.7 10.5V8"/></svg><span>Analyse</span></a>
       <a href="#strategien" data-view="strategien" class="nav-x" title="Strategien"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><circle cx="10" cy="10" r="3.5"/><circle cx="10" cy="10" r=".6" fill="currentColor"/></svg><span>Strategien</span></a>
+      <a href="#labor" data-view="labor" class="nav-x" title="Strategie-Labor"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 15.5l4-5 3 2.5 4.5-7 3.5 3"/><path d="M12.5 2.5v15" stroke-dasharray="1.5 2.2"/></svg><span>Strategie-Labor</span></a>
       <a href="#quant" data-view="quant" class="nav-x" title="Quant Lab"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 2.5h5M8.5 2.5v5L4 15.5a1.3 1.3 0 0 0 1.1 2h9.8a1.3 1.3 0 0 0 1.1-2L11.5 7.5v-5"/><path d="M6 12.5h8"/></svg><span>Quant Lab</span></a>
       <a href="#regime" data-view="regime" class="nav-x" title="Marktregime"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 14h3.5V7.5h4V13h3.5V5h4"/></svg><span>Marktregime</span></a>
       <a href="#research" data-view="research" class="nav-x" title="Research Desk"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h6.5l4 4v11H5z"/><path d="M7.5 10h6M7.5 13.5h6M7.5 6.5h2.5"/></svg><span>Research Desk</span></a>
@@ -3394,6 +3580,8 @@ html.mode-anim, html.mode-anim * { transition: background-color .35s ease, borde
   <section class="view page" id="view-demo" hidden aria-label="Live-Trades"><div class="jt" id="jt-demo"></div></section>
   <section class="view page" id="view-livestats" hidden aria-label="Live-Statistik"><div class="jt" id="jt-livestats"></div></section>
   <section class="view page" id="view-risk" hidden aria-label="Risk Command"><div class="jt" id="jt-risk"></div></section>
+  <section class="view page" id="view-labor" hidden aria-label="Strategie-Labor"><div class="jt" id="jt-labor"></div></section>
+  <section class="view page" id="view-rat" hidden aria-label="Trade-Rat"><div class="jt" id="jt-rat"></div></section>
   <section class="view page" id="view-quant" hidden aria-label="Quant Lab"><div class="jt" id="jt-quant"></div></section>
   <section class="view page" id="view-regime" hidden aria-label="Marktregime"><div class="jt" id="jt-regime"></div></section>
   <section class="view page" id="view-research" hidden aria-label="Research Desk"><div class="jt" id="jt-research"></div></section>
@@ -3429,6 +3617,7 @@ html.mode-anim, html.mode-anim * { transition: background-color .35s ease, borde
         </div>
         <div class="row" style="display:flex;justify-content:space-between;gap:8px"><p class="status" id="arStatus"></p><span style="display:flex;gap:6px"><button class="btn sm ghost" id="arCancel" hidden>Abbrechen</button><button class="btn primary" id="arLoad">Laden</button></span></div>
         <div class="dl-prog" id="arProg" hidden><i></i></div>
+        <div class="ar-keep"><span id="arKeepTxt"></span><button class="btn sm" id="arKeep" type="button">Markt offline speichern</button></div>
       </div>
       <div class="dpanel" id="dp-bn" hidden style="display:grid;gap:12px">
         <p class="note">Kostenlose Kerzen von Binance mit <b>echtem Kauf-/Verkaufs-Volumen</b> – Delta und CVD sind damit exakt. Footprint-Trades lädst du im Replay über „Trades laden“ nach. Funktioniert auf deiner GitHub-Seite oder als lokal geöffnete Datei, nicht in der Claude-Vorschau.</p>
@@ -3744,6 +3933,7 @@ html.mode-anim, html.mode-anim * { transition: background-color .35s ease, borde
   <a href="#earnings" class="mm-jt"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3.5" width="14" height="13.5" rx="2"/><path d="M3 7.5h14M7 2v3M13 2v3"/><path d="M6.5 14l2-2.5 2 1.5 3-4"/></svg><span><b>Quartalszahlen</b><small>Earnings, Erwartung, Reaktion</small></span></a>
   <a href="#aktie" class="mm-jt"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5"/><path d="M12.3 12.3 17 17"/><path d="M6.5 10V8.6M8.5 10V6.8M10.5 10V8"/></svg><span><b>Aktien-Analyse</b><small>Fundamental-Check vor dem Kauf</small></span></a>
   <a href="#edge" class="mm-jt"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17h14"/><rect x="4" y="10" width="2.6" height="5" rx=".8"/><rect x="8.7" y="6" width="2.6" height="9" rx=".8"/><rect x="13.4" y="3" width="2.6" height="12" rx=".8"/></svg><span><b>Markt-Statistik</b><small>Levels, News-Reaktion, Tageszeiten</small></span></a>
+  <a href="#rat" class="mm-jt"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="2.6"/><circle cx="10" cy="3" r="1.2"/><circle cx="16.4" cy="7" r="1.2"/><circle cx="16.4" cy="13.5" r="1.2"/><circle cx="10" cy="17" r="1.2"/><circle cx="3.6" cy="13.5" r="1.2"/><circle cx="3.6" cy="7" r="1.2"/></svg><span><b>Trade-Rat</b><small>20 Agenten prüfen deinen Trade</small></span></a>
   <a href="#desk" class="mm-jt"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 14l4-4 2.5 2.5 5-6"/><path d="M11.5 6.5h2.5V9"/><path d="M2.5 17.5h15"/></svg><span><b>Handels-Desk</b><small>Positionsrechner & Paper-Trading</small></span></a>
   <a href="#funded" class="mm-jt"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><circle cx="10" cy="10" r="4"/><circle cx="10" cy="10" r="1.2"/></svg><span><b>Funded-Tracker</b><small>Prop-Konten & Payouts</small></span></a>
   <a href="#props" class="mm-jt"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8l7-4 7 4"/><path d="M4.5 8v7M8.2 8v7M11.8 8v7M15.5 8v7"/><path d="M3 16.5h14"/></svg><span><b>Prop-Firmen</b><small>Angebote & Bestehens-Chance</small></span></a>
@@ -3751,6 +3941,7 @@ html.mode-anim, html.mode-anim * { transition: background-color .35s ease, borde
   <a href="#livestats" class="mm-jt"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17h14"/><rect x="4.5" y="10" width="2.6" height="5"/><rect x="8.7" y="6" width="2.6" height="9"/><rect x="12.9" y="3" width="2.6" height="12"/><circle cx="16.5" cy="4" r="1.5"/></svg><span><b>Live-Statistik</b><small>Deine Live-Trades ausgewertet</small></span></a>
   <a href="#risk" class="mm-jt"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5l8 14.5H2z"/><path d="M10 8.5v3.5M10 14.5v.4"/></svg><span><b>Risk Command</b><small>Ampel, Limits, Ruin-Simulator</small></span></a>
   <a href="#rechner" class="mm-jt"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="2.5" width="12" height="15" rx="2"/><path d="M6.5 5.5h7v3h-7z"/><path d="M7 11.5h.01M10 11.5h.01M13 11.5h.01M7 14.5h.01M10 14.5h.01M13 14.5h.01"/></svg><span><b>Trading-Rechner</b><small>Positionsgröße, Erwartungswert, Pivots</small></span></a>
+  <a href="#labor" class="mm-jt"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 15.5l4-5 3 2.5 4.5-7 3.5 3"/><path d="M12.5 2.5v15" stroke-dasharray="1.5 2.2"/></svg><span><b>Strategie-Labor</b><small>Regeln seit 2020 testen</small></span></a>
   <a href="#quant" class="mm-jt"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 2.5h5M8.5 2.5v5L4 15.5a1.3 1.3 0 0 0 1.1 2h9.8a1.3 1.3 0 0 0 1.1-2L11.5 7.5v-5"/><path d="M6 12.5h8"/></svg><span><b>Quant Lab</b><small>Strategien automatisch testen</small></span></a>
   <a href="#regime" class="mm-jt"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 14h3.5V7.5h4V13h3.5V5h4"/></svg><span><b>Marktregime</b><small>Trend oder Seitwärts?</small></span></a>
   <a href="#research" class="mm-jt"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5h6.5l4 4v11H5z"/><path d="M7.5 10h6M7.5 13.5h6M7.5 6.5h2.5"/></svg><span><b>Research Desk</b><small>Recherchen & Notizen</small></span></a>
@@ -5244,6 +5435,639 @@ html.mode-anim, html.mode-anim * { transition: background-color .35s ease, borde
   else root.Core = C;
 })(typeof self !== 'undefined' ? self : this);
 
+/* Strategie-Labor – Rechenkern (Dez 2026). Läuft im Web Worker, im Browser und in Node (test-labor.js).
+   Testet Regel-Strategien auf 1-Minuten-Kerzen seit 2020. Grundregeln:
+   · Signal erst auf dem Schlusskurs der Signalkerze, Einstieg frühestens zur nächsten Minute (kein Blick in die Zukunft)
+   · Liegen Stop und Ziel in derselben Minute, zählt der Stop; Kurslücken über den Stop werden zum schlechteren Kurs ausgeführt
+   · Alle Levels (Vortag, Overnight, VWAP, ADR, Trend) nur aus Kerzen vor dem Signal
+   Preise laufen intern als Ganzzahlen (Einheit = mul/inv aus der Datei). */
+'use strict';
+function labFactory() {
+  const CH = 2048;
+  /* ---------- Binärformat lesen (siehe tools/build-bin.mjs) ---------- */
+  function decode(u8) {
+    if (u8[0] !== 69 || u8[1] !== 76 || u8[2] !== 66 || u8[3] !== 49) throw new Error('Unbekanntes Kursformat.');
+    const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    const n = dv.getUint32(4, true), inv = dv.getUint32(8, true), mul = dv.getUint32(12, true);
+    const T = new Uint32Array(n), O = new Int32Array(n), H = new Int32Array(n), L = new Int32Array(n), C = new Int32Array(n), V = new Uint32Array(n);
+    let p = 16, pt = 0, pc = 0;
+    const vi = () => { let b = u8[p++]; if (b < 128) return b; let x = b & 127, m = 128; do { b = u8[p++]; x += (b & 127) * m; m *= 128; } while (b > 127); return x; };
+    const zz = () => { const v = vi(); return v & 1 ? -(v + 1) / 2 : v / 2; };
+    for (let a = 0; a < n; a += CH) {
+      const e = Math.min(n, a + CH); let i;
+      for (i = a; i < e; i++) T[i] = pt = pt + (zz() + 1) * 60;
+      for (i = a; i < e; i++) O[i] = zz();
+      for (i = a; i < e; i++) H[i] = zz();
+      for (i = a; i < e; i++) L[i] = zz();
+      for (i = a; i < e; i++) { const o = pc + O[i], c = o + zz(); O[i] = o; C[i] = pc = c; H[i] += o > c ? o : c; L[i] = (o < c ? o : c) - L[i]; }
+      for (i = a; i < e; i++) V[i] = vi();
+    }
+    if (p !== u8.length) throw new Error('Kursdatei unvollständig.');
+    return { n, inv, mul, T, O, H, L, C, V };
+  }
+  function concat(parts) {
+    let n = 0; for (const p of parts) n += p.n;
+    const inv = Math.max(...parts.map((p) => p.inv));
+    /* gemeinsame Einheit: kleinster Schritt über alle Monate */
+    const g = (a, b) => (b ? g(b, a % b) : a); let mul = 0; for (const p of parts) mul = g(mul, p.mul * (inv / p.inv));
+    const S = { n, inv, mul, T: new Uint32Array(n), O: new Int32Array(n), H: new Int32Array(n), L: new Int32Array(n), C: new Int32Array(n), V: new Uint32Array(n) };
+    let at = 0;
+    for (const p of parts) {
+      const f = p.mul * (inv / p.inv) / mul;
+      S.T.set(p.T, at); S.V.set(p.V, at);
+      for (const k of ['O', 'H', 'L', 'C']) { if (f === 1) S[k].set(p[k], at); else { const s = p[k], d = S[k]; for (let i = 0; i < p.n; i++) d[at + i] = s[i] * f; } }
+      at += p.n;
+    }
+    return S;
+  }
+
+  /* ---------- Zeitzonen ohne Date-Objekte je Kerze ---------- */
+  const DTF = {};
+  function rawOff(tz, t) {
+    const f = DTF[tz] || (DTF[tz] = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }));
+    const p = {}; for (const x of f.formatToParts(new Date(t * 1000))) p[x.type] = +x.value;
+    return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) / 1000 - Math.floor(t / 60) * 60;
+  }
+  function offsetter(tz) {
+    const days = new Map(), hours = new Map();
+    return (t) => {
+      const d = Math.floor(t / 86400); let o = days.get(d);
+      if (o === undefined) { const a = rawOff(tz, d * 86400), b = rawOff(tz, d * 86400 + 86399); o = a === b ? a : null; days.set(d, o); }
+      if (o !== null) return o;
+      const h = Math.floor(t / 3600); let x = hours.get(h); if (x === undefined) { x = rawOff(tz, h * 3600); hours.set(h, x); }
+      return x;
+    };
+  }
+
+  /* Handelsfenster (Ortszeit der Börse, Minuten seit Mitternacht) */
+  const SESS = {
+    ny: { name: 'New York', tz: 'America/New_York', open: 570, close: 960 },
+    ldn: { name: 'London', tz: 'Europe/London', open: 480, close: 990 },
+    xetra: { name: 'Xetra', tz: 'Europe/Berlin', open: 540, close: 1050 }
+  };
+
+  /* ---------- Vorbereitung: Tage, Levels, VWAP ---------- */
+  function prep(S, sessKey, dayCfg) {
+    const { n, T, O, H, L, C, V } = S, W = SESS[sessKey];
+    const same = dayCfg.tz === W.tz, offW = offsetter(W.tz), offD = same ? offW : offsetter(dayCfg.tz), dh = (dayCfg.hour || 0) * 3600;
+    const MD = new Int16Array(n), VW = new Float32Array(n), SD = new Float32Array(n);
+    const sess = [], days = [];
+    let sk = null, s = null, cur = null, sv = 0, sp = 0, sq = 0, ref = 0;
+    for (let i = 0; i < n; i++) {
+      const t = T[i], ow = offW(t), lt = t + ow, md = Math.floor((lt % 86400) / 60), od = same ? ow : offD(t), k = Math.floor((t + od - dh) / 86400);
+      MD[i] = md;
+      if (k !== sk) { sk = k; s = { i0: i, i1: i, h: H[i], l: L[i], c: C[i] }; sess.push(s); sv = sp = sq = 0; ref = C[i]; }
+      s.i1 = i; if (H[i] > s.h) s.h = H[i]; if (L[i] < s.l) s.l = L[i]; s.c = C[i];
+      const tp = (H[i] + L[i] + C[i]) / 3 - ref, v = V[i]; sv += v; sp += tp * v; sq += tp * tp * v;
+      if (sv > 0) { const m = sp / sv; VW[i] = ref + m; SD[i] = Math.sqrt(Math.max(0, sq / sv - m * m)); } else { VW[i] = C[i]; SD[i] = 0; }
+      if (md >= W.open && md < W.close) {
+        const dk = Math.floor(lt / 86400);
+        if (!cur || cur.dk !== dk) { cur = { dk, wd: ((dk + 4) % 7 + 7) % 7, i0: i, i1: i, si: sess.length - 1, cnt: 0 }; days.push(cur); }
+        cur.i1 = i; cur.cnt++;
+      }
+    }
+    /* Tageswerte nur aus der Vergangenheit */
+    const full = (x) => x.i1 - x.i0 >= 299;
+    const need = (W.close - W.open) * 0.6, out = [], cl = [];
+    let last = null;
+    for (const d of days) {
+      if (d.cnt < need || MD[d.i0] > W.open + 5) continue; /* verkürzte Tage/Feiertage auslassen */
+      let q = d.si - 1; while (q >= 0 && !full(sess[q])) q--;
+      const rng = []; for (let j = q; j >= 0 && rng.length < 14; j--) if (full(sess[j])) rng.push(sess[j].h - sess[j].l);
+      d.s0 = sess[d.si].i0; d.pd = q >= 0 ? sess[q] : null;
+      d.adr = rng.length >= 10 ? rng.reduce((a, b) => a + b, 0) / rng.length : 0;
+      d.pc = last ? C[last.i1] : null; d.gapDays = last ? d.dk - last.dk : 99;
+      d.sma = cl.length >= 20 ? cl.slice(-20).reduce((a, b) => a + b, 0) / 20 : null;
+      let onh = -Infinity, onl = Infinity; for (let i = d.s0; i < d.i0; i++) { if (H[i] > onh) onh = H[i]; if (L[i] < onl) onl = L[i]; }
+      d.onh = d.i0 - d.s0 >= 30 ? onh : null; d.onl = d.i0 - d.s0 >= 30 ? onl : null;
+      cl.push(C[d.i1]); last = d;
+      if (d.pd && d.adr > 0) out.push(d);
+    }
+    return { S, W, sessKey, MD, VW, SD, days: out, agg: new Map(), ema: new Map() };
+  }
+  /* Kerzen eines Timeframes über die ganze Reihe (Raster in UTC-Minuten; 9:30 und 9:00 liegen bei 1–30 Min. immer auf dem Raster) */
+  function aggOf(P, tf) {
+    if (P.agg.has(tf)) return P.agg.get(tf);
+    const { n, T, O, H, L, C } = P.S, st = tf * 60, m = Math.ceil(n / tf) + 5000;
+    let a = { I0: new Uint32Array(n), I1: new Uint32Array(n), O: new Int32Array(n), H: new Int32Array(n), L: new Int32Array(n), C: new Int32Array(n), of: new Uint32Array(n) }, k = -1, key = -1;
+    for (let i = 0; i < n; i++) {
+      const b = Math.floor(T[i] / st);
+      if (b !== key) { key = b; k++; a.I0[k] = i; a.O[k] = O[i]; a.H[k] = H[i]; a.L[k] = L[i]; }
+      else { if (H[i] > a.H[k]) a.H[k] = H[i]; if (L[i] < a.L[k]) a.L[k] = L[i]; }
+      a.C[k] = C[i]; a.I1[k] = i; a.of[i] = k;
+    }
+    const cnt = k + 1; void m;
+    a = { n: cnt, tf, I0: a.I0.slice(0, cnt), I1: a.I1.slice(0, cnt), O: a.O.slice(0, cnt), H: a.H.slice(0, cnt), L: a.L.slice(0, cnt), C: a.C.slice(0, cnt), of: a.of };
+    const atr = new Float32Array(cnt); let v = a.H[0] - a.L[0]; atr[0] = v;
+    for (let j = 1; j < cnt; j++) { const tr = Math.max(a.H[j] - a.L[j], Math.abs(a.H[j] - a.C[j - 1]), Math.abs(a.L[j] - a.C[j - 1])); v += (tr - v) / 14; atr[j] = v; }
+    a.atr = atr;
+    if (P.agg.size >= 3) { const f = P.agg.keys().next().value; P.agg.delete(f); for (const q of [...P.ema.keys()]) if (q.startsWith(f + '|')) P.ema.delete(q); }
+    P.agg.set(tf, a); return a;
+  }
+  function emaOf(P, tf, per) {
+    const key = tf + '|' + per; if (P.ema.has(key)) return P.ema.get(key);
+    const a = aggOf(P, tf), e = new Float32Array(a.n), f = 2 / (per + 1); let v = a.C[0];
+    for (let j = 0; j < a.n; j++) { v += (a.C[j] - v) * f; e[j] = v; }
+    if (P.ema.size > 40) P.ema.clear();
+    P.ema.set(key, e); return e;
+  }
+
+  const DEF = {
+    sig: 'orb', tf: 5, dir: 'both', from: 0, to: 150, exit: 385, maxT: 1,
+    orN: 15, lvl: 'both', wickOnly: true, sigma: 2, emaF: 9, emaS: 21, fvgMin: 2, fvgAge: 24, gapMin: 0.15, gapMax: 0.8, gapDir: 'fade', timeDir: 'with',
+    entry: 'market', retr: 50, ttl: 30,
+    stop: 'struct', stopAtr: 1.5, stopAdr: 15, swingN: 5, minStop: 3, maxStop: 80,
+    tgt: 'r', rr: 2, be: 0,
+    wd: [1, 1, 1, 1, 1], vwap: 'off', trend: 'off', news: 'all', sweep: 0, disc: false, adrMax: 0,
+    cost: 1, y0: 0, y1: 0
+  };
+
+  /* Ein Trade Minute für Minute. Liefert [Ergebnis in R brutto, Ausstiegs-Index, Ausstiegskurs, Grund, MAE in R, MFE in R] */
+  const SIM = { r: 0, i: 0, px: 0, why: 0, mae: 0, mfe: 0 };
+  function sim(S, i, dir, ent, stop, tgt, iEnd, be) {
+    const { O, H, L, C } = S, risk = Math.abs(ent - stop); let st = stop, moved = false, best = 0, worst = 0;
+    for (let j = i; j <= iEnd; j++) {
+      const hi = H[j], lo = L[j], op = O[j];
+      const adv = dir > 0 ? lo : hi, fav = dir > 0 ? hi : lo;
+      if (dir > 0 ? adv <= st : adv >= st) {
+        const px = j > i && (dir > 0 ? op < st : op > st) ? op : st; /* Lücke über den Stop: schlechterer Kurs */
+        worst = Math.min(worst, dir * (px - ent));
+        SIM.r = dir * (px - ent) / risk; SIM.i = j; SIM.px = px; SIM.why = moved ? 3 : 1; SIM.mae = worst / risk; SIM.mfe = best / risk; return SIM;
+      }
+      if (dir * (adv - ent) < worst) worst = dir * (adv - ent);
+      if (dir * (fav - ent) > best) best = dir * (fav - ent);
+      if (tgt !== null && (dir > 0 ? fav >= tgt : fav <= tgt)) { SIM.r = dir * (tgt - ent) / risk; SIM.i = j; SIM.px = tgt; SIM.why = 2; SIM.mae = worst / risk; SIM.mfe = dir * (tgt - ent) / risk; return SIM; }
+      if (be > 0 && !moved && best >= be * risk) { moved = true; st = ent; } /* gilt ab der nächsten Minute */
+    }
+    SIM.r = dir * (C[iEnd] - ent) / risk; SIM.i = iEnd; SIM.px = C[iEnd]; SIM.why = 4; SIM.mae = worst / risk; SIM.mfe = best / risk; return SIM;
+  }
+
+  /* ---------- Testlauf ---------- */
+  function run(P, cfgIn, opt) {
+    const c = Object.assign({}, DEF, cfgIn), S = P.S, { T, O, H, L, C } = S, unit = S.mul / S.inv, open = P.W.open, len = P.W.close - open;
+    opt = opt || {};
+    const A = aggOf(P, c.tf), eF = c.sig === 'ema' ? emaOf(P, c.tf, c.emaF) : null, eS = c.sig === 'ema' ? emaOf(P, c.tf, c.emaS) : null;
+    const cost = c.cost / unit, exitMin = Math.min(len - 1, c.exit), news = opt.news || null, out = [];
+    const y0 = c.y0 ? Date.UTC(c.y0, 0, 1) / 86400000 : -Infinity, y1 = c.y1 ? Date.UTC(c.y1, 11, 31) / 86400000 : Infinity;
+    const L4 = new Float64Array(4), up4 = [1, 0, 1, 0]; /* PDH, PDL, ONH, ONL */
+    let used = 0;
+    for (const d of P.days) {
+      if (d.dk < y0 || d.dk > y1) continue;
+      if (d.wd < 1 || d.wd > 5 || !c.wd[d.wd - 1]) continue;
+      if (c.news !== 'all' && news) { const is = news.has(d.dk); if (c.news === 'only' ? !is : is) continue; }
+      used++;
+      /* letzter Index mit Minute ≤ Ausstiegszeit */
+      let iEnd = d.i1; while (iEnd > d.i0 && P.MD[iEnd] - open > exitMin) iEnd--;
+      const adr = d.adr, minR = adr * c.minStop / 100, maxR = adr * c.maxStop / 100, buf = Math.max(1, adr * 0.002);
+      L4[0] = d.pd.h; L4[1] = d.pd.l; L4[2] = d.onh === null ? NaN : d.onh; L4[3] = d.onl === null ? NaN : d.onl;
+      const usePd = c.lvl !== 'on', useOn = c.lvl !== 'pd';
+      /* schon vor der Eröffnung genommene Vortages-Levels sind verbraucht */
+      const st4 = [0, 0, 0, 0], ex4 = [0, 0, 0, 0], since = [0, 0, 0, 0];
+      if (d.onh !== null) { if (d.onh > L4[0]) st4[0] = 9; if (d.onl < L4[1]) st4[1] = 9; }
+      let swLo = -1e9, swHi = -1e9; /* Minute des letzten Sweeps unten/oben (Filter) */
+      const fl = [st4[0], st4[1], 0, 0];
+      let orH = -Infinity, orL = Infinity, dayH = d.onh === null ? H[d.i0] : Math.max(d.onh, H[d.i0]), dayL = d.onl === null ? L[d.i0] : Math.min(d.onl, L[d.i0]);
+      const gaps = []; let nT = 0, busy = -1, pend = null;
+      const k0 = A.of[d.i0];
+
+      const enter = (i, dir, ref, sigI) => {
+        /* i = Index der Einstiegsminute, ref = Struktur-Stop */
+        if (i > iEnd - 1) return false;
+        const ent = O[i]; return place(i, dir, ent, ref, sigI, true);
+      };
+      const place = (i, dir, ent, ref, sigI, mkt) => {
+        let dist;
+        if (c.stop === 'atr') dist = c.stopAtr * A.atr[A.of[sigI]];
+        else if (c.stop === 'adr') dist = adr * c.stopAdr / 100;
+        else {
+          let r0 = ref;
+          if (c.stop === 'swing') { const k = A.of[sigI]; r0 = dir > 0 ? Infinity : -Infinity; for (let q = Math.max(0, k - c.swingN + 1); q <= k; q++) r0 = dir > 0 ? Math.min(r0, A.L[q]) : Math.max(r0, A.H[q]); }
+          dist = dir * (ent - r0) + buf;
+        }
+        if (!(dist > 0)) return false; /* Kurs ist schon hinter dem Stop */
+        if (dist < minR) dist = minR;
+        if (dist > maxR) return false;
+        dist = Math.max(1, Math.round(dist));
+        const stop = ent - dir * dist; let tgt = null;
+        if (c.tgt === 'r') tgt = ent + dir * Math.round(dist * c.rr);
+        else if (c.tgt === 'vwap') { const v = Math.round(P.VW[sigI]); if (dir * (v - ent) < dist * 0.3) return false; tgt = v; }
+        else if (c.tgt === 'pc') { if (d.pc === null || dir * (d.pc - ent) < dist * 0.2) return false; tgt = d.pc; }
+        else if (c.tgt === 'liq') {
+          /* nächste Liquidität in Richtung des Trades, mindestens 0,5R entfernt */
+          let b = null; for (const x of [L4[0], L4[1], L4[2], L4[3], dayH, dayL]) if (x === x && dir * (x - ent) >= dist * 0.5 && (b === null || dir * (x - b) < 0)) b = x;
+          tgt = b === null ? ent + dir * Math.round(dist * c.rr) : b;
+        }
+        const x = sim(S, i, dir, ent, stop, tgt, iEnd, c.be);
+        const t = { i, x: x.i, dir, ent, stop, tgt, px: x.px, why: x.why, r: x.r - cost / dist, mae: x.mae, mfe: x.mfe, dist, m: P.MD[i] - open, wd: d.wd, dk: d.dk, opp: 0, sig: sigI };
+        if (opt.base) { const y = sim(S, i, -dir, ent, ent + dir * dist, tgt === null ? null : 2 * ent - tgt, iEnd, c.be); t.opp = y.r - cost / dist; }
+        void mkt; out.push(t); nT++; busy = t.x; return true;
+      };
+      const filters = (dir, i) => {
+        if (c.dir === 'long' && dir < 0 || c.dir === 'short' && dir > 0) return false;
+        const px = C[i];
+        if (c.vwap !== 'off') { const on = dir * (px - P.VW[i]) > 0; if (c.vwap === 'with' ? !on : on) return false; }
+        if (c.trend !== 'off') { if (d.sma === null) return false; const on = dir * (d.pd.c - d.sma) > 0; if (c.trend === 'with' ? !on : on) return false; }
+        if (c.sweep > 0) { const m = P.MD[i] - open; if (m - (dir > 0 ? swLo : swHi) > c.sweep) return false; }
+        if (c.disc) { const mid = (dayH + dayL) / 2; if (dir * (mid - px) < 0) return false; }
+        if (c.adrMax > 0 && dayH - dayL > adr * c.adrMax / 100) return false;
+        return true;
+      };
+
+      if (c.sig === 'gap') {
+        const g = d.pc === null || d.gapDays > 4 ? 0 : O[d.i0] - d.pc, pct = d.pc ? Math.abs(g) / d.pc * 100 : 0;
+        if (g !== 0 && pct >= c.gapMin && pct <= c.gapMax) { const dir = (c.gapDir === 'fade' ? -1 : 1) * Math.sign(g); if (filters(dir, d.i0)) enter(d.i0 + 1, dir, O[d.i0] - dir * Math.abs(g), d.i0); }
+        continue;
+      }
+      for (let k = k0; k < A.n; k++) {
+        const i0 = A.I0[k], i1 = A.I1[k]; if (i0 > iEnd || i0 > d.i1) break;
+        const m0 = P.MD[i0] - open, m1 = P.MD[i1] - open, h = A.H[k], l = A.L[k], cl = A.C[k], pcl = k > 0 ? A.C[k - 1] : cl;
+        let sd = 0, ref = 0;
+        /* 1. wartende Limit-Order (Rücklauf) in dieser Kerze? Minute für Minute, erst ab der Minute nach dem Signal */
+        if (pend) {
+          for (let j = Math.max(i0, pend.from); j <= i1 && pend; j++) {
+            const mj = P.MD[j] - open;
+            if (mj > pend.till || j > iEnd - 1) { pend = null; break; }
+            if (pend.dir > 0 ? L[j] < pend.px : H[j] > pend.px) { /* erst wenn der Kurs durch das Limit läuft */
+              const px = pend.dir > 0 ? Math.min(pend.px, O[j]) : Math.max(pend.px, O[j]), q = pend; pend = null;
+              place(j, q.dir, px, q.ref, q.sigI, false);
+            }
+          }
+        }
+        /* 2. Zustände fortschreiben (mit der fertigen Kerze) */
+        for (let q = 0; q < 4; q++) {
+          const lv = L4[q]; if (lv !== lv) continue;
+          const isUp = up4[q];
+          if (fl[q] === 0 && (isUp ? h > lv : l < lv)) { fl[q] = 1; if (isUp) swHi = m1; else swLo = m1; }
+        }
+        const inOr = m0 < c.orN;
+        if (c.sig === 'orb' && inOr) { if (h > orH) orH = h; if (l < orL) orL = l; }
+        const live = m1 >= c.from && m1 <= c.to && nT < c.maxT && i1 > busy && !pend;
+
+        /* 3. Auslöser */
+        if (c.sig === 'orb') {
+          if (!inOr && orH > orL) { if (cl > orH && (pcl <= orH || m0 - c.tf < c.orN)) { sd = 1; ref = orL; } else if (cl < orL && (pcl >= orL || m0 - c.tf < c.orN)) { sd = -1; ref = orH; } if (sd && c.stop === 'mid') ref = (orH + orL) / 2; }
+        } else if (c.sig === 'brk') {
+          for (let q = 0; q < 4 && !sd; q++) {
+            const lv = L4[q]; if (lv !== lv || (q < 2 ? !usePd : !useOn) || st4[q]) continue;
+            if (up4[q] ? cl > lv : cl < lv) { st4[q] = 1; sd = up4[q] ? 1 : -1; ref = up4[q] ? Math.min(l, A.L[Math.max(0, k - 1)]) : Math.max(h, A.H[Math.max(0, k - 1)]); }
+          }
+        } else if (c.sig === 'swp') {
+          for (let q = 0; q < 4; q++) {
+            const lv = L4[q]; if (lv !== lv || (q < 2 ? !usePd : !useOn) || st4[q] > 1) continue;
+            const isUp = up4[q];
+            if (st4[q] === 0 && (isUp ? h > lv : l < lv)) { st4[q] = 1; ex4[q] = isUp ? h : l; since[q] = k; }
+            if (st4[q] === 1) {
+              ex4[q] = isUp ? Math.max(ex4[q], h) : Math.min(ex4[q], l);
+              const back = isUp ? cl < lv : cl > lv;
+              if (back) { st4[q] = 2; if (!sd) { sd = isUp ? -1 : 1; ref = ex4[q]; } }
+              else if (c.wickOnly || k - since[q] >= 6) st4[q] = 3; /* Schlusskurs jenseits: kein Sweep, sondern Ausbruch */
+            }
+          }
+        } else if (c.sig === 'vwx' || c.sig === 'vwf') {
+          if (k > k0) {
+            const v1 = P.VW[i1], v0 = P.VW[A.I1[k - 1]];
+            if (c.sig === 'vwx') { if (pcl <= v0 && cl > v1) sd = 1; else if (pcl >= v0 && cl < v1) sd = -1; }
+            else { const s1 = P.SD[i1] * c.sigma, s0 = P.SD[A.I1[k - 1]] * c.sigma; if (pcl < v0 - s0 && cl >= v1 - s1) sd = 1; else if (pcl > v0 + s0 && cl <= v1 + s1) sd = -1; }
+            ref = sd > 0 ? Math.min(l, A.L[k - 1]) : Math.max(h, A.H[k - 1]);
+          }
+        } else if (c.sig === 'ema') {
+          if (k > 0) { if (eF[k - 1] <= eS[k - 1] && eF[k] > eS[k]) sd = 1; else if (eF[k - 1] >= eS[k - 1] && eF[k] < eS[k]) sd = -1; ref = sd > 0 ? Math.min(l, A.L[k - 1]) : Math.max(h, A.H[k - 1]); }
+        } else if (c.sig === 'fvg' || c.sig === 'ifvg') {
+          for (let q = gaps.length - 1; q >= 0; q--) {
+            const g = gaps[q]; if (k - g.k > c.fvgAge) { gaps.splice(q, 1); continue; }
+            if (c.sig === 'ifvg') {
+              if (g.d < 0 ? cl > g.top : cl < g.bot) { gaps.splice(q, 1); if (!sd) { sd = -g.d; ref = 0; for (let z = Math.max(0, k - c.swingN + 1), f = 1; z <= k; z++, f = 0) ref = f ? (sd > 0 ? A.L[z] : A.H[z]) : sd > 0 ? Math.min(ref, A.L[z]) : Math.max(ref, A.H[z]); } }
+            } else {
+              const thru = g.d > 0 ? cl < g.bot : cl > g.top; if (thru) { gaps.splice(q, 1); continue; }
+              const touch = g.d > 0 ? l <= g.top && cl > g.top : h >= g.bot && cl < g.bot;
+              if (touch) { gaps.splice(q, 1); if (!sd) { sd = g.d; ref = sd > 0 ? Math.min(l, g.bot) : Math.max(h, g.top); } }
+            }
+          }
+          if (k >= 2 && A.I0[k - 2] >= d.s0) {
+            const mn = adr * c.fvgMin / 100;
+            if (l - A.H[k - 2] >= mn && l > A.H[k - 2]) gaps.push({ d: 1, k, bot: A.H[k - 2], top: l });
+            else if (A.L[k - 2] - h >= mn && A.L[k - 2] > h) gaps.push({ d: -1, k, bot: h, top: A.L[k - 2] });
+          }
+        } else if (c.sig === 'time') {
+          if (m1 >= c.from && nT === 0 && !pend) { const mv = Math.sign(cl - O[d.i0]); sd = c.timeDir === 'long' ? 1 : c.timeDir === 'short' ? -1 : c.timeDir === 'with' ? mv : -mv; ref = 0; let hh = -Infinity, ll = Infinity; for (let z = k0; z <= k; z++) { hh = Math.max(hh, A.H[z]); ll = Math.min(ll, A.L[z]); } ref = sd > 0 ? ll : hh; }
+        }
+        if (h > dayH) dayH = h; if (l < dayL) dayL = l;
+
+        /* 4. Filter und Einstieg zur nächsten Minute */
+        if (sd && live && filters(sd, i1)) {
+          if (c.entry === 'limit') {
+            const back = Math.abs(cl - ref) * c.retr / 100;
+            if (back >= 1) pend = { dir: sd, px: Math.round(cl - sd * back), ref, sigI: i1, from: i1 + 1, till: m1 + c.ttl };
+          } else enter(i1 + 1, sd, ref, i1);
+        }
+        if (nT >= c.maxT) break;
+      }
+    }
+    return { trades: out, days: used, cfg: c, unit };
+  }
+
+  /* ---------- Auswertung ---------- */
+  function basic(rs) {
+    const n = rs.length; if (!n) return { n: 0, sum: 0, avg: 0, wr: 0, pf: null, dd: 0, streak: 0, sd: 0, t: 0, lo: 0, hi: 0, aw: 0, al: 0 };
+    let sum = 0, w = 0, gp = 0, gl = 0, eq = 0, pk = 0, dd = 0, st = 0, ms = 0, sq = 0;
+    for (const r of rs) { sum += r; sq += r * r; if (r > 0) { w++; gp += r; st = 0; } else { gl -= r; st++; if (st > ms) ms = st; } eq += r; if (eq > pk) pk = eq; if (pk - eq > dd) dd = pk - eq; }
+    const avg = sum / n, sd = n > 1 ? Math.sqrt(Math.max(0, (sq - n * avg * avg) / (n - 1))) : 0, se = sd / Math.sqrt(n);
+    return { n, sum, avg, wr: w / n * 100, pf: gl > 0 ? gp / gl : null, dd, streak: ms, sd, t: se > 0 ? avg / se : 0, lo: avg - 1.96 * se, hi: avg + 1.96 * se, aw: w ? gp / w : 0, al: n - w ? gl / (n - w) : 0 };
+  }
+  function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  const quant = (a, q) => a[Math.min(a.length - 1, Math.max(0, Math.round(q * (a.length - 1))))];
+  /* Reihenfolge der Trades 1000-mal mischen → welcher Rückschlag ist normal? */
+  function mcDD(rs, N) {
+    const n = rs.length; if (n < 10) return null; const R = rng(7), a = Float64Array.from(rs), dds = [];
+    for (let k = 0; k < (N || 1000); k++) { for (let i = n - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } let eq = 0, pk = 0, dd = 0; for (let i = 0; i < n; i++) { eq += a[i]; if (eq > pk) pk = eq; if (pk - eq > dd) dd = pk - eq; } dds.push(dd); }
+    dds.sort((x, y) => x - y); return { p50: quant(dds, 0.5), p95: quant(dds, 0.95) };
+  }
+  /* Gleiche Einstiege, gleiche Stops – aber die Richtung wird gewürfelt. Wie oft ist Würfeln besser? */
+  function vsRandom(tr, N) {
+    const n = tr.length; if (n < 10) return null; const R = rng(11), sum = tr.reduce((s, t) => s + t.r, 0), all = []; let below = 0; N = N || 1000;
+    for (let k = 0; k < N; k++) { let s = 0; for (let i = 0; i < n; i++) s += R() < 0.5 ? tr[i].r : tr[i].opp; all.push(s); if (s < sum) below++; }
+    all.sort((x, y) => x - y); return { better: below / N * 100, p5: quant(all, 0.05), p50: quant(all, 0.5), p95: quant(all, 0.95) };
+  }
+  const isoOf = (dk) => new Date(dk * 86400000).toISOString().slice(0, 10);
+  function report(P, res, split) {
+    const tr = res.trades, sp = Date.parse(split + 'T00:00:00Z') / 86400000, rs = tr.map((t) => t.r), u = res.unit, T = P.S.T;
+    const grp = (f) => { const m = new Map(); for (const t of tr) { const k = f(t); if (!m.has(k)) m.set(k, []); m.get(k).push(t.r); } return [...m.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([k, v]) => { const b = basic(v); return { k, n: b.n, avg: b.avg, sum: b.sum, wr: b.wr }; }); };
+    const A = tr.filter((t) => t.dk < sp).map((t) => t.r), B = tr.filter((t) => t.dk >= sp).map((t) => t.r);
+    const why = [0, 0, 0, 0, 0]; for (const t of tr) why[t.why]++;
+    const dists = tr.map((t) => t.dist * u).sort((a, b) => a - b);
+    return {
+      all: basic(rs), is: basic(A), oos: basic(B), days: res.days, split,
+      mc: mcDD(rs), rnd: vsRandom(tr),
+      year: grp((t) => isoOf(t.dk).slice(0, 4)), month: grp((t) => isoOf(t.dk).slice(0, 7)), wd: grp((t) => t.wd), half: grp((t) => Math.floor(t.m / 30) * 30), dir: grp((t) => (t.dir > 0 ? 'Long' : 'Short')),
+      why, stopMed: dists.length ? quant(dists, 0.5) : null, costR: dists.length ? res.cfg.cost / quant(dists, 0.5) : null,
+      /* MAE der Gewinner: wie weit liefen Gewinner vorher gegen dich (Anteil der Gewinner mit MAE besser als −x R) */
+      maeWin: (() => { const w = tr.filter((t) => t.r > 0).map((t) => -t.mae).sort((a, b) => a - b); return w.length ? [quant(w, 0.5), quant(w, 0.8), quant(w, 0.95)] : null; })(),
+      mfeLoss: (() => { const l = tr.filter((t) => t.r <= 0); return l.length ? l.filter((t) => t.mfe >= 1).length / l.length * 100 : null; })(),
+      trades: tr.map((t) => ({ t: T[t.i], x: T[t.x], st: T[t.sig], dir: t.dir, ent: t.ent * u, stop: t.stop * u, tgt: t.tgt === null ? null : t.tgt * u, px: t.px * u, why: t.why, r: t.r, mae: t.mae, mfe: t.mfe, d: isoOf(t.dk) }))
+    };
+  }
+  /* Raster über zwei Einstellungen; IS und OOS getrennt */
+  function sweep(P, cfg, px, xs, py, ys, split, opt, onProg) {
+    const sp = Date.parse(split + 'T00:00:00Z') / 86400000, g = []; let done = 0;
+    for (const y of ys) { const row = []; for (const x of xs) {
+      const c = Object.assign({}, cfg, { [px]: x }); if (py) c[py] = y;
+      const tr = run(P, c, { news: opt && opt.news }).trades, a = basic(tr.filter((t) => t.dk < sp).map((t) => t.r)), b = basic(tr.filter((t) => t.dk >= sp).map((t) => t.r));
+      row.push({ x, y, is: { n: a.n, avg: a.avg, pf: a.pf }, oos: { n: b.n, avg: b.avg, pf: b.pf } });
+      if (onProg) onProg(++done / (xs.length * ys.length));
+    } g.push(row); }
+    return g;
+  }
+  return { decode, concat, prep, run, report, sweep, basic, mcDD, vsRandom, SESS, DEF, offsetter, isoOf };
+}
+const LabCore = labFactory();
+if (typeof module !== 'undefined') module.exports = { LabCore, labFactory };
+
+/* Trade-Rat – Rechenkern (Dez 2026). Reine Rechnung, keine Meinung: rechnet Hunderte Varianten (Richtung × Einstieg × Stop × Ziel × Haltedauer)
+   für jeden Tag der Historie durch und schaut, was an den Tagen funktioniert hat, die dem heutigen am ähnlichsten waren.
+   Schutz vor Selbstbetrug: Auswahl nur auf den älteren ähnlichen Tagen, Gegenprobe auf den neueren, dazu ein Zufalls-Test
+   (wie gut wäre die beste Variante auf zufällig gezogenen Tagen gewesen?). Merkmale eines Tages nutzen nur Kurse bis zu dessen Schluss. */
+'use strict';
+function ratFactory() {
+  const ENT = [['mkt', 0], ['pull', 0.25], ['pull', 0.5], ['pull', 1], ['brk', 0.25], ['brk', 0.5]];
+  const STP = [0.5, 0.75, 1, 1.5, 2, 3], TGT = [0.75, 1, 1.5, 2, 3], HOLD = [0.5, 1];
+  const mean = (a) => a.reduce((s, x) => s + x, 0) / (a.length || 1);
+  const rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+  const quant = (s, q) => { if (!s.length) return null; const p = q * (s.length - 1), i = Math.floor(p), f = p - i; return s[i] + (s[Math.min(s.length - 1, i + 1)] - s[i]) * f; };
+
+  /* Aus 1-Minuten-Kerzen: Handelstage und 15-Minuten-Kerzen. S = { n,T,O,H,L,C,inv,mul }, off(t) = Zeitzonen-Versatz, hour = Tagesbeginn */
+  function fromMinutes(S, off, hour) {
+    const u = S.mul / S.inv, D = [], b = { h: [], l: [], c: [], o: [] }; let k0 = null, d = null, q0 = null;
+    for (let i = 0; i < S.n; i++) {
+      const t = S.T[i], k = Math.floor((t + off(t) - hour * 3600) / 86400), q = Math.floor(t / 900);
+      if (k !== k0) { k0 = k; d = { t, k, o: S.O[i] * u, h: S.H[i] * u, l: S.L[i] * u, c: S.C[i] * u, b0: b.c.length, b1: 0, n: 0 }; D.push(d); q0 = null; }
+      const h = S.H[i] * u, l = S.L[i] * u, c = S.C[i] * u;
+      if (q !== q0) { q0 = q; b.o.push(S.O[i] * u); b.h.push(h); b.l.push(l); b.c.push(c); }
+      else { const z = b.c.length - 1; if (h > b.h[z]) b.h[z] = h; if (l < b.l[z]) b.l[z] = l; b.c[z] = c; }
+      if (h > d.h) d.h = h; if (l < d.l) d.l = l; d.c = c; d.n++; d.b1 = b.c.length - 1; d.t1 = t;
+    }
+    /* Rumpftage (Sonntagabend, Feiertage) nicht als eigener Handelstag: an den Vortag anhängen */
+    const R = []; for (const x of D) { const p = R[R.length - 1]; if (x.n < 240 && p) { p.h = Math.max(p.h, x.h); p.l = Math.min(p.l, x.l); p.c = x.c; p.b1 = x.b1; p.t1 = x.t1; p.n += x.n; } else R.push(x); }
+    return { D: R, B: { o: Float64Array.from(b.o), h: Float64Array.from(b.h), l: Float64Array.from(b.l), c: Float64Array.from(b.c) }, res: '15 Minuten' };
+  }
+  /* Aus Tageskerzen [t,o,h,l,c]: jeder Tag ist genau eine Kerze */
+  function fromDaily(rows) {
+    const D = rows.map((r, i) => ({ t: r[0], t1: r[0], k: i, o: r[1], h: r[2], l: r[3], c: r[4], b0: i, b1: i, n: 1 }));
+    return { D, B: { o: Float64Array.from(rows, (r) => r[1]), h: Float64Array.from(rows, (r) => r[2]), l: Float64Array.from(rows, (r) => r[3]), c: Float64Array.from(rows, (r) => r[4]) }, res: 'Tageskerzen' };
+  }
+
+  function features(D) {
+    const n = D.length, c = D.map((d) => d.c), sma = (i, p) => { if (i < p - 1) return NaN; let s = 0; for (let j = i - p + 1; j <= i; j++) s += c[j]; return s / p; };
+    const atr = new Array(n).fill(NaN); let a = 0;
+    for (let i = 0; i < n; i++) { const tr = i ? Math.max(D[i].h - D[i].l, Math.abs(D[i].h - c[i - 1]), Math.abs(D[i].l - c[i - 1])) : D[i].h - D[i].l; if (i < 14) { a += tr; if (i === 13) { a /= 14; atr[i] = a; } } else { a = (a * 13 + tr) / 14; atr[i] = a; } }
+    const rsi = new Array(n).fill(NaN); let g = 0, l = 0;
+    for (let i = 1; i < n; i++) { const d = c[i] - c[i - 1], u = Math.max(d, 0), w = Math.max(-d, 0); if (i <= 14) { g += u / 14; l += w / 14; if (i === 14) rsi[i] = l ? 100 - 100 / (1 + g / l) : 100; } else { g = (g * 13 + u) / 14; l = (l * 13 + w) / 14; rsi[i] = l ? 100 - 100 / (1 + g / l) : 100; } }
+    const F = [];
+    for (let i = 0; i < n; i++) {
+      if (i < 60) { F.push(null); continue; }
+      let hh = -Infinity, ll = Infinity; for (let j = i - 19; j <= i; j++) { hh = Math.max(hh, D[j].h); ll = Math.min(ll, D[j].l); }
+      const s20 = sma(i, 20), s50 = sma(i, 50), A = atr[i]; let below = 0, cnt = 0; for (let j = Math.max(14, i - 250); j < i; j++) { cnt++; if (atr[j] / c[j] < A / c[i]) below++; }
+      F.push({ s20, s50, s200: sma(i, 200), atr: A, rsi: rsi[i], hh, ll, vol: cnt ? below / cnt : 0.5,
+        v: [(c[i] - s20) / A, (s20 - s50) / A, (c[i] - c[i - 5]) / A, (rsi[i] - 50) / 15, hh > ll ? (c[i] - ll) / (hh - ll) * 2 - 1 : 0, (cnt ? below / cnt : 0.5) * 2 - 1, (c[i] - c[i - 1]) / A] });
+    }
+    return F;
+  }
+  const WGT = [1, 1, 1, 0.8, 1, 0.9, 0.6];
+
+  function variants(H, dir) {
+    const V = [], holds = [...new Set(HOLD.map((x) => Math.max(1, Math.round(H * x))))];
+    for (const d of [1, -1]) { if (dir && d !== dir) continue; for (const e of ENT) for (const s of STP) for (const t of TGT) for (const h of holds) V.push({ d, e: e[0], ex: e[1], s, rr: t, h }); }
+    return V;
+  }
+  let WHY = 0; /* letzter Ausstieg: 1 Stop, 2 Ziel, 3 Zeit */
+  /* Ergebnis einer Variante ab Tag i (Signal = Schluss Tag i). NaN = Einstieg nicht ausgelöst. */
+  function outcome(D, B, i, atr, v, cost) {
+    const c = D[i].c, d = v.d, b0 = D[i].b1 + 1, endDay = Math.min(D.length - 1, i + v.h), bE = D[endDay].b1;
+    let ent = c, j = b0;
+    if (v.e === 'mkt') { ent = B.o[b0]; }
+    else {
+      const px = v.e === 'pull' ? c - d * v.ex * atr : c + d * v.ex * atr, last = D[Math.min(D.length - 1, i + Math.max(1, Math.ceil(v.h / 2)))].b1; let ok = false;
+      for (; j <= last; j++) {
+        if (v.e === 'pull' ? (d > 0 ? B.l[j] < px : B.h[j] > px) : (d > 0 ? B.h[j] >= px : B.l[j] <= px)) {
+          /* Kurslücke: Rücklauf-Order wird besser, Ausbruch-Order schlechter gefüllt */
+          ent = v.e === 'pull' ? (d > 0 ? Math.min(px, B.o[j]) : Math.max(px, B.o[j])) : (d > 0 ? Math.max(px, B.o[j]) : Math.min(px, B.o[j])); ok = true; break;
+        }
+      }
+      if (!ok) return NaN;
+    }
+    const risk = v.s * atr, st = ent - d * risk, tg = ent + d * risk * v.rr, k = cost / risk;
+    for (let q = j; q <= bE; q++) {
+      const lo = B.l[q], hi = B.h[q];
+      if (d > 0 ? lo <= st : hi >= st) { const x = q > j && (d > 0 ? B.o[q] < st : B.o[q] > st) ? B.o[q] : st; WHY = 1; return d * (x - ent) / risk - k; }
+      /* In der Einstiegskerze zählt das Ziel bei Limit-/Stop-Einstiegen nicht: die Reihenfolge ist unbekannt */
+      if ((q > j || v.e === 'mkt') && (d > 0 ? hi >= tg : lo <= tg)) { WHY = 2; return v.rr - k; }
+    }
+    WHY = 3; return d * (B.c[bE] - ent) / risk - k;
+  }
+
+  function stat(row, idx) { let n = 0, w = 0, s = 0, q = 0, m = 0; for (const i of idx) { const r = row[i]; m++; if (r !== r) continue; n++; s += r; q += r * r; if (r > 0) w++; } const a = n ? s / n : 0, sd = n > 1 ? Math.sqrt(Math.max(0, (q - n * a * a) / (n - 1))) : 0; return { n, wr: n ? w / n : 0, avg: a, se: n > 1 ? sd / Math.sqrt(n) : 9, fill: m ? n / m : 0 }; }
+
+  function run(src, o, onProg) {
+    const { D, B } = src, H = o.H, N = D.length, F = features(D), costPct = o.costPct == null ? 0.0002 : o.costPct;
+    const now = N - 1, f0 = F[now]; if (!f0) throw new Error('Zu wenig Historie für diesen Markt.');
+    /* auswertbare Tage: Ergebnis muss vollständig in der Vergangenheit liegen */
+    const pool = []; for (let i = 60; i < N - H - 1; i++) if (F[i] && F[i].atr > 0) pool.push(i);
+    if (pool.length < 120) throw new Error('Zu wenig Historie (mindestens 180 Handelstage).');
+    const V = variants(H, o.dir || 0), M = V.map(() => new Float32Array(N).fill(NaN));
+    for (let v = 0; v < V.length; v++) { const row = M[v]; for (const i of pool) row[i] = outcome(D, B, i, F[i].atr, V[v], D[i].c * costPct); if (onProg && v % 24 === 0) onProg(v / V.length); }
+
+    /* Zwillings-Tage: ähnlichste Tage, mit Mindestabstand, damit nicht dieselbe Bewegung mehrfach zählt */
+    const gap = Math.max(1, Math.round(H / 2)), K = Math.max(40, Math.min(140, Math.round(pool.length * 0.12)));
+    const dist = pool.map((i) => { let s = 0; for (let k = 0; k < WGT.length; k++) { const x = F[i].v[k] - f0.v[k]; s += WGT[k] * x * x; } return [s, i]; }).sort((a, b) => a[0] - b[0]);
+    const pick = (order, k) => { const T = new Uint8Array(N), out = []; for (const i of order) { let ok = true; for (let q = Math.max(0, i - gap + 1); q < Math.min(N, i + gap); q++) if (T[q]) { ok = false; break; } if (ok) { T[i] = 1; out.push(i); if (out.length >= k) break; } } return out; };
+    const near = pick(dist.map((x) => x[1]), K).sort((a, b) => a - b), cut = Math.floor(near.length * 0.65), A = near.slice(0, cut), Z = near.slice(cut);
+
+    /* Bewertung: Ø R auf den ähnlichen Tagen, zur Mitte aller Tage hin gedämpft, minus eine Unsicherheit */
+    const m0 = 40, base = M.map((r) => stat(r, pool));
+    const score = (s, b) => { if (s.n < 12) return -9; const w = s.n / (s.n + m0); return s.avg * w + b.avg * (1 - w) - 0.7 * s.se; };
+    const best = (idx) => { let bi = -1, bs = -Infinity; for (let v = 0; v < V.length; v++) { const s = score(stat(M[v], idx), base[v]); if (s > bs) { bs = s; bi = v; } } return [bi, bs]; };
+    const list = V.map((v, i) => { const a = stat(M[i], A), z = stat(M[i], Z), all = stat(M[i], near), b = base[i], w = all.n / (all.n + m0); return { ...v, i, a, z, all, b, sc: score(a, b), p: all.wr * w + b.wr * (1 - w), ev: all.avg * w + b.avg * (1 - w) }; });
+    const top = list.slice().sort((x, y) => y.sc - x.sc);
+    const pickBest = top[0], safe = list.filter((x) => x.rr >= 0.75 && x.a.n >= 12 && x.a.avg > 0).sort((x, y) => (y.a.wr - y.a.se * 0.2) - (x.a.wr - x.a.se * 0.2))[0] || null;
+    if (onProg) onProg(0.92);
+
+    /* Zufalls-Test: gleich viele zufällige Tage ziehen, dort die beste Variante suchen */
+    const R = rng(20261225), rounds = 120; let better = 0;
+    for (let k = 0; k < rounds; k++) { const sh = pool.slice(); for (let i = sh.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); const x = sh[i]; sh[i] = sh[j]; sh[j] = x; } if (best(pick(sh, cut))[1] >= pickBest.sc) better++; if (onProg && k % 20 === 0) onProg(0.92 + 0.07 * k / rounds); }
+
+    /* Fächer: wie liefen die Kurse nach den Zwillings-Tagen weiter (in ATR, auf heute übertragen) */
+    const fan = []; for (let h = 1; h <= H; h++) { const x = near.map((i) => (D[i + h].c - D[i].c) / F[i].atr).sort((a, b) => a - b); fan.push([0.1, 0.25, 0.5, 0.75, 0.9].map((q) => D[now].c + quant(x, q) * f0.atr)); }
+    const up = (idx) => idx.filter((i) => D[i + H].c > D[i].c).length / idx.length;
+    const fwd = (idx) => mean(idx.map((i) => (D[i + H].c - D[i].c) / F[i].atr));
+    /* Teil-Auswertungen für einzelne Agenten */
+    const z0 = f0.v[0], ext = pool.filter((i) => Math.abs(F[i].v[0] - z0) < 0.35), hi0 = f0.v[4], brk = pool.filter((i) => Math.abs(F[i].v[4] - hi0) < 0.15);
+    const mon = new Date(D[now].t1 * 1000).getUTCMonth(), seas = pool.filter((i) => new Date(D[i].t1 * 1000).getUTCMonth() === mon);
+    const yrs = new Set(seas.map((i) => new Date(D[i].t1 * 1000).getUTCFullYear())).size;
+    const px = (v) => { const c = D[now].c, e = v.e === 'mkt' ? c : v.e === 'pull' ? c - v.d * v.ex * f0.atr : c + v.d * v.ex * f0.atr, r = v.s * f0.atr; return { ent: e, stop: e - v.d * r, tgt: e + v.d * r * v.rr }; };
+    /* Ausgänge an den Zwillings-Tagen: Ziel / Stop / Zeit */
+    const ends = (v) => { const e = [0, 0, 0, 0]; let n = 0; for (const i of near) { const r = outcome(D, B, i, F[i].atr, v, D[i].c * costPct); if (r !== r) continue; e[WHY]++; n++; } return n ? [e[2] / n, e[1] / n, e[3] / n] : [0, 0, 0]; };
+    const slim = (x) => ({ ends: ends(x), d: x.d, e: x.e, ex: x.ex, s: x.s, rr: x.rr, h: x.h, i: x.i, sc: x.sc, p: x.p, ev: x.ev, a: x.a, z: x.z, all: x.all, b: x.b, ...px(x) });
+    if (onProg) onProg(1);
+    return {
+      res: src.res, days: N, from: D[0].t, now: { t: D[now].t1, c: D[now].c, o: D[now].o, h: D[now].h, l: D[now].l }, H, nVar: V.length, nSim: V.length * pool.length, pool: pool.length, near: near.length,
+      f: { s20: f0.s20, s50: f0.s50, s200: f0.s200, atr: f0.atr, rsi: f0.rsi, hh: f0.hh, ll: f0.ll, vol: f0.vol, v: f0.v },
+      best: slim(pickBest), safe: safe && slim(safe), top: top.slice(0, 12).map(slim), cloud: list.map((x) => [+x.all.wr.toFixed(3), +x.all.avg.toFixed(3), x.d, x.all.n]),
+      chance: better / rounds, fan, twins: near.slice(-6).map((i) => ({ t: D[i].t1, r: (D[i + H].c - D[i].c) / D[i].c * 100 })),
+      up: { near: up(near), all: up(pool), fwd: fwd(near), fwdAll: fwd(pool) },
+      ext: { n: ext.length, up: ext.length ? up(ext) : null, z: z0 }, brk: { n: brk.length, up: brk.length ? up(brk) : null, pos: (hi0 + 1) / 2 }, seas: { n: seas.length, up: seas.length ? up(seas) : null, yrs, mon },
+      c: D.slice(-90).map((d) => [d.t1, d.o, d.h, d.l, d.c]), wk: (() => { const w = D.slice(-6, -1); return { h: Math.max(...w.map((d) => d.h)), l: Math.min(...w.map((d) => d.l)) }; })(), pd: { h: D[now - 1].h, l: D[now - 1].l, c: D[now - 1].c }
+    };
+  }
+  return { fromMinutes, fromDaily, features, variants, outcome, run };
+}
+const RatCore = ratFactory();
+if (typeof module !== 'undefined') module.exports = Object.assign(module.exports || {}, { RatCore, ratFactory });
+
+/* Kurs-Depot (Dez 2026) – Datenübertragung und schwere Rechnungen außerhalb der Oberfläche.
+   · lädt Archiv-Monate im kompakten Binärformat (data/bin, ~60 % kleiner als csv.gz) und entpackt sie im Web Worker
+   · merkt sich jeden Monat dauerhaft in IndexedDB (Prüfsumme aus data/bin/index.json) → beim nächsten Mal sofort da, auch offline
+   · rechnet Strategie-Labor und Trade-Rat im Worker, damit Chart und Knöpfe flüssig bleiben
+   Ohne Worker (alte Browser, gesperrte Umgebung) läuft derselbe Code im Hauptprogramm. */
+'use strict';
+function depotHost(LC, RC, post) {
+  let base = '', dbP = null, S = null, sKey = '', P = null, pKey = '', news = null;
+  /* genau eine Verbindung, auch wenn sechs Monate gleichzeitig fragen */
+  const openDb = () => dbP || (dbP = new Promise((res) => {
+    try { const r = indexedDB.open('elr-kurse', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => res(r.result); r.onerror = r.onblocked = () => res(null); setTimeout(() => res(null), 4000); } catch (e) { res(null); }
+  }));
+  const tx = (mode, fn) => openDb().then((d) => d ? new Promise((res) => { try { const t = d.transaction('f', mode), q = fn(t.objectStore('f')); t.oncomplete = () => res(q && q.result); t.onerror = t.onabort = () => res(null); } catch (e) { res(null); } }) : null);
+  const gunzip = async (buf) => {
+    if (typeof DecompressionStream === 'undefined') throw new Error('Dieser Browser kann keine .gz-Dateien entpacken.');
+    return new Uint8Array(await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+  };
+  const stats = { net: 0, disk: 0, bytes: 0 };
+  /* Ein Monat: erst Gerät, dann Netz. e = [Prüfsumme, Bytes, Kerzen] */
+  async function month(id, ym, e, onlyStore) {
+    const k = id + '/' + ym, hit = await tx('readonly', (s) => s.get(k));
+    if (hit && hit.h === e[0]) { stats.disk++; if (onlyStore) return null; try { return LC.decode(await gunzip(hit.b)); } catch (err) { /* beschädigt → neu laden */ } }
+    const r = await fetch(base + 'bin/' + k + '.elb?v=' + e[0]); if (!r.ok) throw new Error('Kursdatei ' + k + ' fehlt (' + r.status + ').');
+    const b = await r.arrayBuffer(); stats.net++; stats.bytes += b.byteLength;
+    const m = LC.decode(await gunzip(b));
+    /* laufender Monat: Server kann schon neuer sein als das Verzeichnis – dann benutzen, aber nicht unter der alten Prüfsumme merken */
+    if (m.n === e[2]) await tx('readwrite', (s) => s.put({ h: e[0], b }, k));
+    return m;
+  }
+  async function series(id, list, id0, note) {
+    const key = id + '|' + list.map((x) => x[1][0]).join('');
+    if (S && sKey === key) return S;
+    S = P = null; sKey = pKey = ''; const out = new Array(list.length); let nx = 0, done = 0;
+    const work = async () => { while (nx < list.length) { const k = nx++; out[k] = await month(id, list[k][0], list[k][1]); done++; post({ id: id0, prog: done / list.length, note: note || 'Lade Kurse' }); } };
+    await Promise.all([0, 1, 2, 3, 4, 5].slice(0, list.length).map(work));
+    S = LC.concat(out); sKey = key; return S;
+  }
+  const lab = async (m) => {
+    const s = await series(m.market, m.list, m.id), k = sKey + m.sess;
+    if (pKey !== k) { P = LC.prep(s, m.sess, m.day); pKey = k; }
+    news = new Set(m.news || []); return P;
+  };
+  const ops = {
+    async init(m) { base = m.base; return true; },
+    async month(m) { const r = await month(m.market, m.ym, m.e); return { v: r, tr: [r.T.buffer, r.O.buffer, r.H.buffer, r.L.buffer, r.C.buffer, r.V.buffer] }; },
+    async keep(m) { let i = 0; const L = m.list.slice(), work = async () => { while (L.length) { const x = L.shift(); await month(m.market, x[0], x[1], true); i++; post({ id: m.id, prog: i / m.list.length }); } }; await Promise.all([work(), work(), work(), work()]); return { ...stats }; },
+    async have() { const k = (await tx('readonly', (s) => s.getAllKeys())) || []; return k; },
+    async clear() { await tx('readwrite', (s) => s.clear()); return true; },
+    async lab(m) { const p = await lab(m), t0 = Date.now(), r = LC.run(p, m.cfg, { news, base: true }); const out = LC.report(p, r, m.split); out.ms = Date.now() - t0; out.bars = p.S.n; out.from = p.S.T[0]; out.to = p.S.T[p.S.n - 1]; return out; },
+    async sweep(m) { const p = await lab(m); return LC.sweep(p, m.cfg, m.px, m.xs, m.py, m.ys, m.split, { news }, (x) => post({ id: m.id, prog: x, note: 'Rechne Varianten' })); },
+    async rat(m) {
+      let src; if (m.rows) src = RC.fromDaily(m.rows); else { const s = await series(m.market, m.list, m.id); src = RC.fromMinutes(s, LC.offsetter(m.day.tz), m.day.hour || 0); }
+      post({ id: m.id, stage: 'data', n: src.D.length }); return RC.run(src, m.opt, (x) => post({ id: m.id, calc: x }));
+    }
+  };
+  return async (m) => {
+    try { const r = await ops[m.op](m); if (r && r.tr) post({ id: m.id, ok: r.v }, r.tr); else post({ id: m.id, ok: r }); }
+    catch (e) { post({ id: m.id, err: e && e.message ? e.message : String(e) }); }
+  };
+}
+
+const Depot = {
+  idx: null, _w: {}, _n: 1, _wait: new Map(), off: false,
+  /* zwei Arbeiter: Kurse laden (Chart) und Rechnen (Labor/Rat), damit eine lange Rechnung nie das Laden aufhält */
+  worker(kind) {
+    if (this._w[kind]) return this._w[kind];
+    const got = (m) => { const w = this._wait.get(m.id); if (!w) return; if ('ok' in m) { this._wait.delete(m.id); w.res(m.ok); } else if ('err' in m) { this._wait.delete(m.id); w.rej(new Error(m.err)); } else if (w.on) w.on(m); };
+    let send;
+    try {
+      const src = "'use strict';" + labFactory.toString() + ratFactory.toString() + depotHost.toString() + ';const h=depotHost(labFactory(),ratFactory(),(m,t)=>postMessage(m,t||[]));let q=Promise.resolve();onmessage=(e)=>{const m=e.data;if(m.op==="month"||m.op==="init")h(m);else q=q.then(()=>h(m));};';
+      const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' })), w = new Worker(url);
+      w.onmessage = (e) => got(e.data);
+      w.onerror = (e) => { e.preventDefault && e.preventDefault(); if (!w._ok) { this._w[kind] = this.local(got); for (const x of [...this._wait.values()]) if (x.kind === kind) this._w[kind](x.msg); } };
+      send = (m) => w.postMessage(m); send.kill = () => w.terminate();
+    } catch (e) { send = this.local(got); }
+    this._w[kind] = send;
+    send({ op: 'init', id: 0, base: this.abs() });
+    return send;
+  },
+  local(got) { const h = depotHost(LabCore, RatCore, (m) => got(m)); h({ op: 'init', id: 0, base: this.abs() }); const s = (m) => { setTimeout(() => h(m), 0); }; s.kill = () => {}; return s; },
+  abs() { return new URL(Archive.base || 'data/', location.href).href; },
+  ask(kind, msg, on) { return new Promise((res, rej) => { const id = this._n++, m = Object.assign({ id }, msg); this._wait.set(id, { res, rej, on, kind, msg: m }); this.worker(kind)(m); }); },
+  /* laufende Rechnung abbrechen: Arbeiter beenden, der nächste Auftrag startet einen neuen */
+  stop(kind) { const w = this._w[kind]; if (!w) return; w.kill(); delete this._w[kind]; for (const [id, x] of this._wait) if (x.kind === kind) { this._wait.delete(id); const e = new Error('Abgebrochen.'); e.name = 'AbortError'; x.rej(e); } },
+  async index() {
+    if (this.idx) return this.idx;
+    if (this.off) return null;
+    await Archive.loadIndex();
+    let j = null;
+    try { const r = await fetch(Archive.base + 'bin/index.json', { cache: 'no-cache' }); if (r.ok) j = await r.json(); } catch (e) { /* offline */ }
+    try { if (j && j.m) localStorage.setItem('elr.binIdx', JSON.stringify(j)); else j = JSON.parse(localStorage.getItem('elr.binIdx') || 'null'); } catch (e) { /* voll */ }
+    if (!j || !j.m) { this.off = true; return null; }
+    this.idx = j; return j;
+  },
+  list(id) { return Object.entries((this.idx && this.idx.m[id]) || {}).sort((a, b) => (a[0] < b[0] ? -1 : 1)); },
+  /* Monat als Kerzen-Objekte für den Chart; null = Binärformat gibt es (noch) nicht → alter Weg */
+  async month(id, ym) {
+    const j = await this.index(), e = j && j.m[id] && j.m[id][ym]; if (!e) return null;
+    const r = await this.ask('load', { op: 'month', market: id, ym, e }), out = new Array(r.n), m = r.mul, v = r.inv;
+    for (let i = 0; i < r.n; i++) out[i] = { t: r.T[i], o: r.O[i] * m / v, h: r.H[i] * m / v, l: r.L[i] * m / v, c: r.C[i] * m / v, v: r.V[i], bv: null };
+    return out;
+  },
+  async saved(id) { const k = await this.ask('load', { op: 'have' }); const all = this.list(id).map((x) => id + '/' + x[0]); return { n: all.filter((x) => k.includes(x)).length, of: all.length, mb: this.list(id).reduce((s, x) => s + x[1][1], 0) / 1e6 }; },
+  async keep(id, on) { await this.index(); try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* egal */ } return this.ask('load', { op: 'keep', market: id, list: this.list(id) }, on); }
+};
+
 /* Edge Lab Replay — Canvas-Chart (Kerzen, Footprint, VWAP, Profile, Orders, Positions-Werkzeug, Zeichnungen) */
 'use strict';
 const COL = {};
@@ -5252,13 +6076,15 @@ function readColors() {
   ['bg', 'panel', 'panel2', 'line', 'grid', 'text', 'muted', 'faint', 'bull', 'bear', 'buy', 'sell', 'vwap', 'band', 'accent', 'info', 'warn', 'ema1', 'ema2', 'ema3', 'ema4', 'poc', 'va', 'sessA', 'sessL', 'sessN', 'draw', 'sel', 'rth'].forEach((k) => { COL[k] = cs.getPropertyValue('--' + k).trim() || '#888'; });
 }
 const FONT_MONO = "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
-const FONT_UI = "'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+const FONT_UI = "'Inter', 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
 function alpha(hex, a) {
   if (!hex || hex[0] !== '#') return hex;
   let h = hex.slice(1); if (h.length === 3) h = h.split('').map((c) => c + c).join('');
   const n = parseInt(h, 16);
   return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
 }
+/* halbtransparente Hintergrundfarbe als Textfarbe: Deckkraft voll */
+function solid(c) { const m = String(c).match(/^rgba?\(([^)]+)\)/); if (!m) return c; return 'rgb(' + m[1].split(/[ ,/]+/).slice(0, 3).join(',') + ')'; }
 function fmtVol(v) {
   const a = Math.abs(v);
   const de = (x, d) => x.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -5272,6 +6098,8 @@ function fmtVol(v) {
   if (a === 0) return '0';
   return de(v, 3);
 }
+/* Fläche mit runden Ecken (Preis-Schilder, Legende, Level-Namen) */
+function pill(ctx, x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); ctx.fill(); }
 const RIGHT_PAD_BARS = 8;
 const MIN_BAR_W = 0.2;
 /* Session-Flags je Kerzenzeit – ohne Date-Objekte, mit Cache (heißer Pfad beim Zeichnen) */
@@ -5468,7 +6296,7 @@ class Chart {
     const ctx = this.ctx, A = this.app, S = A.settings;
     if (!this.W || this.cv.width === 0) return;
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    ctx.fillStyle = COL.bg; ctx.fillRect(0, 0, this.W, this.H);
+    ctx.clearRect(0, 0, this.W, this.H); ctx.fillStyle = COL.bg; ctx.fillRect(0, 0, this.W, this.H);
     this.layout();
     const m = this.model(); this.m = m;
     this.title.textContent = A.symbol ? A.symbol + ' · ' + Core.tfLabel(this.tf) : '';
@@ -5506,6 +6334,7 @@ class Chart {
     }
     ctx.save(); ctx.beginPath(); ctx.rect(P.x, P.y, P.w, P.h); ctx.clip();
     this.drawGrid(P);
+    this.drawWatermark(P);
     if (S.ind.sessions && this.tf <= 1800) this.drawSessions(m, i0, i1, P);
     let vpInfo = null;
     if (S.ind.vp) vpInfo = this.drawProfile(m, i0, i1, P);
@@ -5522,7 +6351,9 @@ class Chart {
     if (S.ind.rth && this.tf <= 3600) this.drawRth(m, P);
     this.flushLevelLabels(P);
     this.drawDrawings(P);
+    if (A.labTrade) this.drawLabTrade(m, P);
     this.drawTradeMarks(m, P);
+    this.drawLastLine(m, P);
     this.drawEcon(m, i0, i1, P);
     ctx.restore();
     this.drawOrderLines(P);
@@ -5558,16 +6389,16 @@ class Chart {
     ctx.font = '11px ' + FONT_MONO;
     if (this.hover.y < P.h) {
       const y = Math.max(8, Math.min(P.h - 8, this.hover.y));
-      ctx.fillStyle = COL.text; ctx.fillRect(this.axisX + 1, y - 8, this.W - this.axisX - 1, 16);
-      ctx.fillStyle = COL.bg; ctx.textBaseline = 'middle'; ctx.fillText(A.fmtP(this.priceAt(this.hover.y)), this.axisX + 6, y); ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = COL.text; pill(ctx, this.axisX + 2, y - 9, this.W - this.axisX - 4, 18, 5);
+      ctx.fillStyle = solid(COL.bg); ctx.textBaseline = 'middle'; ctx.fillText(A.fmtP(this.priceAt(this.hover.y)), this.axisX + 6, y); ctx.textBaseline = 'alphabetic';
     }
     const idx = this.idxAt(this.hover.x);
     if (idx >= 0 && idx < m.n) {
       const s = A.fmtT(m.bar(idx).t, this.tf);
       ctx.textAlign = 'center';
       const w = textW(ctx, s) + 12, x = Math.max(w / 2, Math.min(this.axisX - w / 2, this.xOf(idx)));
-      ctx.fillStyle = COL.text; ctx.fillRect(x - w / 2, this.timeY + 2, w, 18);
-      ctx.fillStyle = COL.bg; ctx.fillText(s, x, this.timeY + 15);
+      ctx.fillStyle = COL.text; pill(ctx, x - w / 2, this.timeY + 2, w, 18, 5);
+      ctx.fillStyle = solid(COL.bg); ctx.fillText(s, x, this.timeY + 15);
       ctx.textAlign = 'left';
     }
   }
@@ -5616,6 +6447,12 @@ class Chart {
     const txt = warn ? warn.text : '';
     if (txt !== this._ew) { this._ew = txt; this.econEl.textContent = txt; this.econEl.hidden = !txt; }
   }
+  /* Markt und Timeframe groß und ganz zart im Hintergrund */
+  drawWatermark(P) {
+    if (P.w < 300 || P.h < 160) return;
+    const ctx = this.ctx, s = (this.app.symbol || '') + '  ' + Core.tfLabel(this.tf), fs = Math.max(20, Math.min(58, P.w / 11));
+    ctx.save(); ctx.font = '700 ' + fs + 'px ' + FONT_UI; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = alpha(COL.text, 0.035); ctx.fillText(s, P.w / 2, P.h * 0.42); ctx.restore();
+  }
   drawGrid(P) {
     const ctx = this.ctx, v = this.view;
     const step = Core.niceStep((v.yMax - v.yMin) / Math.max(2, P.h / 60));
@@ -5637,8 +6474,9 @@ class Chart {
     ctx.font = '10.5px ' + FONT_UI;
     const flush = (k, endX) => {
       const r = runs[k]; if (r == null) return;
-      ctx.fillStyle = alpha(colors[k], 0.05); ctx.fillRect(r, 0, endX - r, P.h);
-      ctx.fillStyle = alpha(colors[k], 0.55); ctx.fillRect(r, 0, endX - r, 2);
+      const gr = ctx.createLinearGradient(0, 0, 0, P.h); gr.addColorStop(0, alpha(colors[k], 0.1)); gr.addColorStop(0.55, alpha(colors[k], 0.025)); gr.addColorStop(1, alpha(colors[k], 0.01));
+      ctx.fillStyle = gr; ctx.fillRect(r, 0, endX - r, P.h);
+      ctx.fillStyle = alpha(colors[k], 0.6); ctx.fillRect(r, 0, endX - r, 2);
       /* Name links an den sichtbaren Bereich klemmen, unter der Legende */
       const lx = Math.max(4, r + 4);
       const w = textW(ctx, names[k]);
@@ -5686,7 +6524,7 @@ class Chart {
       ctx.fillStyle = COL.bear; ctx.fill(wD);
       return;
     }
-    const half = body / 2, rb = Math.round(body), thin = body <= 2;
+    const half = body / 2, rb = Math.round(body), thin = body <= 2, rad = rb >= 6 && bU.roundRect ? Math.min(2, rb / 5) : 0;
     for (let i = i0; i <= i1; i++) {
       const b = m.bar(i);
       const x = this.xOf(i);
@@ -5699,6 +6537,7 @@ class Chart {
       const top = yo < yc ? yo : yc, h = Math.abs(yc - yo);
       const bp = up ? bU : bD;
       if (thin) bp.rect(Math.round(x - half), top, Math.max(1, body), Math.max(1, h));
+      else if (rad && h > 3) bp.roundRect(Math.round(x - half), Math.round(top), rb, Math.round(h), rad);
       else bp.rect(Math.round(x - half), Math.round(top), rb, Math.max(1, Math.round(h)));
       if (b.partial) partial = { x, yh, yl };
     }
@@ -5888,7 +6727,9 @@ class Chart {
       ctx.fillRect(right - len + len * bl, yT, len * (1 - bl), h);
     }
     const yP = this.yOf(va.poc);
-    ctx.strokeStyle = alpha(COL.poc, 0.85); ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(0, yP); ctx.lineTo(P.w, yP); ctx.stroke();
+    /* POC kräftig am Profil, im Kerzenbereich nur angedeutet (sonst sieht er aus wie der VWAP) */
+    ctx.lineWidth = 1; ctx.strokeStyle = alpha(COL.poc, 0.28); ctx.setLineDash([1, 4]); ctx.beginPath(); ctx.moveTo(0, yP); ctx.lineTo(right - width, yP); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = alpha(COL.poc, 0.95); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(right - width, yP); ctx.lineTo(P.w, yP); ctx.stroke();
     ctx.strokeStyle = alpha(COL.va, 0.5); ctx.setLineDash([2, 3]); ctx.lineWidth = 1;
     for (const p of [va.vah, va.val]) { const y = this.yOf(p); ctx.beginPath(); ctx.moveTo(right - width, y); ctx.lineTo(P.w, y); ctx.stroke(); }
     ctx.setLineDash([]);
@@ -5916,7 +6757,7 @@ class Chart {
       while (placed.some((u) => Math.abs(u.y - l.y) < (u.h || 12) && x < u.x + u.w && u.x < x + w) && guard++ < 40) x += 46;
       if (x + w > P.w - (this.profW || 0) - 4) continue; /* lieber weglassen als überlappen */
       placed.push({ x, y: l.y, w });
-      ctx.fillStyle = alpha(COL.bg, 0.7); ctx.fillRect(x - 2, l.y - 13, w, 12);
+      ctx.fillStyle = COL.bg; ctx.globalAlpha = 0.78; pill(ctx, x - 3, l.y - 14, w + 2, 13, 4); ctx.globalAlpha = 1;
       ctx.fillStyle = alpha(l.col, 0.95); ctx.fillText(l.name, x, l.y - 3);
     }
   }
@@ -6031,7 +6872,7 @@ class Chart {
     }
     drawn.reverse();
     for (const t of drawn) {
-      ctx.fillStyle = t.bg; ctx.fillRect(ax + 1, t.y - 8, this.W - ax - 1, 16);
+      ctx.fillStyle = t.bg; pill(ctx, ax + 2, t.y - 9, this.W - ax - 4, 18, 5);
       ctx.fillStyle = t.fg; ctx.fillText(t.txt || A.fmtP(t.p), ax + 6, t.y);
     }
     ctx.textBaseline = 'alphabetic';
@@ -6110,7 +6951,7 @@ class Chart {
     let x = 8; const y = A.replay.picking ? 44 : 16;
     const up = b.c >= b.o;
     this.legendW = Math.min(maxW + 4, width(use) + 8) + 8;
-    ctx.fillStyle = alpha(COL.bg, 0.75); ctx.fillRect(4, y - 12, this.legendW - 8, 17);
+    ctx.fillStyle = COL.bg; ctx.globalAlpha = 0.8; pill(ctx, 4, y - 13, this.legendW - 6, 19, 6); ctx.globalAlpha = 1;
     for (const [k, val] of use) {
       ctx.fillStyle = COL.muted; ctx.fillText(k, x, y); x += textW(ctx, k) + 3;
       ctx.fillStyle = k === 'Δ' ? (b.d >= 0 ? COL.bull : COL.bear) : k === 'VWAP' ? COL.vwap : (up ? COL.bull : COL.bear);
@@ -6121,6 +6962,23 @@ class Chart {
   }
 
   /* ---------- Trades & Orders ---------- */
+  /* feine Linie vom letzten Kurs zur Preisachse */
+  drawLastLine(m, P) {
+    const ctx = this.ctx, y = Math.round(this.yOf(m.last.c)) + 0.5, x = Math.max(0, this.xOf(m.n - 1)); if (y < 0 || y > P.h || x >= P.w) return;
+    ctx.strokeStyle = m.last.c >= m.last.o ? COL.bull : COL.bear; ctx.globalAlpha = 0.6; ctx.lineWidth = 1; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(P.w, y); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+  }
+  /* Trade aus dem Strategie-Labor: erscheint erst, wenn der Replay den Einstieg erreicht – das Ergebnis erst beim Ausstieg (kein Blick in die Zukunft) */
+  drawLabTrade(m, P) {
+    const A = this.app, t = A.labTrade, ctx = this.ctx; if (!t || t.sym !== A.symbol) return;
+    const now = A.base[A.cursor].t; if (now < t.t) return;
+    const done = now >= t.x, x0 = this.xOfTime(t.t), x1 = Math.max(x0 + 26, done ? this.xOfTime(t.x) : this.xOfTime(now) + 60), ye = this.yOf(t.ent), ys = this.yOf(t.stop);
+    ctx.fillStyle = alpha(COL.bear, 0.13); ctx.fillRect(x0, Math.min(ye, ys), x1 - x0, Math.abs(ys - ye));
+    if (t.tgt != null) { const yt = this.yOf(t.tgt); ctx.fillStyle = alpha(COL.bull, 0.13); ctx.fillRect(x0, Math.min(ye, yt), x1 - x0, Math.abs(yt - ye)); }
+    ctx.strokeStyle = COL.text; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x0, Math.round(ye) + 0.5); ctx.lineTo(x1, Math.round(ye) + 0.5); ctx.stroke();
+    const lab = (t.dir > 0 ? 'Long ' : 'Short ') + A.fmtP(t.ent) + (done ? '  ' + (t.r >= 0 ? '+' : '−') + Math.abs(t.r).toFixed(2).replace('.', ',') + 'R' : ''); ctx.font = '600 11px ' + FONT_UI;
+    const w = textW(ctx, lab) + 14, xl = Math.max(4, Math.min(P.w - w - 4, x0)), yl = Math.max(36, Math.min(P.h - 22, t.dir > 0 ? Math.max(ye, ys) + 6 : Math.min(ye, ys) - 24)); ctx.fillStyle = done ? (t.r >= 0 ? COL.buy : COL.sell) : COL.accent; pill(ctx, xl, yl, w, 18, 6); ctx.fillStyle = '#fff'; ctx.fillText(lab, xl + 7, yl + 13);
+    if (done) { ctx.fillStyle = COL.text; ctx.beginPath(); ctx.arc(this.xOfTime(t.x), this.yOf(t.px), 3.5, 0, 6.3); ctx.fill(); }
+  }
   drawTradeMarks(m, P) {
     const A = this.app, ctx = this.ctx;
     const list = A.chartTrades();
@@ -6864,8 +7722,9 @@ const App = {
     this.replay.picking = !this.replay.picking;
     this.updateReplayBar(); this.requestRender();
   },
+  labTrade: null, /* Beispiel-Trade aus dem Strategie-Labor (labor.js), nur zum Ansehen */
   startReplayAt(idx, opt) {
-    opt = opt || {};
+    opt = opt || {}; this.labTrade = null;
     idx = Math.max(1, Math.min(this.base.length - 2, idx));
     this.replay.active = true; this.replay.picking = false; this.replay.playing = false;
     this.replay.id = Date.now();
@@ -8865,9 +9724,12 @@ const Archive = {
         const j = await r.json();
         if (!j || !Array.isArray(j.instruments) || !j.instruments.length) continue;
         this.base = b; this.index = j;
+        try { localStorage.setItem('elr.arIdx', JSON.stringify({ b, j })); } catch (e) { /* voll */ }
         return j;
       } catch (e) { if (e.name === 'AbortError') throw e; }
     }
+    /* offline: letztes bekanntes Verzeichnis – gespeicherte Monate lassen sich damit weiter nutzen */
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) { try { const z = JSON.parse(localStorage.getItem('elr.arIdx') || 'null'); if (z && z.j) { this.base = z.b; this.index = z.j; return z.j; } } catch (e) { /* egal */ } }
     throw new Error(this.MISSING);
   },
   inst(id) { return this.index && this.index.instruments.find((x) => x.id === id); },
@@ -8895,6 +9757,11 @@ const Archive = {
   async month(id, ym, signal) {
     const k = id + '/' + ym;
     if (this.cache.has(k)) return this.cache.get(k);
+    /* schneller Weg: Binärformat aus dem Depot (Worker + Gerätespeicher); klappt er nicht, die alte Textdatei */
+    let fast = null;
+    try { fast = await Depot.month(id, ym); } catch (e) { fast = null; }
+    if (signal && signal.aborted) { const e = new Error('Abgebrochen.'); e.name = 'AbortError'; throw e; }
+    if (fast) { if (this.cache.size > 24) this.cache.delete(this.cache.keys().next().value); this.cache.set(k, fast); return fast; }
     const r = await fetch(this.base + id + '/' + ym + '.csv.gz', { signal });
     if (!r.ok) throw new Error('Archiv-Datei ' + id + ' ' + ym + ' fehlt (' + r.status + ').');
     const rows = this.parseMonth(await this.gunzipText(await r.arrayBuffer()));
@@ -8908,7 +9775,7 @@ const Archive = {
     const have = new Set(inst.months || []);
     const months = Core.monthsBetween(fromT, toT - 1).filter((m) => have.has(m));
     if (!months.length) throw new Error('Für diesen Zeitraum gibt es im Archiv keine Daten.');
-    /* Monate parallel laden (höchstens 3 gleichzeitig), Fortschritt je fertiger Datei */
+    /* Monate parallel laden (höchstens 4 gleichzeitig), Fortschritt je fertiger Datei */
     let done = 0, next = 0;
     const res = new Array(months.length);
     if (onProg) onProg(0, months[0]);
@@ -8919,7 +9786,7 @@ const Archive = {
         done++; if (onProg) onProg(done / months.length, months[Math.min(next, months.length - 1)]);
       }
     };
-    await Promise.all([0, 1, 2].slice(0, months.length).map(worker));
+    await Promise.all([0, 1, 2, 3].slice(0, months.length).map(worker));
     const bars = [];
     for (const rows of res) for (const b of rows) if (b.t >= fromT && b.t < toT) bars.push(Object.assign({}, b));
     if (onProg) onProg(1);
@@ -11404,6 +12271,8 @@ J.addXP = () => { /* Fortschritt läuft über deinen Pass (XP aus Journal & Sess
   propSim: {},
   aktie: {},
   rechner: {},
+  labor: {},
+  rat: {},
   risk: { maxDayLoss: 0, maxTrades: 0, maxRiskPct: 1, maxLossStreak: 3, rules: '' },
   watch: ['ar:NAS100', 'ar:US500', 'ar:US30', 'ar:GER40', 'ar:XAUUSD', 'BTCUSDT', 'ETHUSDT', '^VIX', '^TNX', 'DX-Y.NYB', 'CL=F', 'EURUSD=X']
 };
@@ -14925,6 +15794,435 @@ V.copilot = el => {
   window.Rechner = { SPECS, streakP, streakQ, pivots };
 }
 
+/* Strategie-Labor (Dez 2026) – Seite #labor: Regeln einstellen, sofort über alle Archivjahre testen (1-Minuten-Kerzen seit 2020).
+   Rechnet im Web Worker (depot.js, labor-core.js). Ergebnis: Urteil in Klartext, Kurve mit Gegenprobe-Zeitraum, Zufalls-Test,
+   Jahre, Uhrzeiten, Varianten-Raster, alle Trades – jeder Trade lässt sich im Replay ansehen. */
+'use strict';
+{
+  const { $, $$, esc, num } = J;
+  const MK = [['NAS100', 'Nasdaq 100', 1, 'ny'], ['US500', 'S&P 500', 0.4, 'ny'], ['US30', 'Dow Jones', 3, 'ny'], ['GER40', 'DAX 40', 1.5, 'xetra'], ['XAUUSD', 'Gold', 0.3, 'ny']];
+  const SES = { NAS100: ['ny', 'ldn'], US500: ['ny', 'ldn'], US30: ['ny', 'ldn'], GER40: ['xetra', 'ny'], XAUUSD: ['ny', 'ldn'] };
+  const SN = { ny: 'New York', ldn: 'London', xetra: 'Xetra' };
+  const hm = (m, s) => { const a = LabCore.SESS[s].open + m; return String(Math.floor(a / 60) % 24).padStart(2, '0') + ':' + String(a % 60).padStart(2, '0'); };
+  const r2 = (v, d = 2) => (v > 0 ? '+' : v < 0 ? '−' : '') + num(Math.abs(v), d);
+  const SIG = [
+    ['orb', 'Opening-Range-Ausbruch'], ['swp', 'Liquidity Sweep mit Rückkehr'], ['ifvg', 'IFVG (Lücke wird gedreht)'], ['fvg', 'FVG-Rücklauf'], ['brk', 'Vortag/Overnight brechen'],
+    ['vwx', 'VWAP-Rückeroberung'], ['vwf', 'Zurück ins VWAP-Band'], ['ema', 'EMA-Kreuzung'], ['gap', 'Eröffnungslücke'], ['time', 'Feste Uhrzeit']
+  ];
+  const TPL = [
+    ['ORB 15 Minuten', 'Erster Schluss außerhalb der ersten 15 Minuten', { sig: 'orb', tf: 1, orN: 15, stop: 'mid', rr: 2, to: 150 }],
+    ['Initial Balance', 'Ausbruch aus der ersten Stunde', { sig: 'orb', tf: 1, orN: 60, stop: 'mid', rr: 2, to: 210 }],
+    ['Sweep + IFVG', 'prayn-Stil: Liquidität holen, dann Lücke drehen', { sig: 'ifvg', tf: 5, sweep: 60, disc: true, tgt: 'liq', to: 120, swingN: 6 }],
+    ['Liquidity Sweep', 'Nur Docht über Vortag/Overnight, Schluss zurück', { sig: 'swp', tf: 5, wickOnly: true, rr: 2, to: 150 }],
+    ['FVG mit Trend', 'Rücklauf in die Lücke, nur in Trendrichtung', { sig: 'fvg', tf: 5, trend: 'with', vwap: 'with', rr: 2, to: 150 }],
+    ['Gap schließen', 'Gegen die Eröffnungslücke zum Vortagesschluss', { sig: 'gap', gapDir: 'fade', tgt: 'pc', exit: 150 }],
+    ['VWAP zurückerobern', 'Schluss auf der anderen Seite des VWAP', { sig: 'vwx', tf: 5, rr: 2, maxT: 2, from: 15 }],
+    ['VWAP-Band', 'Übertreibung läuft zum VWAP zurück', { sig: 'vwf', tf: 5, sigma: 2, tgt: 'vwap', maxT: 2 }],
+    ['Vortag brechen', 'Schluss über Vortageshoch oder unter -tief', { sig: 'brk', tf: 5, lvl: 'pd', rr: 2 }],
+    ['Erste 30 Minuten', 'Mit der Richtung der ersten halben Stunde', { sig: 'time', tf: 5, from: 29, timeDir: 'with', rr: 2 }],
+    ['EMA 9/21', 'Kreuzung auf 5 Minuten', { sig: 'ema', tf: 5, rr: 2 }]
+  ];
+  /* Welche Zahlen gehören zu welchem Auslöser? [Schlüssel, Name, min, max, Schritt, Einheit] */
+  const NUMS = {
+    orN: ['Spanne', 5, 90, 5, 'Min.'], sigma: ['Bandbreite', 1, 3.5, 0.25, 'σ'], emaF: ['Schnelle EMA', 3, 50, 1, ''], emaS: ['Langsame EMA', 10, 200, 1, ''], fvgMin: ['Lücke mindestens', 0.5, 12, 0.5, '% ADR'], fvgAge: ['Lücke gilt', 3, 60, 1, 'Kerzen'],
+    gapMin: ['Lücke ab', 0, 1.5, 0.05, '%'], gapMax: ['Lücke bis', 0.2, 4, 0.1, '%'], rr: ['Ziel', 0.5, 6, 0.25, 'R'], be: ['Stop auf Einstand ab', 0, 3, 0.25, 'R'], stopAtr: ['Stop', 0.5, 6, 0.25, '× ATR'], stopAdr: ['Stop', 3, 60, 1, '% ADR'], swingN: ['Swing aus', 2, 20, 1, 'Kerzen'],
+    from: ['Signale ab', 0, 360, 5, 'Min.'], to: ['Signale bis', 10, 380, 10, 'Min.'], exit: ['Spätestens raus', 30, 385, 5, 'Min.'], maxT: ['Trades pro Tag', 1, 5, 1, ''], sweep: ['Sweep davor in', 0, 180, 10, 'Min.'], adrMax: ['Tagesspanne höchstens', 0, 150, 5, '% ADR'], retr: ['Limit bei Rücklauf', 10, 90, 5, '%'], ttl: ['Limit gilt', 5, 120, 5, 'Min.'], cost: ['Kosten je Trade', 0, 10, 0.1, 'Punkte']
+  };
+  const SWEEPABLE = { orb: ['orN', 'rr'], swp: ['rr', 'to'], ifvg: ['fvgMin', 'swingN'], fvg: ['fvgMin', 'rr'], brk: ['rr', 'to'], vwx: ['rr', 'from'], vwf: ['sigma', 'to'], ema: ['emaF', 'emaS'], gap: ['gapMin', 'gapMax'], time: ['from', 'rr'] };
+  const newsDays = () => Econ.events().map((e) => Math.round(Date.UTC(e.y, e.m - 1, e.d) / 864e5));
+  const WHY = ['', 'Stop', 'Ziel', 'Einstand', 'Zeit'];
+
+  /* Regeln als Klartext – für „Als Strategie speichern“ und die Zusammenfassung */
+  const describe = (c, sess, id) => {
+    const R = [], lv = { pd: 'Vortageshoch/-tief', on: 'Overnight-Hoch/-Tief', both: 'Vortags- oder Overnight-Hoch/-Tief' }[c.lvl], tf = c.tf + '-Minuten-Kerze';
+    R.push({ orb: `Spanne der ersten ${c.orN} Minuten ab ${hm(0, sess)} (${SN[sess]}) markieren. Einstieg nach dem ersten ${c.tf}-Min.-Schluss außerhalb, in Ausbruchsrichtung`,
+      swp: `${lv} wird nur mit dem Docht genommen, die ${tf} schließt wieder zurück${c.wickOnly ? '' : ' (Rückkehr binnen 6 Kerzen erlaubt)'}. Einstieg in die Gegenrichtung`,
+      ifvg: `Eine FVG (mindestens ${num(c.fvgMin, 1)} % ADR) wird von einer ${tf} komplett durchbrochen. Einstieg in Richtung des Durchbruchs`,
+      fvg: `Rücklauf in eine FVG (mindestens ${num(c.fvgMin, 1)} % ADR), die ${tf} schließt wieder heraus. Einstieg in Richtung der FVG`,
+      brk: `${tf} schließt über/unter ${lv}. Einstieg in Ausbruchsrichtung`, vwx: `${tf} schließt auf der anderen Seite des Session-VWAP. Einstieg in diese Richtung`,
+      vwf: `Kurs war außerhalb von ${num(c.sigma, 2)}σ und schließt wieder im VWAP-Band. Einstieg Richtung VWAP`, ema: `EMA ${c.emaF} kreuzt EMA ${c.emaS} auf ${c.tf} Minuten. Einstieg in Kreuzungsrichtung`,
+      gap: `Eröffnungslücke zwischen ${num(c.gapMin, 2)} % und ${num(c.gapMax, 1)} %. Einstieg ${c.gapDir === 'fade' ? 'gegen' : 'mit'} der Lücke zur Minute nach der Eröffnung`,
+      time: `Um ${hm(c.from, sess)} Uhr Einstieg ${{ with: 'in Richtung der Bewegung seit der Eröffnung', against: 'gegen die Bewegung seit der Eröffnung', long: 'Long', short: 'Short' }[c.timeDir]}` }[c.sig]);
+    if (c.entry === 'limit' && c.sig !== 'gap') R.push(`Einstieg per Limit bei ${c.retr} % Rücklauf Richtung Stop, gültig ${c.ttl} Minuten`);
+    R.push('Stop: ' + ({ struct: { orb: 'andere Seite der Spanne', swp: 'hinter dem Sweep-Docht', gap: 'eine Lückengröße entfernt' }[c.sig] || 'hinter dem letzten Swing', mid: 'Mitte der Spanne', swing: `hinter dem Extrem der letzten ${c.swingN} Kerzen`, atr: `${num(c.stopAtr, 2)} × ATR(14)`, adr: `${num(c.stopAdr, 0)} % der Tagesspanne (ADR 14)` }[c.stop]));
+    R.push('Ziel: ' + ({ r: `${num(c.rr, 2)}R`, vwap: 'Session-VWAP', liq: `nächste Liquidität (Vortag, Overnight, Tageshoch/-tief), sonst ${num(c.rr, 2)}R`, pc: 'Vortagesschluss', none: 'keins, nur Zeit-Ausstieg' }[c.tgt]));
+    if (c.be > 0) R.push(`Ab +${num(c.be, 2)}R Stop auf Einstand`);
+    if (c.sig !== 'gap') R.push(`Signale von ${hm(c.from, sess)} bis ${hm(c.to, sess)}, höchstens ${c.maxT} Trade${c.maxT > 1 ? 's' : ''} pro Tag`);
+    R.push(`Spätestens ${hm(c.exit, sess)} raus (${SN[sess]}-Zeit)`);
+    if (c.dir !== 'both') R.push(c.dir === 'long' ? 'Nur Long' : 'Nur Short');
+    if (c.vwap !== 'off') R.push(c.vwap === 'with' ? 'Long nur über, Short nur unter dem VWAP' : 'Long nur unter, Short nur über dem VWAP');
+    if (c.trend !== 'off') R.push(c.trend === 'with' ? 'Nur mit dem Tagestrend (Vortagesschluss zur 20-Tage-Linie)' : 'Nur gegen den Tagestrend');
+    if (c.sweep > 0) R.push(`Vorher Sweep der Gegenseite in den letzten ${c.sweep} Minuten`);
+    if (c.disc) R.push('Long nur in der unteren, Short nur in der oberen Hälfte der Tagesspanne');
+    if (c.news !== 'all') R.push(c.news === 'no' ? 'Nicht an CPI-, NFP- und FOMC-Tagen' : 'Nur an CPI-, NFP- und FOMC-Tagen');
+    if (c.adrMax > 0) R.push(`Tagesspanne bisher höchstens ${c.adrMax} % ADR`);
+    if (c.wd.some((x) => !x)) R.push('Nur ' + ['Mo', 'Di', 'Mi', 'Do', 'Fr'].filter((_, i) => c.wd[i]).join(', '));
+    void id; return R;
+  };
+  const verdict = (R) => {
+    const a = R.all, o = R.oos;
+    if (a.n < 100) return ['mut', 'Zu wenig Trades', `Nur ${a.n} Trades. Unter 100 sagt das Ergebnis fast nichts aus – Filter lockern oder mehr Jahre nehmen.`];
+    if (a.avg <= 0) return ['dn', 'Kein Vorteil', `Nach Kosten verliert diese Regel im Schnitt ${num(Math.abs(a.avg), 3)}R pro Trade.`];
+    if (a.t < 0.5) return ['mut', 'Praktisch null', `Im Schnitt ${r2(a.avg, 3)}R pro Trade. Das ist kein messbarer Vorteil, schon etwas schlechtere Ausführung frisst ihn auf.`];
+    if (R.is.avg > 0 && o.n >= 20 && o.avg <= 0) return ['dn', 'Bricht in der Gegenprobe weg', `Bis ${+R.split.slice(0, 4) - 1} im Plus, danach im Minus. Das ist typisch für Regeln, die nur zur Vergangenheit passen.`];
+    if (a.lo > 0 && o.avg > 0 && (!R.rnd || R.rnd.better >= 95)) return ['up', 'Hält stand', 'Plus in beiden Zeiträumen, statistisch vom Zufall unterscheidbar. Jetzt im Replay selbst üben, bevor du ihr vertraust.'];
+    return ['wn', 'Leichter Vorteil, nicht bewiesen', `Im Plus, aber die Spanne von ${r2(a.lo)}R bis ${r2(a.hi)}R pro Trade enthält auch die Null. Das kann noch Glück sein.`];
+  };
+
+  /* ---------- Kurve auf Canvas ---------- */
+  function curve(host, R) {
+    host.innerHTML = '<canvas></canvas><div class="lb-tip" hidden></div>';
+    const cv = $('canvas', host), tip = $('.lb-tip', host), g = cv.getContext('2d'), tr = R.trades; let hov = null, raf = 0, prog = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 0, t0 = 0;
+    const eq = [0]; for (const t of tr) eq.push(eq[eq.length - 1] + t.r); const n = tr.length;
+    const cs = getComputedStyle(host), col = (k) => cs.getPropertyValue(k).trim();
+    const lo0 = Math.min(0, ...eq, R.rnd ? R.rnd.p5 : 0), hi0 = Math.max(1, ...eq, R.rnd ? R.rnd.p95 : 0), pad = (hi0 - lo0) * 0.08, lo = lo0 - pad, hi = hi0 + pad;
+    const T0 = n ? tr[0].t : 0, T1 = n ? tr[n - 1].t : 1, spT = Date.parse(R.split + 'T00:00:00Z') / 1000;
+    const draw = () => {
+      const W = host.clientWidth, H = host.clientHeight, dpr = Math.min(2, devicePixelRatio || 1); if (!W) return;
+      if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+      const L = 6, Rr = 50, B = 22, w = W - L - Rr, h = H - B, X = (t) => L + (t - T0) / (T1 - T0 || 1) * w, Y = (v) => (hi - v) / (hi - lo) * h;
+      const ink = col('--ink') || '#111', mut = col('--mut') || '#888', acc = col('--acc') || '#0071e3', line = col('--line') || '#ddd';
+      g.font = '11px Inter, system-ui, sans-serif'; g.textBaseline = 'middle';
+      const st = Core.niceStep((hi - lo) / Math.max(3, h / 52)); g.lineWidth = 1;
+      for (let v = Math.ceil(lo / st) * st; v <= hi; v += st) { const y = Math.round(Y(v)) + 0.5; g.strokeStyle = line; g.globalAlpha = Math.abs(v) < st / 9 ? 1 : 0.5; g.beginPath(); g.moveTo(L, y); g.lineTo(L + w, y); g.stroke(); g.globalAlpha = 1; g.fillStyle = mut; g.fillText(num(v, st < 1 ? 1 : 0) + 'R', L + w + 8, y); }
+      if (spT > T0 && spT < T1) { const x = X(spT); g.fillStyle = acc; g.globalAlpha = 0.055; g.fillRect(x, 0, L + w - x, h); g.globalAlpha = 1; g.strokeStyle = acc; g.setLineDash([3, 4]); g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); g.setLineDash([]); g.fillStyle = acc; if (w > 420) g.fillText('Gegenprobe', x + 7, 11); }
+      const y0 = new Date(T0 * 1000).getUTCFullYear(), y1 = new Date(T1 * 1000).getUTCFullYear(); g.fillStyle = mut; g.textAlign = 'center';
+      for (let y = y0 + 1; y <= y1; y++) { const x = X(Date.UTC(y, 0, 1) / 1000); if (x > 24 && x < L + w - 10) g.fillText(String(y), x, h + 13); } g.textAlign = 'left';
+      if (!n) return;
+      const m = Math.max(1, Math.floor(n * prog)); g.beginPath(); g.moveTo(X(T0), Y(0)); for (let i = 0; i < m; i++) g.lineTo(X(tr[i].t), Y(eq[i + 1]));
+      const up = eq[n] >= 0, c = col(up ? '--bull' : '--bear') || '#1fa37a'; g.strokeStyle = c; g.lineWidth = 2; g.lineJoin = 'round'; g.stroke();
+      g.lineTo(X(tr[m - 1].t), Y(0)); g.closePath(); const gr = g.createLinearGradient(0, Y(up ? hi0 : 0), 0, Y(up ? 0 : lo0)); gr.addColorStop(up ? 0 : 1, alpha(c, 0.22)); gr.addColorStop(up ? 1 : 0, alpha(c, 0)); g.fillStyle = gr; g.fill();
+      if (R.rnd && prog === 1) { const x = L + w + 2; g.strokeStyle = mut; g.lineWidth = 3; g.globalAlpha = 0.45; g.beginPath(); g.moveTo(x, Y(R.rnd.p5)); g.lineTo(x, Y(R.rnd.p95)); g.stroke(); g.globalAlpha = 1; }
+      const e = hov != null ? hov : m - 1, ex = X(tr[e].t), ey = Y(eq[e + 1]); if (hov != null) { g.strokeStyle = mut; g.globalAlpha = 0.5; g.lineWidth = 1; g.beginPath(); g.moveTo(ex, 0); g.lineTo(ex, h); g.stroke(); g.globalAlpha = 1; }
+      g.fillStyle = c; g.beginPath(); g.arc(ex, ey, 4, 0, 7); g.fill(); g.strokeStyle = col('--card') || '#fff'; g.lineWidth = 2; g.stroke(); void ink;
+      cv._X = X;
+    };
+    const loop = (t) => { if (!t0) t0 = t; prog = Math.min(1, (t - t0) / 420); draw(); if (prog < 1) raf = requestAnimationFrame(loop); };
+    if (prog < 1) raf = requestAnimationFrame(loop); else draw();
+    cv.onpointermove = (ev) => { if (!n || !cv._X) return; const x = ev.clientX - cv.getBoundingClientRect().left; let a = 0, b = n - 1; while (a < b) { const m = (a + b) >> 1; if (cv._X(tr[m].t) < x) a = m + 1; else b = m; } hov = a; const t = tr[a]; tip.hidden = false; tip.innerHTML = `<b>${r2(eq[a + 1], 1)}R</b><span>${J.date(t.d)} · ${t.dir > 0 ? 'Long' : 'Short'} ${r2(t.r)}R</span>`; const w = tip.offsetWidth; tip.style.left = Math.max(4, Math.min(host.clientWidth - w - 4, x - w / 2)) + 'px'; draw(); };
+    cv.onpointerleave = () => { hov = null; tip.hidden = true; draw(); };
+    const ro = new ResizeObserver(draw); ro.observe(host); return () => { ro.disconnect(); cancelAnimationFrame(raf); };
+  }
+
+  /* Trade im Replay öffnen: Tag laden, 15 Minuten vor dem Signal starten. Einstieg/Stop/Ziel erscheinen erst, wenn der Replay dort ankommt. */
+  const openTrade = async (id, t, name) => {
+    if (App.replay.active) { if (!(await App.confirm('Laufendes Replay beenden?', 'Für diesen Trade wird das aktuelle Replay beendet.', 'Beenden'))) return; App.forceStopReplay(); }
+    J.toast('Tag wird geladen …');
+    try {
+      await Archive.loadIndex(); const inst = Archive.inst(id), a = t.t - 5 * 86400, b = t.t + 2 * 86400, bars = await Archive.range(id, a, b);
+      App.loadDataset(Archive.dataset(inst, bars, a, b)); App.applyCostProfile();
+      const i = Core.lowerBound(App.base.map((x) => x.t), t.st || t.t);
+      App.startReplayAt(Math.max(1, i - 15), { blind: false }); App.labTrade = { ...t, sym: App.symbol, name };
+      location.hash = '#charts'; App.setStatus(`${name}: Der Einstieg erscheint gleich im Chart. Leertaste oder ▶ startet.`);
+      App.toast('Noch 15 Minuten bis zum Signal. Einstieg, Stop und Ziel erscheinen, sobald der Replay dort ist.', 'good');
+    } catch (e) { J.toast(e.message, 'bad'); }
+  };
+
+  J.V.labor = (el) => {
+    const st = J.S.labor, save = J.debounce(() => J.store.save('labor'), 600);
+    st.market = st.market || 'NAS100'; st.sess = st.sess || 'ny'; st.split = st.split || '2024-01-01'; st.saved = st.saved || []; st.tab = st.tab || 'jahre';
+    if (!st.cfg) { st.cfg = { ...LabCore.DEF, ...TPL[0][2], cost: 1 }; st.name = TPL[0][0]; } else st.cfg = { ...LabCore.DEF, ...st.cfg };
+    let R = null, alive = true, off = null, seq = 0, grid = null, gridBusy = false, shown = 40, gAxis = null; const c = () => st.cfg;
+    el.innerHTML = `<div class="page-hd lb-hd"><div><h1>Strategie-Labor</h1><p class="mut">Regeln einstellen, sofort über alle Tage seit 2020 testen</p></div><span class="lb-data" id="lbData"></span></div>
+      <div class="lb-top"><div class="seg" id="lbMk">${MK.map((m) => `<button data-m="${m[0]}">${m[1]}</button>`).join('')}</div><div class="seg" id="lbSe"></div></div>
+      <div class="lb-tpl" id="lbTpl">${TPL.map((t, i) => `<button data-i="${i}"><b>${t[0]}</b><small>${t[1]}</small></button>`).join('')}</div>
+      <div class="lb-main"><div class="card lb-rules" id="lbRules"></div><div class="lb-res" id="lbRes"><div class="card lb-load"><div class="lb-spin"></div><b id="lbLt">Kurse werden geladen</b><div class="lb-bar"><i id="lbLb"></i></div><small>Beim ersten Mal rund 10 MB, danach liegen sie auf deinem Gerät.</small></div></div></div>
+      <div class="card lb-savedbox" id="lbSaved"></div>`;
+    const sel = (k, name, opts) => `<label class="lb-f"><span>${name}</span><select data-k="${k}">${opts.map(([v, l]) => `<option value="${v}" ${String(c()[k]) === String(v) ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`;
+    const rg = (k) => { const [name, a, b, s, u] = NUMS[k], v = c()[k], clock = k === 'from' || k === 'to' || k === 'exit'; return `<label class="lb-f lb-r"><span>${name}<output data-o="${k}">${lab(k, v)}</output></span><input type="range" data-k="${k}" min="${a}" max="${b}" step="${s}" value="${v}" aria-label="${name}">${clock ? '' : ''}</label>`; void u; };
+    const lab = (k, v) => k === 'from' || k === 'to' || k === 'exit' ? hm(+v, st.sess) : (k === 'be' || k === 'sweep' || k === 'adrMax') && +v === 0 ? 'aus' : num(+v, NUMS[k][3] < 0.1 ? 2 : NUMS[k][3] < 1 ? (String(v).split('.')[1] || '').length : 0) + (NUMS[k][4] ? ' ' + NUMS[k][4] : '');
+    const grp = (id, name, html) => `<details class="lb-g" data-g="${id}" ${(st.open || { sig: 1, risk: 1 })[id] ? 'open' : ''}><summary>${name}</summary><div>${html}</div></details>`;
+    const rules = () => {
+      const s = c().sig, x = { orb: rg('orN'), swp: sel('lvl', 'Level', [['both', 'Vortag und Overnight'], ['pd', 'Nur Vortag'], ['on', 'Nur Overnight']]) + sel('wickOnly', 'Sweep', [['true', 'Nur Docht'], ['false', 'Rückkehr erlaubt']]), brk: sel('lvl', 'Level', [['both', 'Vortag und Overnight'], ['pd', 'Nur Vortag'], ['on', 'Nur Overnight']]), ifvg: rg('fvgMin') + rg('fvgAge') + rg('swingN'), fvg: rg('fvgMin') + rg('fvgAge'), vwx: '', vwf: rg('sigma'), ema: rg('emaF') + rg('emaS'), gap: rg('gapMin') + rg('gapMax') + sel('gapDir', 'Richtung', [['fade', 'Gegen die Lücke'], ['go', 'Mit der Lücke']]), time: sel('timeDir', 'Richtung', [['with', 'Mit der Bewegung'], ['against', 'Gegen die Bewegung'], ['long', 'Immer Long'], ['short', 'Immer Short']]) }[s];
+      const stops = [['struct', s === 'orb' ? 'Andere Seite der Spanne' : s === 'gap' ? 'Eine Lückengröße' : s === 'swp' ? 'Hinter dem Docht' : 'Hinter dem Swing']].concat(s === 'orb' ? [['mid', 'Mitte der Spanne']] : [], s === 'gap' ? [] : [['swing', 'Letzte Kerzen']], [['atr', '× ATR'], ['adr', '% der Tagesspanne']]);
+      if (!stops.some((q) => q[0] === c().stop)) c().stop = 'struct';
+      $('#lbRules').innerHTML = `<div class="lb-rh"><b>${esc(st.name || 'Eigene Regel')}</b><button class="btn sm ghost" id="lbReset">Zurücksetzen</button></div>` +
+        grp('sig', 'Auslöser', sel('sig', 'Signal', SIG) + (s === 'gap' ? '' : sel('tf', 'Timeframe', [1, 2, 3, 5, 10, 15, 30].map((v) => [v, v + ' Min.']))) + x + sel('dir', 'Richtung', [['both', 'Long und Short'], ['long', 'Nur Long'], ['short', 'Nur Short']])) +
+        (s === 'gap' ? '' : grp('ent', 'Einstieg', sel('entry', 'Order', [['market', 'Market, nächste Minute'], ['limit', 'Limit im Rücklauf']]) + (c().entry === 'limit' ? rg('retr') + rg('ttl') : '') + rg('maxT'))) +
+        grp('risk', 'Stop und Ziel', sel('stop', 'Stop', stops) + (c().stop === 'atr' ? rg('stopAtr') : c().stop === 'adr' ? rg('stopAdr') : c().stop === 'swing' && s !== 'ifvg' ? rg('swingN') : '') + sel('tgt', 'Ziel', [['r', 'Vielfaches vom Risiko'], ['liq', 'Nächste Liquidität'], ['vwap', 'VWAP'], ['pc', 'Vortagesschluss'], ['none', 'Keins, nur Zeit']]) + (c().tgt === 'r' || c().tgt === 'liq' ? rg('rr') : '') + rg('be')) +
+        grp('time', 'Zeiten', (s === 'gap' ? '' : rg('from') + (s === 'time' ? '' : rg('to'))) + rg('exit') + `<div class="lb-f"><span>Wochentage</span><div class="lb-wd">${['Mo', 'Di', 'Mi', 'Do', 'Fr'].map((d, i) => `<button data-wd="${i}" aria-pressed="${!!c().wd[i]}">${d}</button>`).join('')}</div></div>`) +
+        grp('flt', 'Filter', sel('vwap', 'VWAP', [['off', 'egal'], ['with', 'Nur auf der richtigen Seite'], ['against', 'Nur auf der Gegenseite']]) + sel('trend', 'Tagestrend', [['off', 'egal'], ['with', 'Nur mit dem Trend'], ['against', 'Nur gegen den Trend']]) + sel('news', 'CPI, NFP, FOMC', [['all', 'Alle Tage'], ['no', 'News-Tage auslassen'], ['only', 'Nur News-Tage']]) + (s === 'gap' || s === 'swp' ? '' : rg('sweep')) + sel('disc', 'Premium/Discount', [['false', 'egal'], ['true', 'Nur Discount/Premium']]) + rg('adrMax')) +
+        grp('cost', 'Kosten und Gegenprobe', rg('cost') + `<label class="lb-f"><span>Gegenprobe ab</span><select id="lbSplit">${[2022, 2023, 2024, 2025].map((y) => `<option value="${y}-01-01" ${st.split.startsWith(String(y)) ? 'selected' : ''}>Januar ${y}</option>`).join('')}</select></label>`);
+      $$('[data-k]', $('#lbRules')).forEach((i) => {
+        const k = i.dataset.k, set = (re) => { let v = i.value; if (v === 'true' || v === 'false') v = v === 'true'; else if (i.type === 'range' || k === 'tf') v = +v; c()[k] = v; if (k === 'emaF' && c().emaS <= v) c().emaS = v + 1; if (k === 'sig') { c().stop = 'struct'; if (v === 'gap') c().tgt = 'pc'; else if (c().tgt === 'pc') c().tgt = 'r'; } st.name = 'Eigene Regel'; $$('#lbTpl button').forEach((b) => b.classList.remove('on')); $('.lb-rh b').textContent = st.name; save(); if (re) rules(); go(); };
+        if (i.type === 'range') i.oninput = () => { const o = $(`[data-o="${k}"]`, $('#lbRules')); if (o) o.textContent = lab(k, i.value); set(false); }; else i.onchange = () => set(true);
+      });
+      $$('[data-wd]', $('#lbRules')).forEach((b) => b.onclick = () => { const w = c().wd.slice(); w[+b.dataset.wd] = w[+b.dataset.wd] ? 0 : 1; if (!w.some(Boolean)) return; c().wd = w; b.setAttribute('aria-pressed', !!w[+b.dataset.wd]); save(); go(); });
+      $$('.lb-g', $('#lbRules')).forEach((d) => d.ontoggle = () => { st.open = Object.assign({ sig: 1, risk: 1 }, st.open, { [d.dataset.g]: d.open ? 1 : 0 }); save(); });
+      $('#lbSplit').onchange = (e) => { st.split = e.target.value; save(); go(); };
+      $('#lbReset').onclick = () => useTpl(0);
+    };
+    const useTpl = (i) => { st.cfg = { ...LabCore.DEF, ...TPL[i][2], cost: MK.find((m) => m[0] === st.market)[2] }; if (st.sess === 'ldn') st.cfg.exit = Math.min(st.cfg.exit, 385); st.name = TPL[i][0]; st.tplI = i; save(); $$('#lbTpl button').forEach((b, k) => b.classList.toggle('on', k === i)); rules(); go(); };
+    const head = () => {
+      $$('#lbMk button').forEach((b) => b.classList.toggle('on', b.dataset.m === st.market));
+      const s = SES[st.market]; if (!s.includes(st.sess)) st.sess = s[0];
+      $('#lbSe').innerHTML = s.map((k) => `<button data-s="${k}" class="${k === st.sess ? 'on' : ''}">${SN[k]} ${hm(0, k)}</button>`).join('');
+      $$('#lbSe button').forEach((b) => b.onclick = () => { st.sess = b.dataset.s; save(); head(); rules(); go(); });
+    };
+    const base = () => ({ market: st.market, list: Depot.list(st.market), sess: st.sess, day: (Archive.inst(st.market) || {}).sess || { tz: 'UTC', hour: 0 }, news: newsDays(), cfg: c(), split: st.split });
+    /* Während eine Rechnung läuft, wird nur der neueste Wunsch gemerkt – so bleibt das Schieben der Regler flüssig */
+    let busy = false, again = false;
+    const go = () => { grid = null; if (busy) { again = true; return; } calc(); };
+    const calc = async () => {
+      busy = true; const my = ++seq;
+      try {
+        const ix = await Depot.index(); if (!ix) throw new Error('Das schnelle Kursformat ist noch nicht auf dem Server. Es wird mit dem nächsten Datenlauf automatisch gebaut.');
+        const r = await Depot.ask('calc', { op: 'lab', ...base() }, (m) => { if (m.prog != null && $('#lbLb')) { $('#lbLb').style.width = (m.prog * 100).toFixed(0) + '%'; $('#lbLt').textContent = m.prog < 1 ? 'Kurse werden geladen' : 'Erste Rechnung'; } });
+        if (!alive || my !== seq) return; R = r; if (!again) results();
+      } catch (e) { if (alive && e.name !== 'AbortError') $('#lbRes').innerHTML = `<div class="card empty"><b>Test nicht möglich</b><span>${esc(e.message)}</span><button class="btn" id="lbRetry">Nochmal versuchen</button></div>`; const b = $('#lbRetry'); if (b) b.onclick = go; }
+      finally { busy = false; if (again && alive) { again = false; calc(); } }
+    };
+    const kp = (n, v, s, k) => `<div class="lb-k"><span>${n}</span><b class="${k || ''}">${v}</b><small>${s || ''}</small></div>`;
+    const cls = (v) => (v > 0 ? 'up' : v < 0 ? 'dn' : '');
+    const results = () => {
+      const a = R.all, v = verdict(R); $('#lbData').innerHTML = `<i></i>${num(R.bars / 1e6, 2)} Mio. Minuten-Kerzen · ${num(R.days, 0)} Tage in ${R.ms} ms`;
+      if (!$('#lbCurve')) {
+        $('#lbRes').innerHTML = `<div class="card lb-hero"><div class="lb-v" id="lbV"></div><div class="lb-ks" id="lbK"></div><div class="lb-curve" id="lbCurve"></div><p class="note" id="lbN"></p>
+          <div class="lb-act"><button class="btn pri" id="lbSave">Test merken</button><button class="btn" id="lbStrat">Als Strategie speichern</button><button class="btn" id="lbJ">Jarvis fragen</button></div><div id="lbJo" class="md"></div></div>
+          <div class="card"><div class="seg lb-tabs" id="lbTabs">${[['jahre', 'Jahre'], ['zeiten', 'Zeiten'], ['varianten', 'Varianten'], ['risiko', 'Risiko'], ['trades', 'Trades']].map(([k, n]) => `<button data-t="${k}">${n}</button>`).join('')}</div><div id="lbTab"></div></div>`;
+        $$('#lbTabs button').forEach((b) => b.onclick = () => { st.tab = b.dataset.t; save(); tab(); });
+        $('#lbSave').onclick = keep; $('#lbStrat').onclick = strat; $('#lbJ').onclick = jarvis;
+      }
+      $('#lbV').className = 'lb-v ' + v[0]; $('#lbV').innerHTML = `<h2>${v[1]}</h2><p>${esc(v[2])}</p>`;
+      $('#lbK').innerHTML = kp('Pro Trade', a.n ? r2(a.avg, 3) + 'R' : '–', 'nach Kosten', cls(a.avg)) + kp('Gegenprobe', R.oos.n ? r2(R.oos.avg, 3) + 'R' : '–', `${R.oos.n} Trades ab ${R.split.slice(0, 4)}`, cls(R.oos.avg)) + kp('Trefferquote', a.n ? num(a.wr, 1) + ' %' : '–', `${num(a.n, 0)} Trades`) + kp('Profit-Faktor', a.pf == null ? '–' : num(a.pf, 2), `Summe ${r2(a.sum, 0)}R`) + kp('Größter Rückschlag', '−' + num(a.dd, 1) + 'R', `${a.streak} Verluste in Folge`) + kp('Besser als Würfeln', R.rnd ? num(R.rnd.better, 0) + ' %' : '–', 'gleiche Trades, Richtung zufällig');
+      if (off) off(); off = curve($('#lbCurve'), R);
+      $('#lbN').textContent = `Kosten ${num(c().cost, 2)} Punkte je Trade, das sind ${R.costR != null ? num(R.costR, 2) : '–'}R beim typischen Stop von ${R.stopMed != null ? num(R.stopMed, 1) : '–'} Punkten. Grauer Strich rechts: Bereich, in dem 90 % der Würfel-Tests landen.`;
+      $('#lbJo').innerHTML = ''; tab();
+    };
+    const bars = (G, f, tip) => { const mx = Math.max(0.0001, ...G.map((g) => Math.abs(g.avg))); return `<div class="lb-bars" style="--n:${G.length}">${G.map((g) => `<div title="${esc(tip(g))}"><b class="${cls(g.avg)}">${r2(g.avg)}</b><span><i class="${g.avg >= 0 ? 'p' : 'm'}" style="height:${(Math.abs(g.avg) / mx * 50).toFixed(1)}%"></i></span><em>${f(g)}</em><small>${g.n}</small></div>`).join('')}</div>`; };
+    const tab = () => {
+      $$('#lbTabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === st.tab)); const o = $('#lbTab'), tip = (g) => `${g.n} Trades, ${num(g.wr, 1)} % Treffer, Summe ${r2(g.sum, 1)}R`;
+      if (!R.all.n) { o.innerHTML = '<div class="empty"><b>Keine Trades</b><span>Mit diesen Regeln gab es seit 2020 kein einziges Signal. Lockere einen Filter.</span></div>'; return; }
+      if (st.tab === 'jahre') {
+        const ys = R.year.map((y) => y.k), M = new Map(R.month.map((m) => [m.k, m])), mx = Math.max(1, ...R.month.map((m) => Math.abs(m.sum)));
+        const plus = R.year.filter((y) => y.sum > 0).length;
+        o.innerHTML = `<p class="lb-lead">${plus} von ${ys.length} Jahren im Plus.</p>${bars(R.year, (g) => g.k, tip)}<h4>Monate, Summe in R</h4><div class="scroll"><table class="lb-heat"><thead><tr><th></th>${['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'].map((m) => `<th>${m}</th>`).join('')}</tr></thead><tbody>${ys.map((y) => `<tr><th>${y}</th>${Array.from({ length: 12 }, (_, i) => { const m = M.get(y + '-' + String(i + 1).padStart(2, '0')); return m ? `<td class="${m.sum >= 0 ? 'p' : 'm'}" style="--a:${(8 + Math.abs(m.sum) / mx * 62).toFixed(0)}%" title="${m.n} Trades">${r2(m.sum, 1)}</td>` : '<td></td>'; }).join('')}</tr>`).join('')}</tbody></table></div>`;
+      } else if (st.tab === 'zeiten') {
+        o.innerHTML = `<h4>Einstieg um (${SN[st.sess]}-Zeit), Ø R</h4>${bars(R.half, (g) => hm(g.k, st.sess), tip)}<div class="split"><div><h4>Wochentag</h4>${bars(R.wd, (g) => ['', 'Mo', 'Di', 'Mi', 'Do', 'Fr'][g.k], tip)}</div><div><h4>Richtung</h4>${bars(R.dir, (g) => g.k, tip)}</div></div><p class="note">Die kleine Zahl ist die Anzahl der Trades. Such dir nicht nachträglich nur die besten Zeiten aus: Bei so vielen Balken ist immer einer zufällig gut.</p>`;
+      } else if (st.tab === 'risiko') {
+        const w = R.maeWin, why = R.why, n = R.all.n; o.innerHTML = `<div class="lb-ks k4">${kp('Normaler Rückschlag', R.mc ? '−' + num(R.mc.p50, 1) + 'R' : '–', 'Median aus 1.000 Reihenfolgen')}${kp('Damit musst du rechnen', R.mc ? '−' + num(R.mc.p95, 1) + 'R' : '–', 'in 5 % der Fälle noch mehr')}${kp('Ø Gewinner', '+' + num(R.all.aw, 2) + 'R', '')}${kp('Ø Verlierer', '−' + num(R.all.al, 2) + 'R', '')}</div>
+          <h4>So enden die Trades</h4><div class="lb-stack">${[[2, 'Ziel', 'p'], [4, 'Zeit', 'z'], [3, 'Einstand', 'e'], [1, 'Stop', 'm']].filter(([k]) => why[k]).map(([k, l, q]) => `<div class="${q}" style="flex:${why[k]}"><b>${num(why[k] / n * 100, 0)} %</b><span>${l}</span></div>`).join('')}</div>
+          <ul class="lb-li">${R.mc ? `<li>Riskierst du jedes Mal 1 % vom Startkapital, wären <b>${num(R.mc.p95, 0)} % Konto-Rückgang</b> noch normal. Bei einem Prop-Konto mit 4 % Grenze passt höchstens <b>${num(4 / R.mc.p95, 2)} % Risiko</b> pro Trade.</li>` : ''}${w ? `<li>Die Hälfte aller Gewinner lief vorher höchstens <b>${num(w[0], 2)}R</b> gegen dich, 80 % höchstens ${num(w[1], 2)}R.</li>` : ''}${R.mfeLoss != null ? `<li><b>${num(R.mfeLoss, 0)} %</b> der Verlierer lagen vorher schon 1R oder mehr im Plus.</li>` : ''}</ul>`;
+      } else if (st.tab === 'trades') {
+        const T = R.trades.slice().reverse(), dp = st.market === 'US30' ? 0 : st.market === 'XAUUSD' ? 1 : 2, tm = (t) => new Date(t * 1000).toLocaleString('de-DE', { timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+        o.innerHTML = `<p class="note">Zeiten in deutscher Zeit. Tippe auf einen Trade, um ihn im Replay nachzuspielen.</p><div class="scroll"><table class="lb-tr"><thead><tr><th>Einstieg</th><th></th><th class="r">Kurs</th><th class="r">Stop</th><th class="r">Ausstieg</th><th>Grund</th><th class="r">Ergebnis</th><th></th></tr></thead><tbody>${T.slice(0, shown).map((t, i) => `<tr class="click" data-i="${i}"><td>${tm(t.t)}</td><td class="${t.dir > 0 ? 'up' : 'dn'}">${t.dir > 0 ? 'Long' : 'Short'}</td><td class="r">${num(t.ent, dp)}</td><td class="r">${num(t.stop, dp)}</td><td class="r">${num(t.px, dp)}</td><td>${WHY[t.why]}</td><td class="r ${cls(t.r)}"><b>${r2(t.r)}R</b></td><td><button class="btn sm">Ansehen</button></td></tr>`).join('')}</tbody></table></div>${T.length > shown ? `<button class="btn lb-more" id="lbMore">Weitere ${Math.min(100, T.length - shown)} von ${T.length - shown}</button>` : ''}`;
+        $$('tr[data-i]', o).forEach((r) => r.onclick = () => openTrade(st.market, T[+r.dataset.i], st.name)); const m = $('#lbMore'); if (m) m.onclick = () => { shown += 100; tab(); };
+      } else heat(o);
+    };
+    const axisVals = (k) => { const [, a, b, s] = NUMS[k], v = +c()[k], out = new Set(), lo = Math.max(a, v * 0.4), hi = Math.min(b, Math.max(v * 1.9, lo + s * 6)); for (let i = 0; i < 7; i++) out.add(+(Math.round((lo + (hi - lo) * i / 6) / s) * s).toFixed(4)); out.add(v); return [...out].filter((x) => x >= a && x <= b).sort((x, y) => x - y); };
+    const heat = (o) => {
+      const all = Object.keys(NUMS).filter((k) => k !== 'cost' && k !== 'maxT' && $(`[data-k="${k}"]`, $('#lbRules')) && +c()[k] > 0), def = SWEEPABLE[c().sig].filter((k) => all.includes(k));
+      if (!gAxis || !all.includes(gAxis[0]) || !all.includes(gAxis[1])) gAxis = [def[0] || all[0], def[1] || all.find((k) => k !== (def[0] || all[0]))];
+      const opt = (v) => all.map((k) => `<option value="${k}" ${k === v ? 'selected' : ''}>${NUMS[k][0]}</option>`).join('');
+      const bar = `<div class="lb-hb"><label>Waagerecht <select data-ax="0">${opt(gAxis[0])}</select></label><label>Senkrecht <select data-ax="1">${opt(gAxis[1])}</select></label>${grid ? `<div class="seg" id="lbZ"><button data-z="is" class="${st.z !== 'oos' ? 'on' : ''}">Bis ${+st.split.slice(0, 4) - 1}</button><button data-z="oos" class="${st.z === 'oos' ? 'on' : ''}">Gegenprobe</button></div>` : ''}</div>`;
+      const wire = () => { $$('[data-ax]', o).forEach((s) => s.onchange = () => { gAxis[+s.dataset.ax] = s.value; if (gAxis[0] === gAxis[1]) gAxis[1 - +s.dataset.ax] = all.find((k) => k !== s.value); grid = null; heat(o); }); };
+      if (!grid) {
+        o.innerHTML = bar + '<p class="note"><span class="spin"></span> <span id="lbGp">Rechne Varianten …</span></p>'; wire(); if (gridBusy) return; gridBusy = true; const my = seq, ax = gAxis.slice();
+        Depot.ask('calc', { op: 'sweep', ...base(), px: ax[0], xs: axisVals(ax[0]), py: ax[1], ys: axisVals(ax[1]) }, (m) => { const p = $('#lbGp'); if (p && m.note) p.textContent = `Rechne Varianten … ${Math.round(m.prog * 100)} %`; }).then((g) => { gridBusy = false; if (!alive) return; if (my === seq && ax.join() === gAxis.join()) grid = g; if (st.tab === 'varianten') heat($('#lbTab')); }).catch(() => { gridBusy = false; }); return;
+      }
+      const z = st.z === 'oos' ? 'oos' : 'is', F = grid.flat(), mx = Math.max(0.02, ...F.map((x) => Math.abs(x[z].avg))), pos = F.filter((x) => x.is.avg > 0).length, both = F.filter((x) => x.is.avg > 0 && x.oos.avg > 0).length;
+      o.innerHTML = bar + `<p class="lb-lead">${pos} von ${F.length} Varianten waren bis ${+st.split.slice(0, 4) - 1} im Plus, ${both} davon auch in der Gegenprobe.</p><div class="scroll"><table class="lb-heat lb-grid"><thead><tr><th></th>${grid[0].map((x) => `<th>${lab(gAxis[0], x.x)}</th>`).join('')}</tr></thead><tbody>${grid.map((r) => `<tr><th>${lab(gAxis[1], r[0].y)}</th>${r.map((x) => `<td class="${x[z].avg >= 0 ? 'p' : 'm'}${x.x === +c()[gAxis[0]] && x.y === +c()[gAxis[1]] ? ' cur' : ''}" style="--a:${(6 + Math.abs(x[z].avg) / mx * 64).toFixed(0)}%" data-x="${x.x}" data-y="${x.y}" title="${x[z].n} Trades">${x[z].n ? r2(x[z].avg) : '–'}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="note">Ø R pro Trade. Tippe eine Zelle an, um sie zu übernehmen. Gut ist eine große grüne Fläche. Ein einzelnes grünes Feld zwischen roten ist fast immer Zufall.</p>`;
+      wire(); $$('#lbZ button', o).forEach((b) => b.onclick = () => { st.z = b.dataset.z; save(); heat(o); });
+      $$('td[data-x]', o).forEach((t) => t.onclick = () => { c()[gAxis[0]] = +t.dataset.x; c()[gAxis[1]] = +t.dataset.y; st.name = 'Eigene Regel'; save(); rules(); const g = grid; seq++; if (busy) again = true; else calc(); grid = g; });
+    };
+    const keep = () => { const v = verdict(R), y = R.all; st.saved.unshift({ id: J.uid(), at: Date.now(), name: st.name, market: st.market, sess: st.sess, split: st.split, cfg: { ...c() }, v: v[0], vt: v[1], n: y.n, avg: y.avg, oos: R.oos.avg, wr: y.wr, pf: y.pf, dd: y.dd }); st.saved = st.saved.slice(0, 40); J.store.save('labor'); saved(); J.toast('Test gemerkt. Er steht unten in der Vergleichsliste.', 'good'); };
+    const strat = () => { const y = R.all, name = `${st.name} ${st.market}`, L = describe(c(), st.sess, st.market); if (App.strategies.some((s) => s.name === name)) { J.toast('Diese Strategie gibt es schon in deiner Liste.'); return; } App.strategies.push({ id: 'lab' + J.uid(), name, desc: `Strategie-Labor ${R.year[0].k}–${R.year[R.year.length - 1].k}: ${y.n} Trades, Trefferquote ${num(y.wr, 1)} %, Ø ${r2(y.avg, 3)}R, Profit-Faktor ${y.pf == null ? '–' : num(y.pf, 2)}, größter Rückschlag −${num(y.dd, 1)}R. Gegenprobe ab ${st.split.slice(0, 4)}: ${r2(R.oos.avg, 3)}R. Urteil: ${verdict(R)[1]}.`, rules: L.join('\n') }); App.saveStrategies(); J.toast('Gespeichert. Die Regeln stehen jetzt als Checkliste im Order-Ticket.', 'good'); };
+    const jarvis = async () => { const o = $('#lbJo'); o.innerHTML = '<p class="note"><span class="spin"></span> Jarvis prüft …</p>'; try { const s = (x) => ({ trades: x.n, trefferquote: +x.wr.toFixed(1), schnittR: +x.avg.toFixed(3), pf: x.pf && +x.pf.toFixed(2), maxDD: +x.dd.toFixed(1) }); const t = await Jarvis.think(`${Jarvis.persona()}\n\nBewerte diesen Backtest kritisch wie ein Quant, auf Deutsch, höchstens 160 Wörter: Ist der Vorteil echt oder Zufall? Größte Schwäche? Dann 2 konkrete nächste Tests. Keine Kauf- oder Verkaufsempfehlung.\n\n${JSON.stringify({ markt: st.market, regeln: describe(c(), st.sess, st.market), gesamt: s(R.all), bis: s(R.is), gegenprobe: s(R.oos), besserAlsWuerfeln: R.rnd && R.rnd.better, jahre: R.year.map((y) => [y.k, y.n, +y.avg.toFixed(3)]), kostenInR: R.costR })}`); o.innerHTML = J.md(typeof t === 'string' ? t : t.text || ''); } catch (e) { o.innerHTML = `<p class="note">${esc(Jarvis.err(e))}</p>`; } };
+    const saved = () => { const o = $('#lbSaved'); if (!st.saved.length) { o.hidden = true; return; } o.hidden = false; o.innerHTML = `<h3>Gemerkte Tests</h3><div class="scroll"><table class="lb-tr"><thead><tr><th>Regel</th><th>Markt</th><th>Urteil</th><th class="r">Trades</th><th class="r">Ø R</th><th class="r">Gegenprobe</th><th class="r">Treffer</th><th class="r">Rückschlag</th><th></th></tr></thead><tbody>${st.saved.map((s) => `<tr class="click" data-id="${s.id}"><td><b>${esc(s.name)}</b></td><td>${s.market} · ${SN[s.sess]}</td><td><span class="lb-chip ${s.v}">${esc(s.vt)}</span></td><td class="r">${num(s.n, 0)}</td><td class="r ${cls(s.avg)}">${r2(s.avg, 3)}</td><td class="r ${cls(s.oos)}">${r2(s.oos, 3)}</td><td class="r">${num(s.wr, 1)} %</td><td class="r">−${num(s.dd, 1)}R</td><td><button class="btn sm ghost" data-del="${s.id}" aria-label="Test löschen">✕</button></td></tr>`).join('')}</tbody></table></div>`;
+      $$('[data-del]', o).forEach((b) => b.onclick = (e) => { e.stopPropagation(); st.saved = st.saved.filter((s) => s.id !== b.dataset.del); J.store.save('labor'); saved(); });
+      $$('tr[data-id]', o).forEach((r) => r.onclick = () => { const s = st.saved.find((x) => x.id === r.dataset.id); Object.assign(st, { market: s.market, sess: s.sess, split: s.split, cfg: { ...LabCore.DEF, ...s.cfg }, name: s.name }); save(); head(); rules(); go(); el.scrollIntoView({ behavior: 'smooth' }); }); };
+    $$('#lbMk button').forEach((b) => b.onclick = () => { if (st.market === b.dataset.m) return; st.market = b.dataset.m; const m = MK.find((x) => x[0] === st.market); st.sess = m[3]; c().cost = m[2]; save(); head(); rules(); go(); });
+    $$('#lbTpl button').forEach((b) => b.onclick = () => useTpl(+b.dataset.i));
+    const ti = TPL.findIndex((t) => t[0] === st.name); if (ti >= 0) $$('#lbTpl button')[ti].classList.add('on');
+    head(); rules(); saved(); go();
+    return () => { alive = false; if (off) off(); if (gridBusy) Depot.stop('calc'); };
+  };
+  J.laborDescribe = describe; J.laborOpenTrade = openTrade; J.laborTpl = TPL;
+}
+
+/* Trade-Rat (Dez 2026) – Seite #rat, auch als Reiter im Jarvis-HUD (…/?hud=1#rat).
+   20 Agenten mit je einer klaren Aufgabe werten echte Daten aus: Archiv/Tageskerzen, News, Kalender, COT, Quartalszahlen, Zwischenmärkte, dein Journal.
+   Kern (rat-core.js): 720 Varianten aus Einstieg × Stop × Ziel × Haltedauer, gerechnet auf jedem Tag der Historie, bewertet an den Tagen, die heute am ähnlichsten waren.
+   Das Ergebnis ist eine Statistik der Vergangenheit, kein Kaufsignal. Jeder Agent sagt „keine Daten“, statt etwas zu erfinden. */
+'use strict';
+{
+  const { $, $$, esc, num } = J;
+  const HUD = /[?&]hud=1/.test(location.search);
+  const ACC = (location.search.match(/[?&]acc=(\d+),(\d+),(\d+)/) || []).slice(1).map(Number);
+  if (HUD) { document.documentElement.classList.add('rat-hud'); if (ACC.length === 3) document.documentElement.style.setProperty('--rat-acc', ACC.join(',')); }
+  const r2 = (v, d = 2) => (v > 0 ? '+' : v < 0 ? '−' : '') + num(Math.abs(v), d);
+  const pc = (v, d = 0) => num(v * 100, d) + ' %';
+  /* [Symbol, Name, News-Schlüssel, COT-ID, Kosten in % vom Kurs] */
+  const MK = [
+    ['ar:NAS100', 'Nasdaq 100', 'nas', 'NQ', 0.00006], ['ar:US500', 'S&P 500', 'spx', 'ES', 0.00008], ['ar:US30', 'Dow Jones', 'spx', 'YM', 0.00008], ['ar:GER40', 'DAX 40', 'dax', null, 0.00008], ['ar:XAUUSD', 'Gold', 'gold', 'GC', 0.0001],
+    ['BTC-USD', 'Bitcoin', 'btc', null, 0.001], ['ETH-USD', 'Ethereum', 'btc', null, 0.001], ['SOL-USD', 'Solana', 'btc', null, 0.0015], ['CL=F', 'Rohöl WTI', 'oil', 'CL', 0.0004], ['EURUSD=X', 'EUR/USD', 'usd', '6E', 0.0001]
+  ].concat([['NVDA', 'Nvidia'], ['AAPL', 'Apple'], ['MSFT', 'Microsoft'], ['AMZN', 'Amazon'], ['META', 'Meta'], ['GOOGL', 'Alphabet'], ['TSLA', 'Tesla'], ['AVGO', 'Broadcom'], ['AMD', 'AMD'], ['PLTR', 'Palantir'], ['NFLX', 'Netflix'], ['JPM', 'JPMorgan'], ['SPY', 'S&P-500-ETF'], ['QQQ', 'Nasdaq-ETF'], ['SAP.DE', 'SAP'], ['SIE.DE', 'Siemens'], ['RHM.DE', 'Rheinmetall'], ['ALV.DE', 'Allianz'], ['MBG.DE', 'Mercedes-Benz'], ['BMW.DE', 'BMW'], ['IFX.DE', 'Infineon']].map((x) => [x[0], x[1], /DE$/.test(x[0]) ? 'dax' : x[0] === 'SPY' ? 'spx' : 'nas', null, 0.0005, 1]));
+  const HZ = [[1, '1 Tag'], [3, '3 Tage'], [5, '1 Woche'], [10, '2 Wochen'], [15, '3 Wochen']];
+  const ENTN = (v) => v.e === 'mkt' ? 'Sofort zum nächsten Kurs' : v.e === 'pull' ? `Erst nach Rücklauf um ${num(v.ex, 2)} ATR` : `Erst bei Ausbruch um ${num(v.ex, 2)} ATR`;
+  const dirN = (d) => (d > 0 ? 'Long' : 'Short');
+  const MON = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+  const clamp = (v, a = -1, b = 1) => Math.max(a, Math.min(b, v));
+
+  /* ---------- Die Agenten. v = Stimme −1…+1 (null = stimmt nicht ab), t = Befund in einem Satz ---------- */
+  const AG = [
+    ['trend', 'Trend', 'Lage zu den 20-, 50- und 200-Tage-Linien', (x) => { const f = x.r.f, c = x.r.now.c, a = [c > f.s20, c > f.s50, f.s200 === f.s200 ? c > f.s200 : null].filter((q) => q !== null), k = a.filter(Boolean).length; return { v: (k / a.length * 2 - 1) * 0.8, t: k === a.length ? 'Kurs liegt über allen Durchschnitten: Aufwärtstrend.' : k === 0 ? 'Kurs liegt unter allen Durchschnitten: Abwärtstrend.' : `Kurs liegt über ${k} von ${a.length} Durchschnitten: gemischt.` }; }],
+    ['mom', 'Schwung', 'RSI und Bewegung der letzten 5 Tage', (x) => { const f = x.r.f, m = f.v[2]; return { v: clamp(m / 3), t: `RSI ${num(f.rsi, 0)}, in 5 Tagen ${r2(m, 1)} ATR.${f.rsi > 70 ? ' Heiß gelaufen.' : f.rsi < 30 ? ' Stark überverkauft.' : ''}` }; }],
+    ['struct', 'Struktur', 'Platz in der 20-Tage-Spanne', (x) => { const p = x.r.brk.pos; return { v: clamp((p - 0.5) * 1.2), t: `Kurs steht bei ${pc(p)} der 20-Tage-Spanne (${x.px(x.r.f.ll)} bis ${x.px(x.r.f.hh)}).` }; }],
+    ['liq', 'Liquidität', 'Abstand zu markanten Hochs und Tiefs', (x) => { const r = x.r, L = [['Vortageshoch', r.pd.h], ['Vortagestief', r.pd.l], ['5-Tage-Hoch', r.wk.h], ['5-Tage-Tief', r.wk.l], ['20-Tage-Hoch', r.f.hh], ['20-Tage-Tief', r.f.ll]], up = L.filter((q) => q[1] > r.now.c).sort((a, b) => a[1] - b[1])[0], dn = L.filter((q) => q[1] < r.now.c).sort((a, b) => b[1] - a[1])[0]; return { v: null, t: `${up ? `Oben: ${up[0]} ${x.px(up[1])} (${num((up[1] - r.now.c) / r.f.atr, 1)} ATR). ` : 'Oben kein markantes Hoch mehr. '}${dn ? `Unten: ${dn[0]} ${x.px(dn[1])} (${num((r.now.c - dn[1]) / r.f.atr, 1)} ATR).` : 'Unten kein markantes Tief mehr.'}` }; }],
+    ['vol', 'Schwankung', 'ATR im Vergleich zum letzten Jahr', (x) => { const f = x.r.f; return { v: null, w: f.vol > 0.85, t: `Tagesspanne ${x.px(f.atr)} (${num(f.atr / x.r.now.c * 100, 1)} %), höher als an ${pc(f.vol)} der letzten 250 Tage.${f.vol > 0.85 ? ' Sehr unruhig: Position kleiner wählen.' : f.vol < 0.2 ? ' Ungewöhnlich ruhig.' : ''}` }; }],
+    ['twin', 'Zwillings-Tage', 'Ähnlichste Tage der Historie', (x) => { const u = x.r.up; return { v: clamp(u.fwd / 0.8), t: `${x.r.near} ähnliche Tage: danach ${pc(u.near)} höher (normal ${pc(u.all)}), im Schnitt ${r2(u.fwd, 2)} ATR.` }; }],
+    ['mean', 'Gummiband', 'Was nach diesem Abstand zur 20-Tage-Linie kam', (x) => { const e = x.r.ext; if (e.n < 30) return { v: null, t: `Nur ${e.n} Tage mit diesem Abstand (${r2(e.z, 1)} ATR). Zu wenig.` }; return { v: clamp((e.up - x.r.up.all) * 5), t: `${r2(e.z, 1)} ATR zur 20-Tage-Linie. An ${e.n} solchen Tagen lag der Kurs danach in ${pc(e.up)} höher (normal ${pc(x.r.up.all)}).` }; }],
+    ['brk', 'Ausbruch', 'Was in dieser Spannen-Lage passierte', (x) => { const b = x.r.brk; if (b.n < 30) return { v: null, t: `Nur ${b.n} vergleichbare Tage.` }; return { v: clamp((b.up - x.r.up.all) * 5), t: `An ${b.n} Tagen in dieser Lage der Spanne ging es in ${pc(b.up)} weiter nach oben (normal ${pc(x.r.up.all)}).` }; }],
+    ['seas', 'Saison', 'Gleicher Monat in früheren Jahren', (x) => { const s = x.r.seas; if (s.yrs < 3 || s.n < 40) return { v: null, t: `${MON[s.mon]}: nur ${s.yrs} Jahr${s.yrs === 1 ? '' : 'e'} Daten, keine Aussage.` }; return { v: clamp((s.up - x.r.up.all) * 3), t: `${MON[s.mon]} aus ${s.yrs} Jahren: ${pc(s.up)} der Fälle höher (normal ${pc(x.r.up.all)}).` }; }],
+    ['news', 'Nachrichten', 'Ton der Meldungen der letzten 48 Stunden', (x) => { if (!x.news) return { v: null, off: 1, t: 'Nachrichten gerade nicht erreichbar.' }; const rel = x.news.items.filter((n) => n.age < 48 && (x.m[5] ? n.title.toLowerCase().includes(x.m[1].toLowerCase().split('-')[0]) : n.assets.includes(x.m[2]))); if (rel.length < 3) return { v: null, t: `Nur ${rel.length} passende Meldungen in 48 Stunden.` }; let s = 0, w = 0; for (const n of rel) { const k = n.score / 100 * (n.age < 24 ? 1 : 0.5); s += NewsHub.effTone(n, x.m[2]) * k * (x.m[2] === 'usd' ? -1 : 1); w += k; } const v = w ? s / w : 0, top = rel.slice().sort((a, b) => b.score - a.score)[0]; return { v: clamp(v * 1.5), t: `${rel.length} Meldungen, Ton ${v > 0.08 ? 'eher positiv' : v < -0.08 ? 'eher negativ' : 'neutral'}. Wichtigste: „${top.title.slice(0, 90)}“ (${top.src || '?'}).` }; }],
+    ['geo', 'Geopolitik', 'Kritische Meldungen weltweit', (x) => { if (!x.news) return { v: null, off: 1, t: 'Nachrichten gerade nicht erreichbar.' }; const g = x.news.items.filter((n) => n.age < 48 && n.sev === 'krit' && n.themes.includes('geo')), safe = ['gold', 'oil'].includes(x.m[2]); return { v: g.length >= 4 ? (safe ? 0.4 : -0.4) : 0, w: g.length >= 8, t: g.length ? `${g.length} kritische Meldungen in 48 Stunden.${g.length >= 4 ? (safe ? ' Das stützt diesen Markt oft.' : ' Risiko für plötzliche Kurslücken.') : ''}` : 'Keine kritischen Meldungen in 48 Stunden.' }; }],
+    ['cal', 'Termine', 'Wichtige Wirtschaftsdaten in der Haltedauer', (x) => { const now = Date.now(), end = now + x.H * 1.45 * 864e5, eu = x.m[2] === 'dax', ev = (x.cal ? x.cal.events : []).filter((e) => e.impact === 'High' && (e.country === 'USD' || (eu && e.country === 'EUR'))).map((e) => [Date.parse(e.date), e.title]).filter((e) => e[0] > now && e[0] < end); for (const e of Econ.between(now / 1000, end / 1000)) if (!ev.some((q) => Math.abs(q[0] - e.t * 1000) < 36e5)) ev.push([e.t * 1000, Econ.KINDS[e.kind].name || e.kind]); ev.sort((a, b) => a[0] - b[0]); const s = ev.slice(0, 3).map((e) => `${e[1]} (${new Date(e[0]).toLocaleString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })})`).join(', '); return { v: null, w: ev.length > 0, t: ev.length ? `${ev.length} wichtige${ev.length === 1 ? 'r' : ''} Termin${ev.length === 1 ? '' : 'e'}: ${s}.` : 'Kein wichtiger Termin bekannt in dieser Haltedauer.' }; }],
+    ['earn', 'Quartalszahlen', 'Firmenzahlen in der Haltedauer', (x) => { if (!x.earn) return { v: null, off: 1, t: 'Terminliste gerade nicht erreichbar.' }; const a = J.today(), b = J.dayOf(Date.now() / 1000 + x.H * 1.45 * 86400), key = (e) => e.date || '', next = (x.earn.companies || []).filter((c) => c.next && c.next.date).map((c) => ({ sym: c.sym, date: c.next.date, mcap: 1e12 })), cl = x.earn.calendar || [], L = cl.concat(next.filter((q) => !cl.some((e) => e.sym === q.sym))).filter((e) => key(e) >= a && key(e) <= b), own = x.m[5] ? L.filter((e) => e.sym === x.m[0]) : [], big = L.filter((e) => (e.mcap || 0) >= 2e11); if (own.length) return { v: null, w: true, t: `${x.m[1]} meldet am ${J.date(key(own[0]))} selbst Zahlen. Kurslücken sind dann normal.` }; if (['dax', 'gold', 'oil', 'btc', 'usd'].includes(x.m[2])) return { v: null, t: 'Für diesen Markt nicht entscheidend.' }; return { v: null, w: big.length > 0, t: big.length ? `Große Firmen melden: ${big.slice(0, 4).map((e) => e.sym).join(', ')}.` : 'Keine Zahlen großer Firmen im Kalender.' }; }],
+    ['cot', 'Positionierung', 'Was Fonds laut CFTC halten', (x) => { const m = x.cot && x.m[3] && x.cot.markets.find((q) => q.id === x.m[3]); if (!m) return { v: null, off: 1, t: 'Für diesen Markt gibt es keine COT-Daten.' }; const s = EdgeStats.cotStats(m, x.cot).main; return { v: s.idx >= 90 ? -0.4 : s.idx <= 10 ? 0.4 : clamp(Math.sign(s.chg) * 0.2), w: s.idx >= 90 || s.idx <= 10, t: `${s.name}: COT-Index ${num(s.idx, 0)} von 100, Woche ${r2(s.chg, 0)} Kontrakte.${s.idx >= 90 ? ' Extrem long, Gefahr eines Ausstiegs.' : s.idx <= 10 ? ' Extrem short, Gefahr eines Rücklaufs nach oben.' : ''}` }; }],
+    ['inter', 'Zwischenmärkte', 'VIX, Dollar und US-Zinsen mit gemessener Korrelation', (x) => { if (!x.inter.length) return { v: null, off: 1, t: 'Vergleichsmärkte gerade nicht erreichbar.' }; const own = new Map(x.r.c.map((q) => [J.dayOf(q[0]), q[4]])); let s = 0, k = 0; const P = []; for (const [n, j] of x.inter) { const a = [], b = []; let p = null; for (const q of j.d1.slice(-90)) { const d = J.dayOf(q[0]), o = own.get(d); if (o == null || !(q[4] > 0)) continue; if (p) { a.push(o / p[0] - 1); b.push(q[4] / p[1] - 1); } p = [o, q[4]]; } if (a.length < 30) continue; const ma = a.reduce((u, v) => u + v, 0) / a.length, mb = b.reduce((u, v) => u + v, 0) / b.length; let sab = 0, sa = 0, sb = 0; a.forEach((v, i) => { sab += (v - ma) * (b[i] - mb); sa += (v - ma) ** 2; sb += (b[i] - mb) ** 2; }); const c = sab / Math.sqrt(sa * sb || 1), z = j.d1, ch = z[z.length - 1][4] / z[Math.max(0, z.length - 6)][4] - 1, sd = Math.sqrt(sb / b.length) * Math.sqrt(5); s += c * clamp(ch / (sd || 1)); k++; P.push(`${n} ${r2(ch * 100, 1)} % (Korr. ${r2(c, 2)})`); } if (!k) return { v: null, t: 'Zu wenig gemeinsame Handelstage.' }; return { v: clamp(s / k * 1.4), t: `In 5 Tagen: ${P.join(', ')}. Zusammen ${s / k > 0.08 ? 'Rückenwind' : s / k < -0.08 ? 'Gegenwind' : 'neutral'}.` }; }],
+    ['calc', 'Varianten-Rechner', 'Hunderte Einstiege, Stops und Ziele', (x) => { const b = x.r.best; return { v: b.d * clamp(0.3 + b.a.avg), t: `${num(x.r.nVar, 0)} Varianten auf ${num(x.r.pool, 0)} Tagen, zusammen ${num(x.r.nSim / 1e6, 2)} Mio. Durchläufe. Vorn: ${dirN(b.d)}, Stop ${num(b.s, 2)} ATR, Ziel ${num(b.rr, 2)}R.` }; }],
+    ['hold', 'Gegenprobe', 'Neuere ähnliche Tage, die bei der Auswahl gesperrt waren', (x) => { const b = x.r.best, ok = b.z.avg > 0; return { v: b.z.n < 10 ? null : b.d * (ok ? 0.6 : -0.3), w: !ok, t: `Auswahl: ${r2(b.a.avg)}R aus ${b.a.n} Fällen. Gegenprobe: ${r2(b.z.avg)}R aus ${b.z.n}. ${b.z.n < 10 ? 'Zu wenige Fälle.' : ok ? 'Hält auch dort.' : 'Bricht dort weg.'}` }; }],
+    ['crit', 'Kritiker', 'Könnte das Ergebnis Zufall sein?', (x) => { const c = x.r.chance; return { v: null, w: c > 0.1, t: `In ${pc(c)} der Zufalls-Tests war die beste Variante genauso gut oder besser. ${c <= 0.05 ? 'Das spricht gegen Zufall.' : c <= 0.1 ? 'Grenzwertig.' : 'Das kann gut Zufall sein.'}` }; }],
+    ['risk', 'Risiko', 'Verlustserie und passende Größe', (x) => { const b = x.r.best, l = 1 - b.p; let k = 1; while (Math.pow(l, k) * 20 > 0.5 && k < 20) k++; return { v: null, t: `Bei ${pc(b.p)} Gewinn-Trades sind in 20 Trades etwa ${k} Verluste am Stück normal. Mit 1 % Risiko pro Trade wären das −${num(k, 0)} %.` }; }],
+    ['me', 'Dein Journal', 'Deine eigenen Trades in diesem Markt', (x) => { const own = (App.ownJournal ? App.ownJournal() : J.journal()).filter((t) => t && t.status !== 'open' && isFinite(t.pnl)), id = x.m[0].replace('ar:', ''), a = own.filter((t) => String(t.sym || t.symbol || '').toUpperCase().includes(id.split('-')[0].toUpperCase())), f = (s) => { const q = a.filter((t) => (s > 0 ? t.side > 0 || t.side === 'long' : t.side < 0 || t.side === 'short')); return [q.length, q.filter((t) => t.pnl > 0).length]; }, L = f(1), S = f(-1); if (HUD && !own.length) return { v: null, off: 1, t: 'Dein Journal liegt in der App, nicht im HUD.' }; return a.length < 10 ? { v: null, t: `Erst ${a.length} eigene Trades in diesem Markt. Ab 10 zählt deine Statistik mit.` } : { v: null, t: `Long ${L[0]} Trades (${L[0] ? pc(L[1] / L[0]) : '–'} Treffer), Short ${S[0]} (${S[0] ? pc(S[1] / S[0]) : '–'}).` }; }]
+  ];
+
+  /* ---------- Partikel-Bühne ---------- */
+  function stage(host, onPick) {
+    const cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true'); host.appendChild(cv);
+    const g = cv.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)').matches, weak = (navigator.hardwareConcurrency || 4) <= 4 || matchMedia('(pointer: coarse)').matches;
+    let W = 0, H = 0, dpr = 1, raf = 0, on = true, mode = 'idle', prog = 0, tone = null, t0 = performance.now(), energy = 0.25, hov = -1;
+    const light = !HUD && document.documentElement.hasAttribute('data-light'), A = ACC.length === 3 ? ACC : light ? [0, 98, 214] : [122, 150, 255], G2 = light ? [138, 92, 246] : [236, 190, 105], UP = light ? [22, 140, 100] : [61, 220, 151], DN = light ? [214, 48, 74] : [255, 93, 115], NE = light ? [120, 128, 150] : [150, 160, 190];
+    const N = HUD ? (weak ? 1700 : 3000) : weak ? 1100 : 2000, Pt = [];
+    for (let i = 0; i < N; i++) { const y = 1 - 2 * (i + 0.5) / N, r = Math.sqrt(1 - y * y), a = i * 2.399963; Pt.push([Math.cos(a) * r, y, Math.sin(a) * r, Math.random(), 0.6 + Math.random() * 0.8]); }
+    /* Teilchen-Scheibe um die Kugel: jedes läuft auf eigener Bahn, innen schneller */
+    const disc = Array.from({ length: HUD ? (weak ? 700 : 1500) : weak ? 350 : 800 }, () => { const r = 1.12 + Math.pow(Math.random(), 1.7) * 0.95; return [r, Math.random() * 6.2832, 0.34 / Math.pow(r, 1.5) * (0.85 + Math.random() * 0.3), (Math.random() - 0.5) * 0.07, Math.random()]; });
+    const dust = Array.from({ length: HUD ? (weak ? 90 : 220) : 0 }, () => [Math.random(), Math.random(), Math.random() * 0.7 + 0.3, Math.random() * 6.28]);
+    const node = AG.map((a, i) => ({ st: 0, v: 0, warn: 0, a: i / AG.length * 6.2832 - 1.5708, glow: 0 })), fly = [];
+    const size = () => { const r = host.getBoundingClientRect(); W = r.width; H = r.height; dpr = Math.min(2, devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px'; };
+    const ro = new ResizeObserver(() => { size(); if (still || !raf) draw(performance.now()); }); ro.observe(host); size();
+    const rgb = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`, mix = (a, b, k) => [0, 1, 2].map((i) => Math.round(a[i] + (b[i] - a[i]) * k));
+    const geo = () => { const wide = W > 640, R = Math.min(W * (wide ? 0.3 : 0.36), H * 0.37); return { cx: W / 2, cy: H / 2, R, rx: Math.min(W / 2 - (wide ? 70 : 26), R * (wide ? 1.75 : 1.16)), ry: Math.min(H / 2 - 26, R * 1.16), core: R * (wide ? 0.6 : 0.56) }; };
+    const pos = (i, q) => [q.cx + Math.cos(node[i].a) * q.rx, q.cy + Math.sin(node[i].a) * q.ry];
+    function draw(t) {
+      const s = (t - t0) / 1000, q = geo(); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); g.globalCompositeOperation = light ? 'source-over' : 'lighter';
+      energy += ((mode === 'work' ? 1 : mode === 'done' ? 0.4 : 0.25) - energy) * 0.04;
+      const base = tone === 'up' ? UP : tone === 'dn' ? DN : tone === 'mut' && !HUD ? NE : A;
+      for (const d of dust) { const x = (d[0] + s * 0.004 * d[2]) % 1 * W, y = (d[1] + Math.sin(s * 0.2 + d[3]) * 0.01) * H; g.fillStyle = rgb(A, 0.1 + 0.25 * d[2] * (0.5 + 0.5 * Math.sin(s + d[3]))); g.fillRect(x, y, d[2] * 1.5, d[2] * 1.5); }
+      const hl = g.createRadialGradient(q.cx, q.cy, 0, q.cx, q.cy, q.core * 1.7); hl.addColorStop(0, rgb(base, light ? 0.13 : 0.2 + energy * 0.12)); hl.addColorStop(1, rgb(base, 0)); g.fillStyle = hl; g.fillRect(q.cx - q.core * 1.8, q.cy - q.core * 1.8, q.core * 3.6, q.core * 3.6);
+      /* Scheibe: hintere Hälfte vor der Kugel zeichnen, vordere danach */
+      const tilt = 0.3, rot = -0.2, ring = (front) => { for (const p of disc) { const a = p[1] + s * p[2] * (0.6 + energy * 1.6), zz = Math.sin(a) * p[0]; if (zz > 0 !== front) continue; const x0 = Math.cos(a) * p[0], y0 = zz * tilt + p[3], X = q.cx + (x0 * Math.cos(rot) - y0 * Math.sin(rot)) * q.core, Y = q.cy + (x0 * Math.sin(rot) + y0 * Math.cos(rot)) * q.core, fade = Math.min(1, (2.1 - p[0]) * 1.3), sz = (front ? 1.5 : 1.1) + p[4] * 0.7; g.fillStyle = rgb(p[4] > 0.7 ? G2 : mix(base, light ? [40, 60, 120] : [255, 255, 255], light ? 0.1 : 0.18 * p[4]), (front ? 0.75 : 0.36) * fade * (0.4 + p[4] * 0.6)); g.fillRect(X - sz / 2, Y - sz / 2, sz, sz); } };
+      ring(false);
+      /* Kugel */
+      const ry = s * (0.16 + energy * 0.5), rx = 0.38, cy = Math.cos(ry), sy = Math.sin(ry), cx = Math.cos(rx), sx = Math.sin(rx);
+      for (const p of Pt) {
+        const w = 1 + 0.07 * Math.sin(p[0] * 3 + s * 1.7) * Math.cos(p[1] * 4 - s * 1.2) * (0.5 + energy) + (mode === 'work' ? 0.05 * Math.sin(p[3] * 40 + s * 5) : 0);
+        const x0 = p[0] * cy + p[2] * sy, z0 = p[2] * cy - p[0] * sy, y1 = p[1] * cx - z0 * sx, z = p[1] * sx + z0 * cx, k = 1 / (1.75 - z * 0.55) * 1.3, X = q.cx + x0 * q.core * w * k, Y = q.cy + y1 * q.core * w * k;
+        const lit = mode === 'work' ? (p[1] * -0.5 + 0.5 < prog ? 1 : 0.35) : 1, a = (0.14 + 0.72 * (z + 1) / 2) * lit, c = p[3] > 0.82 ? mix(base, G2, 0.75) : base, sz = p[4] * k * (light ? 1.75 : 1.7);
+        g.fillStyle = rgb(c, a * (light ? 0.95 : 0.9)); g.fillRect(X - sz / 2, Y - sz / 2, sz, sz);
+      }
+      ring(true);
+      /* Bahn */
+      g.lineWidth = 1; g.strokeStyle = rgb(NE, light ? 0.28 : 0.16); g.beginPath(); g.ellipse(q.cx, q.cy, q.rx, q.ry, 0, 0, 6.2832); g.stroke();
+      /* fliegende Teilchen vom Agenten zur Mitte */
+      if (!still) for (let i = 0; i < node.length; i++) if (node[i].st === 1 && Math.random() < 0.5 || node[i].st === 2 && mode !== 'idle' && Math.random() < 0.035) fly.push([i, 0, (Math.random() - 0.5) * 0.7, 0.008 + Math.random() * 0.012]);
+      for (let i = fly.length - 1; i >= 0; i--) { const f = fly[i]; f[1] += f[3]; if (f[1] >= 1) { fly.splice(i, 1); continue; } const [ax, ay] = pos(f[0], q), e = f[1] * f[1] * (3 - 2 * f[1]), dx = q.cx - ax, dy = q.cy - ay, b = Math.sin(e * 3.1416) * f[2] * 0.4, X = ax + dx * e * 0.86 - dy * b, Y = ay + dy * e * 0.86 + dx * b, n = node[f[0]], c = n.st < 2 ? A : n.v > 0.1 ? UP : n.v < -0.1 ? DN : NE; g.fillStyle = rgb(c, 0.75 * (1 - Math.abs(f[1] - 0.5))); g.beginPath(); g.arc(X, Y, 1.4, 0, 6.3); g.fill(); }
+      /* Agenten */
+      const names = W > 760; g.font = `600 ${HUD ? 11.5 : 11}px Inter, system-ui, sans-serif`; g.textBaseline = 'middle';
+      node.forEach((n, i) => { const [x, y] = pos(i, q), c = n.st < 2 ? (n.st ? A : NE) : n.v > 0.1 ? UP : n.v < -0.1 ? DN : NE; n.glow += ((n.st === 1 ? 1 : hov === i ? 0.8 : n.st === 2 ? 0.3 : 0) - n.glow) * 0.1; const r = 4 + n.glow * 2.2; if (n.glow > 0.02) { const h = g.createRadialGradient(x, y, 0, x, y, 20); h.addColorStop(0, rgb(c, 0.45 * n.glow)); h.addColorStop(1, rgb(c, 0)); g.fillStyle = h; g.fillRect(x - 20, y - 20, 40, 40); } g.fillStyle = rgb(c, n.st ? 1 : 0.45); g.beginPath(); g.arc(x, y, r, 0, 6.3); g.fill(); if (n.warn) { g.strokeStyle = rgb(light ? [214, 130, 20] : [240, 178, 70], 0.95); g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, r + 3.5, 0, 6.3); g.stroke(); }
+        if (names) { g.globalCompositeOperation = 'source-over'; const cs = Math.cos(n.a), mid = Math.abs(cs) < 0.05, right = cs >= 0; g.textAlign = mid ? 'center' : right ? 'left' : 'right'; g.fillStyle = light ? `rgba(30,34,50,${n.st ? 0.85 : 0.45})` : `rgba(226,232,248,${n.st ? 0.88 : 0.42})`; g.fillText(AG[i][1], x + (mid ? 0 : right ? 13 : -13), y + (mid ? Math.sign(Math.sin(n.a)) * 17 : 0)); g.textAlign = 'left'; g.globalCompositeOperation = light ? 'source-over' : 'lighter'; } });
+      g.globalCompositeOperation = 'source-over';
+    }
+    const loop = (t) => { raf = 0; draw(t); if (on && !still) raf = requestAnimationFrame(loop); };
+    const io = new IntersectionObserver((e) => { on = e[0].isIntersecting; if (on && !raf) raf = requestAnimationFrame(loop); }); io.observe(host);
+    const at = (ev) => { const r = cv.getBoundingClientRect(), q = geo(); let b = -1, bd = 28; node.forEach((n, i) => { const [x, y] = pos(i, q), d = Math.hypot(ev.clientX - r.left - x, ev.clientY - r.top - y); if (d < bd) { bd = d; b = i; } }); return b; };
+    cv.onpointermove = (e) => { hov = at(e); cv.style.cursor = hov >= 0 ? 'pointer' : ''; if (still) draw(performance.now()); }; cv.onpointerleave = () => { hov = -1; }; cv.onclick = (e) => { const i = at(e); if (i >= 0) onPick(i); };
+    return { set(m, tn) { mode = m; tone = tn || null; if (m === 'work') { prog = 0; node.forEach((n) => { n.st = 0; n.v = 0; n.warn = 0; }); } if (still) draw(performance.now()); }, prog(p) { prog = p; if (still) draw(performance.now()); }, busy(i) { if (node[i].st < 1) node[i].st = 1; }, agent(i, r) { node[i].st = 2; node[i].v = r.v || 0; node[i].warn = r.w ? 1 : 0; if (still) draw(performance.now()); }, stop() { on = false; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); cv.remove(); } };
+  }
+
+  /* ---------- Kurs mit Fächer und Zonen ---------- */
+  function ladder(host, r, v, px) {
+    const nar = host.clientWidth < 480, W = nar ? 400 : 760, H = nar ? 280 : 320, C = r.c.slice(nar ? -26 : -46), n = C.length, F = r.fan, pr = 74, w = W - pr, bw = w / (n + F.length + 1), all = C.flatMap((c) => [c[2], c[3]]).concat(F.map((f) => f[0]), F.map((f) => f[4]), [v.ent, v.stop, v.tgt]), hi0 = Math.max(...all), lo0 = Math.min(...all), p = (hi0 - lo0) * 0.05, hi = hi0 + p, lo = lo0 - p, Y = (x) => (hi - x) / (hi - lo) * H, X = (i) => (i + 0.5) * bw, x0 = X(n - 1);
+    const band = (a, b) => `M${x0},${Y(r.now.c)} ` + F.map((f, i) => `L${X(n + i)},${Y(f[b])}`).join(' ') + ' ' + F.slice().reverse().map((f, i) => `L${X(n + F.length - 1 - i)},${Y(f[a])}`).join(' ') + 'Z';
+    const tag = (y, t, c) => `<g class="${c}"><line x1="${x0}" x2="${w}" y1="${y}" y2="${y}"/><rect x="${w + 2}" y="${y - 10}" width="${pr - 3}" height="20" rx="5"/><text x="${w + pr / 2}" y="${y + 4}" text-anchor="middle">${t}</text></g>`;
+    const T = [[Y(v.tgt), px(v.tgt), 'p'], [Y(v.ent), px(v.ent), 'e'], [Y(v.stop), px(v.stop), 'm']].sort((a, b) => a[0] - b[0]);
+    host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Kursverlauf mit Einstieg ${px(v.ent)}, Stop ${px(v.stop)} und Ziel ${px(v.tgt)}"><rect class="zp" x="${x0}" y="${Math.min(Y(v.ent), Y(v.tgt))}" width="${w - x0}" height="${Math.abs(Y(v.ent) - Y(v.tgt))}"/><rect class="zm" x="${x0}" y="${Math.min(Y(v.ent), Y(v.stop))}" width="${w - x0}" height="${Math.abs(Y(v.ent) - Y(v.stop))}"/><path class="f1" d="${band(0, 4)}"/><path class="f2" d="${band(1, 3)}"/><path class="f3" d="M${x0},${Y(r.now.c)} ${F.map((f, i) => `L${X(n + i)},${Y(f[2])}`).join(' ')}"/>${C.map((c, i) => { const u = c[4] >= c[1]; return `<g class="${u ? 'cu' : 'cd'}"><line x1="${X(i)}" x2="${X(i)}" y1="${Y(c[2])}" y2="${Y(c[3])}"/><rect x="${X(i) - bw * 0.34}" y="${Math.min(Y(c[1]), Y(c[4]))}" width="${bw * 0.68}" height="${Math.max(1, Math.abs(Y(c[1]) - Y(c[4])))}"/></g>`; }).join('')}${T.map((t) => tag(...t)).join('')}</svg>`;
+  }
+  /* Wolke aller Varianten: Trefferquote gegen Ø R */
+  function cloud(host, r, pick) {
+    const nar = host.clientWidth < 480, W = nar ? 400 : 760, H = 250, L = 44, B = 28, P = r.cloud.filter((c) => c[3] >= 12), xs = P.map((c) => c[0]), ys = P.map((c) => c[1]), x0 = Math.max(0, Math.min(...xs) - 0.03), x1 = Math.min(1, Math.max(...xs) + 0.03), y0 = Math.min(-0.1, ...ys) - 0.05, y1 = Math.max(0.1, ...ys) + 0.05, X = (v) => L + (v - x0) / (x1 - x0) * (W - L - 10), Y = (v) => (y1 - v) / (y1 - y0) * (H - B);
+    const st = nar ? 0.2 : 0.1; let tx = ''; for (let v = Math.ceil(x0 / st) * st; v <= x1; v += st) tx += `<text x="${X(v)}" y="${H - 8}" text-anchor="middle">${num(v * 100, 0)} %</text>`;
+    host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${P.length} Varianten nach Trefferquote und Durchschnitt"><line class="z" x1="${L}" x2="${W - 10}" y1="${Y(0)}" y2="${Y(0)}"/><text x="${L - 8}" y="${Y(0) + 4}" text-anchor="end">0R</text><text x="${L - 8}" y="14" text-anchor="end">${r2(y1, 1)}R</text><text x="${L - 8}" y="${H - B}" text-anchor="end">${r2(y0, 1)}R</text>${tx}${P.map((c) => `<circle cx="${X(c[0]).toFixed(1)}" cy="${Y(c[1]).toFixed(1)}" r="2.6" class="${c[2] > 0 ? 'l' : 's'}"/>`).join('')}${pick.map((v) => `<circle class="b" cx="${X(v.all.wr)}" cy="${Y(v.all.avg)}" r="7"/>`).join('')}</svg>`;
+  }
+
+  J.V.rat = (el) => {
+    const st = J.S.rat; st.sym = MK.some((m) => m[0] === st.sym) ? st.sym : 'ar:NAS100'; st.H = st.H || 5; st.dir = st.dir || 0; const save = () => J.store.save('rat');
+    let sc = null, alive = true, res = null, run = 0, which = 'best';
+    const main = MK.filter((m) => !m[5]).slice(0, 5);
+    el.innerHTML = `<div class="rt"><div class="rt-hd"><div><h1>Trade-Rat</h1><p class="mut">${AG.length} Agenten prüfen Hunderte Varianten für deinen Trade</p></div></div>
+      <div class="rt-ctl"><div class="seg" id="rtM">${main.map((m) => `<button data-m="${m[0]}">${m[1]}</button>`).join('')}</div><select id="rtS" aria-label="Weitere Märkte"><option value="">Weitere Märkte</option><optgroup label="Krypto, Rohstoffe, Devisen">${MK.filter((m) => !m[5]).slice(5).map((m) => `<option value="${m[0]}">${m[1]}</option>`).join('')}</optgroup><optgroup label="Aktien und ETFs">${MK.filter((m) => m[5]).map((m) => `<option value="${m[0]}">${m[1]}</option>`).join('')}</optgroup></select>
+        <div class="seg" id="rtH">${HZ.map(([k, n]) => `<button data-h="${k}">${n}</button>`).join('')}</div><div class="seg" id="rtD"><button data-d="0">Beide</button><button data-d="1">Long</button><button data-d="-1">Short</button></div></div>
+      <div class="rt-stage" id="rtSt"><div class="rt-mid" id="rtMid"><button class="btn pri rt-go" id="rtGo">Rat starten</button></div></div><div id="rtOut" class="rt-out"></div></div>`;
+    const sync = () => { $$('#rtM button').forEach((b) => b.classList.toggle('on', b.dataset.m === st.sym)); $('#rtS').value = main.some((m) => m[0] === st.sym) ? '' : st.sym; $('#rtS').classList.toggle('on', !!$('#rtS').value); $$('#rtH button').forEach((b) => b.classList.toggle('on', +b.dataset.h === st.H)); $$('#rtD button').forEach((b) => b.classList.toggle('on', +b.dataset.d === st.dir)); };
+    const again = () => { save(); sync(); if (res || run) go(); };
+    $$('#rtM button').forEach((b) => b.onclick = () => { st.sym = b.dataset.m; again(); }); $('#rtS').onchange = (e) => { if (e.target.value) { st.sym = e.target.value; again(); } };
+    $$('#rtH button').forEach((b) => b.onclick = () => { st.H = +b.dataset.h; again(); }); $$('#rtD button').forEach((b) => b.onclick = () => { st.dir = +b.dataset.d; again(); });
+    sc = stage($('#rtSt'), (i) => { const c = $(`#rtOut [data-a="${i}"]`); if (c) { c.scrollIntoView({ behavior: 'smooth', block: 'center' }); c.classList.add('hit'); setTimeout(() => c.classList.remove('hit'), 1400); } });
+    const go = async () => {
+      const my = ++run, m = MK.find((x) => x[0] === st.sym), H = st.H, ar = m[0].startsWith('ar:'), id = m[0].slice(3), dp = m[0] === 'EURUSD=X' ? 4 : m[0] === 'ar:US30' || m[0] === 'BTC-USD' ? 0 : ar ? 1 : 2, px = (v) => num(v, dp); res = null; which = 'best';
+      Depot.stop('rat'); sc.set('work'); $('#rtOut').innerHTML = ''; $('#rtMid').innerHTML = `<div class="rt-n"><b id="rtP">0 %</b><span id="rtT">Agenten werden gerufen</span></div>`;
+      const say = (p, t) => { if (my !== run || !alive) return; const a = $('#rtP'), b = $('#rtT'); if (a) a.textContent = Math.round(p * 100) + ' %'; if (b && t) b.textContent = t; sc.prog(p); };
+      const soft = (p) => p.catch(() => null);
+      AG.forEach((a, i) => { if (['news', 'geo', 'cal', 'earn', 'cot', 'inter', 'calc'].includes(a[0])) sc.busy(i); });
+      try {
+        const side = Promise.all([soft(NewsHub.load(5 * 60000)), soft(J.getJSON('calendar.json', 1)), soft(J.getJSON('earnings.json', 1)), soft(EdgeStats.cot()), Promise.all([['VIX', '^VIX'], ['Dollar', 'DX-Y.NYB'], ['US-Zins 10 J.', '^TNX']].map(([n, s]) => soft(J.getJSON(`markets/${J.fileOf(s)}.json`).then((j) => [n, j]))))]);
+        let msg;
+        if (ar) { if (!(await Depot.index())) throw new Error('Kursdaten im schnellen Format fehlen noch. Sie werden mit dem nächsten Datenlauf gebaut.'); msg = { market: id, list: Depot.list(id), day: Archive.inst(id).sess }; }
+        else { const j = await J.getJSON(`markets/${J.fileOf(m[0])}.json`); msg = { rows: j.d1.filter((r) => r[1] > 0 && r[2] > 0 && r[3] > 0 && r[4] > 0) }; }
+        const r = await Depot.ask('rat', { op: 'rat', ...msg, opt: { H, dir: st.dir, costPct: m[4] } }, (x) => { if (x.prog != null) say(x.prog * 0.35, 'Kurse seit 2020 werden geladen'); if (x.calc != null) say(0.35 + x.calc * 0.45, x.calc < 0.9 ? 'Varianten werden durchgerechnet' : 'Zufalls-Test läuft'); });
+        const [news, cal, earn, cot, inter] = await side; if (my !== run || !alive) return;
+        const x = { r, m, H, news, cal, earn, cot, inter: inter.filter(Boolean), px }, out = [];
+        for (let i = 0; i < AG.length; i++) { let a; try { a = AG[i][3](x); } catch (e) { console.error(e); a = { v: null, off: 1, t: 'Auswertung nicht möglich.' }; } if (a.v != null && !isFinite(a.v)) a.v = null; out.push(a); sc.busy(i); say(0.8 + 0.2 * (i + 1) / AG.length, AG[i][1] + ' meldet sich'); await J.sleep(matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 70); if (my !== run || !alive) return; sc.agent(i, a); }
+        res = { x, out }; show();
+      } catch (e) { if (e.name === 'AbortError' || my !== run || !alive) return; sc.set('idle'); $('#rtMid').innerHTML = `<div class="rt-n"><span>${esc(e.code === 'missing' ? 'Für diesen Markt fehlen gerade Daten.' : e.message || 'Daten nicht erreichbar.')}</span><button class="btn pri" id="rtGo">Nochmal</button></div>`; $('#rtGo').onclick = go; }
+    };
+    const judge = () => {
+      const { x: { r }, out } = res, b = r.best, V = out.filter((a) => a.v != null && Math.abs(a.v) > 0.1), yes = V.filter((a) => Math.sign(a.v) === b.d).length, warn = out.filter((a) => a.w).length;
+      const ok = b.a.avg > 0 && b.z.avg > 0 && b.z.n >= 10 && b.ev > 0; let k = 'mut', t = 'Kein klarer Vorteil', s = 'Die beste Variante hält der Prüfung nicht stand. Abwarten ist hier auch eine Entscheidung.';
+      if (ok && r.chance <= 0.05 && yes >= V.length / 2) { k = b.d > 0 ? 'up' : 'dn'; t = `${dirN(b.d)} hatte einen Vorteil`; s = 'Auswahl, Gegenprobe und Zufalls-Test passen zusammen.'; }
+      else if (ok && r.chance <= 0.2) { k = b.d > 0 ? 'up' : 'dn'; t = `Leichter Vorteil für ${dirN(b.d)}`; s = 'Es spricht etwas dafür, bewiesen ist es nicht.'; }
+      return { k, t, s, yes, of: V.length, warn };
+    };
+    const show = () => {
+      const { x, out } = res, r = x.r, j = judge(), px = x.px, v = which === 'safe' && r.safe ? r.safe : r.best;
+      sc.set('done', j.k); $('#rtMid').innerHTML = j.k === 'mut' ? '<div class="rt-n done"><b class="w">Abwarten</b><span>Kein klarer Vorteil</span></div>' : `<div class="rt-n done ${j.k}"><b>${pc(v.p)}</b><span>der ähnlichen Fälle endeten im Plus</span></div>`;
+      const old = (Date.now() / 1000 - r.now.t) / 3600, stand = J.dt(r.now.t * 1000);
+      $('#rtOut').innerHTML = `<div class="card rt-v ${j.k}"><div class="rt-vh"><div><h2>${esc(j.t)}</h2><p>${esc(j.s)}</p></div><div class="rt-vote" title="Agenten mit klarer Richtung"><b>${j.yes} von ${j.of}</b><span>Agenten für ${dirN(r.best.d)}</span></div></div>
+        <div class="seg rt-w" id="rtW"><button data-w="best" class="${which === 'best' ? 'on' : ''}">Bester Schnitt</button>${r.safe ? `<button data-w="safe" class="${which === 'safe' ? 'on' : ''}">Am häufigsten im Plus</button>` : ''}</div>
+        <div class="rt-sc"><div class="rt-plan"><div class="rt-dir ${v.d > 0 ? 'up' : 'dn'}">${dirN(v.d)} <small>${esc(x.m[1])}, bis zu ${v.h} Handelstag${v.h > 1 ? 'e' : ''}</small></div>
+          <dl><div><dt>Einstieg</dt><dd>${px(v.ent)}<small>${ENTN(v)}</small></dd></div><div><dt>Stop</dt><dd class="dn">${px(v.stop)}<small>${num(Math.abs(v.ent - v.stop) / v.ent * 100, 2)} % entfernt</small></dd></div><div><dt>Ziel</dt><dd class="up">${px(v.tgt)}<small>${num(v.rr, 2)}-faches Risiko</small></dd></div></dl>
+          <div class="rt-k"><div><span>Pro Trade erwartet</span><b class="${v.ev > 0 ? 'up' : 'dn'}">${r2(v.ev)}R</b></div><div><span>Gegenprobe</span><b class="${v.z.avg > 0 ? 'up' : 'dn'}">${r2(v.z.avg)}R</b></div><div><span>Im Plus beendet</span><b>${pc(v.p)}</b></div><div><span>Zufall möglich</span><b class="${r.chance <= 0.1 ? 'up' : 'wn'}">${pc(r.chance)}</b></div></div></div>
+          <div class="rt-ch"><div id="rtL"></div><div class="lb-stack rt-ends">${[[0, 'Ziel erreicht', 'p'], [2, 'nach Ablauf der Zeit raus', 'z'], [1, 'Stop getroffen', 'm']].filter(([k]) => v.ends[k] > 0.004).map(([k, l, c]) => `<div class="${c}" title="${l}" style="flex:${v.ends[k].toFixed(3)}"><b>${pc(v.ends[k])}</b>${v.ends[k] >= 0.12 ? `<span>${l}</span>` : ''}</div>`).join('')}</div><p class="note">Balken: So endeten die ${v.all.n} ähnlichen Fälle (${pc(v.ends[0])} Ziel, ${pc(v.ends[2])} Zeit abgelaufen, ${pc(v.ends[1])} Stop). Fächer: So liefen die Kurse nach den ${r.near} ähnlichsten Tagen weiter, dunkel die mittlere Hälfte, hell 80 %.</p></div></div>
+        <p class="note">Kursstand ${stand}${old > 20 ? ' (Markt geschlossen oder Daten älter)' : ''}. Gerechnet auf ${r.res === 'Tageskerzen' ? `Tageskerzen, ${num(r.days, 0)} Tage` : `15-Minuten-Kerzen, ${num(r.days, 0)} Tage seit ${new Date(r.from * 1000).getUTCFullYear()}`}. Statistik der Vergangenheit, keine Kaufempfehlung. Nachrichten und Termine fließen als Stimmen und Warnungen ein, nicht in die Prozentzahl.</p>
+        <div class="rt-act">${HUD ? '' : '<button class="btn" id="rtDesk">Als Notiz speichern</button>'}<button class="btn" id="rtJ">Jarvis erklärt es</button></div><div id="rtJo" class="md"></div></div>
+        ${j.warn ? `<div class="rt-warns">${out.map((a, i) => (a.w ? `<div><b>${AG[i][1]}</b><span>${esc(a.t)}</span></div>` : '')).join('')}</div>` : ''}
+        <h3 class="rt-h">Das sagen die Agenten</h3><div class="rt-ag">${out.map((a, i) => { const q = a.v == null ? '' : a.v > 0.1 ? 'up' : a.v < -0.1 ? 'dn' : ''; return `<div class="card ${a.off ? 'off' : ''}" data-a="${i}"><header><b>${AG[i][1]}</b><em class="${q}">${a.v == null ? (a.off ? 'keine Daten' : 'nur Hinweis') : q === 'up' ? 'Long' : q === 'dn' ? 'Short' : 'neutral'}</em></header><div class="rt-m">${a.v == null ? '' : `<i class="${q}" style="${a.v >= 0 ? 'left:50%' : `left:${(50 + a.v * 50).toFixed(1)}%`};width:${(Math.abs(a.v) * 50).toFixed(1)}%"></i>`}</div><p>${esc(a.t)}</p><small>${AG[i][2]}</small></div>`; }).join('')}</div>
+        <div class="card"><h3>Alle ${num(r.nVar, 0)} Varianten</h3><div class="rt-cl" id="rtC"></div><p class="note"><i class="l"></i> Long <i class="s"></i> Short. Waagerecht der Anteil mit Gewinn, senkrecht der Schnitt in R. Eingekreist sind die gezeigten Varianten.</p>
+          <div class="scroll"><table class="lb-tr"><thead><tr><th></th><th>Einstieg</th><th class="r">Stop</th><th class="r">Ziel</th><th class="r">Tage</th><th class="r">Im Plus</th><th class="r">Ø R</th><th class="r">Gegenprobe</th></tr></thead><tbody>${r.top.slice(0, 10).map((t) => `<tr><td class="${t.d > 0 ? 'up' : 'dn'}"><b>${dirN(t.d)}</b></td><td>${ENTN(t)}</td><td class="r">${num(t.s, 2)} ATR</td><td class="r">${num(t.rr, 2)}R</td><td class="r">${t.h}</td><td class="r">${pc(t.p)}</td><td class="r ${t.ev > 0 ? 'up' : 'dn'}">${r2(t.ev)}</td><td class="r ${t.z.avg > 0 ? 'up' : 'dn'}">${r2(t.z.avg)}</td></tr>`).join('')}</tbody></table></div></div>`;
+      ladder($('#rtL'), r, v, px); cloud($('#rtC'), r, [r.best].concat(r.safe ? [r.safe] : []));
+      $$('#rtW button').forEach((b) => b.onclick = () => { which = b.dataset.w; show(); });
+      const txt = () => `${x.m[1]}, bis ${x.H} Handelstage. Urteil: ${j.t}. ${dirN(v.d)}: Einstieg ${px(v.ent)}, Stop ${px(v.stop)}, Ziel ${px(v.tgt)}. im Plus beendet ${pc(v.p)}, Ziel erreicht ${pc(v.ends[0])}, Stop getroffen ${pc(v.ends[1])}, Ø ${r2(v.ev)}R, Gegenprobe ${r2(v.z.avg)}R, Zufall möglich ${pc(r.chance)}.\n` + out.map((a, i) => `${AG[i][1]}: ${a.t}`).join('\n');
+      const d = $('#rtDesk'); if (d) d.onclick = () => { J.S.notes.unshift({ id: J.uid(), title: `Trade-Rat ${x.m[1]} ${J.date(Date.now())}`, tags: 'trade-rat', body: txt(), t: Date.now() }); J.store.save('notes'); J.toast('Liegt jetzt im Research Desk.', 'good'); };
+      $('#rtJ').onclick = async () => { const o = $('#rtJo'); o.innerHTML = '<p class="note"><span class="spin"></span> Jarvis denkt …</p>'; try { const t = await Jarvis.think(`${Jarvis.persona()}\n\nErkläre Eliano dieses Ergebnis einfach und ehrlich in höchstens 140 Wörtern: Was spricht dafür, was dagegen, worauf achten? Nenne nur Zahlen aus dem Text, gib keine Kauf- oder Verkaufsempfehlung.\n\n${txt()}`); o.innerHTML = J.md(typeof t === 'string' ? t : ''); } catch (e) { o.innerHTML = `<p class="note">${esc(Jarvis.err(e))}</p>`; } };
+      st.last = { sym: x.m[0], H: x.H, at: Date.now(), t: j.t }; save();
+    };
+    $('#rtGo').onclick = go; sync(); if (HUD && /[?&]auto=1/.test(location.search)) go();
+    return () => { alive = false; run++; Depot.stop('rat'); if (sc) sc.stop(); };
+  };
+  J.RAT_AGENTS = AG.length;
+}
+
 /* Demo-Trades — deine echten Demo-/Paper-Trades (z. B. TradingView Paper Trading) importieren, eintragen und auswerten.
    Daten: J.S.demo (über App.settings.jt synchronisiert). Getrennt von Journal/Backtests, damit Backtest-Statistik und Pass sauber bleiben. */
 'use strict';
@@ -15611,7 +16909,7 @@ V.copilot = el => {
     document.body.classList.toggle('jv-full', tab === 'jarvis');
   };
   J.decorate = v => { try { D[v] && D[v](); } catch (e) { console.warn('Jarvis-Einbau', e); } };
-  J.lightOn = () => { try { return localStorage.getItem('elr.light') !== '0'; } catch { return true; } };
+  J.lightOn = () => { if (/[?&]hud=1/.test(location.search)) return false; try { return localStorage.getItem('elr.light') !== '0'; } catch { return true; } };
   J.initHooks = () => {
     /* Glas-Design (Standard an) und Second Brain beim Öffnen ohne Unterseite */
     /* Privater Import deines Second Brains per Link (#brainimport=…): der Teil nach # verlässt nie dein Gerät */
@@ -15903,7 +17201,7 @@ V.copilot = el => {
   const spark = (vals, col) => { const m = Math.max(1, ...vals); return `<div class="bs-bars">${vals.map(v => `<i style="height:${Math.max(6, v / m * 100)}%;background:${col}"></i>`).join('')}</div>`; };
   const weeks = (times, n = 8) => { const now = Date.now() / 1000, out = new Array(n).fill(0); for (const t of times) { if (!t) continue; const k = Math.floor((now - t) / 604800); if (k >= 0 && k < n) out[n - 1 - k]++; } return out; };
   const AREAS = () => J.NAV_ALL;
-  J.NAV_ALL = [['Markt', [['markt', 'Marktüberblick'], ['briefing', 'Morning Briefing'], ['explorer', 'Markt-Explorer'], ['charts', 'Charts & Replay'], ['news', 'News Intelligence'], ['makro', 'Makroökonomie'], ['earnings', 'Quartalszahlen'], ['aktie', 'Aktien-Analyse'], ['edge', 'Markt-Statistik']]], ['Handel', [['desk', 'Handels-Desk'], ['funded', 'Funded-Tracker'], ['props', 'Prop-Firmen'], ['demo', 'Live-Trades'], ['livestats', 'Live-Statistik'], ['journal', 'Journal'], ['stats', 'Statistik'], ['risk', 'Risk Command'], ['rechner', 'Trading-Rechner']]], ['Research', [['backtests', 'Backtests'], ['analyse', 'Analyse'], ['strategien', 'Strategien'], ['quant', 'Quant Lab'], ['regime', 'Marktregime'], ['research', 'Research Desk'], ['copilot', 'Intelligence Copilot']]], ['Wissen & Fortschritt', [['start', 'Dashboard'], ['handbuch', 'Handbuch'], ['tradingview', 'TradingView'], ['pass', 'Pass'], ['shop', 'Shop']]]];
+  J.NAV_ALL = [['Markt', [['markt', 'Marktüberblick'], ['briefing', 'Morning Briefing'], ['explorer', 'Markt-Explorer'], ['charts', 'Charts & Replay'], ['news', 'News Intelligence'], ['makro', 'Makroökonomie'], ['earnings', 'Quartalszahlen'], ['aktie', 'Aktien-Analyse'], ['edge', 'Markt-Statistik']]], ['Handel', [['rat', 'Trade-Rat'], ['desk', 'Handels-Desk'], ['funded', 'Funded-Tracker'], ['props', 'Prop-Firmen'], ['demo', 'Live-Trades'], ['livestats', 'Live-Statistik'], ['journal', 'Journal'], ['stats', 'Statistik'], ['risk', 'Risk Command'], ['rechner', 'Trading-Rechner']]], ['Research', [['backtests', 'Backtests'], ['analyse', 'Analyse'], ['strategien', 'Strategien'], ['labor', 'Strategie-Labor'], ['quant', 'Quant Lab'], ['regime', 'Marktregime'], ['research', 'Research Desk'], ['copilot', 'Intelligence Copilot']]], ['Wissen & Fortschritt', [['start', 'Dashboard'], ['handbuch', 'Handbuch'], ['tradingview', 'TradingView'], ['pass', 'Pass'], ['shop', 'Shop']]]];
   const panel = (which, area) => {
     const p = el()?.querySelector('#bsPanel'); if (!p) return;
     if (!which || (p.dataset.k === which && which !== 'area' && !p.hidden)) { p.hidden = true; p.dataset.k = ''; return; }
@@ -16473,7 +17771,7 @@ function closeModal(sel) {
 }
 function getPath(o, p) { return p.split('.').reduce((a, k) => (a == null ? a : a[k]), o); }
 function setPath(o, p, v) { const ks = p.split('.'); let a = o; for (let i = 0; i < ks.length - 1; i++) a = a[ks[i]]; a[ks[ks.length - 1]] = v; }
-const JT_VIEWS = ['markt', 'briefing', 'explorer', 'news', 'makro', 'desk', 'funded', 'props', 'demo', 'livestats', 'earnings', 'aktie', 'edge', 'risk', 'rechner', 'quant', 'regime', 'research', 'copilot'];
+const JT_VIEWS = ['markt', 'briefing', 'explorer', 'news', 'makro', 'desk', 'funded', 'props', 'demo', 'livestats', 'earnings', 'aktie', 'edge', 'risk', 'rechner', 'quant', 'labor', 'rat', 'regime', 'research', 'copilot'];
 const VIEWS = ['start', 'charts', 'journal', 'backtests', 'stats', 'analyse', 'strategien', 'pass', 'shop', 'handbuch', 'tradingview'].concat(JT_VIEWS);
 const MORE_VIEWS = ['strategien', 'pass', 'shop', 'handbuch', 'tradingview'].concat(JT_VIEWS);
 
@@ -16576,6 +17874,9 @@ const UI = {
     for (const n of VIEWS) $('#view-' + n).hidden = n !== v;
     $$('#mainNav a').forEach((a) => { if (a.dataset.view === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     document.body.classList.toggle('view-charts', v === 'charts');
+    /* iPad: im Chart-Bereich Seitenleiste automatisch schmal, damit der Chart den Platz bekommt; sonst gilt die eigene Einstellung */
+    if (v === 'charts' && matchMedia('(min-width: 861px) and (max-width: 1194px)').matches) { document.body.classList.add('side-mini'); this._autoMini = true; }
+    else if (this._autoMini) { this._autoMini = false; document.body.classList.toggle('side-mini', !!store.get('elr.sideMini', 0)); }
     document.body.classList.toggle('jt-on-copilot', v === 'copilot');
     if (typeof J !== 'undefined' && J.updateTabs) J.updateTabs(v);
     $('#indMenu').hidden = true;
@@ -17230,6 +18531,19 @@ const UI = {
     });
     $('#arLoad').addEventListener('click', () => Loader.archive());
     $('#arCancel').addEventListener('click', () => Loader.cancel());
+    /* Ganzen Markt auf dem Gerät ablegen: Sessions starten dann ohne Netz */
+    const keepInfo = async () => {
+      const t = $('#arKeepTxt'), b = $('#arKeep'), id = $('#arInst').value;
+      try { if (!(await Depot.index())) { b.parentElement.hidden = true; return; } const s = await Depot.saved(id); if ($('#arInst').value !== id) return; t.textContent = s.n >= s.of ? 'Komplett auf diesem Gerät, läuft auch ohne Netz.' : s.n + ' von ' + s.of + ' Monaten auf diesem Gerät.'; b.hidden = s.n >= s.of; if (!b.disabled) b.textContent = 'Offline speichern (' + Math.round(s.mb) + ' MB)'; }
+      catch (e) { b.parentElement.hidden = true; }
+    };
+    $('#arInst').addEventListener('change', keepInfo); $('#btnData').addEventListener('click', () => setTimeout(keepInfo, 300));
+    $('#arKeep').addEventListener('click', async () => {
+      const b = $('#arKeep'), id = $('#arInst').value; b.disabled = true;
+      try { await Depot.keep(id, (m) => { b.textContent = Math.round(m.prog * 100) + ' %'; }); App.toast(id + ' liegt jetzt komplett auf diesem Gerät.', 'good'); }
+      catch (e) { App.toast('Speichern nicht möglich: ' + e.message, 'warn'); }
+      b.disabled = false; keepInfo();
+    });
     $('#bnLoad').addEventListener('click', () => Loader.binance());
     $('#dlCancel').addEventListener('click', () => Loader.cancel());
     $('#csvLoad').addEventListener('click', () => Loader.csv());
@@ -17831,7 +19145,7 @@ const JAI = (() => {
 
 /* Hell (Glas) / Dunkel (Glas): Schalter oben in der Leiste (#jvMode) und in den Einstellungen (#setLight) */
 const Mode = (() => {
-  const on = () => { try { return localStorage.getItem('elr.light') !== '0'; } catch { return true; } };
+  const on = () => { if (/[?&]hud=1/.test(location.search)) return false; try { return localStorage.getItem('elr.light') !== '0'; } catch { return true; } };
   const set = (light) => {
     try { localStorage.setItem('elr.light', light ? '1' : '0'); } catch { }
     const root = document.documentElement;
@@ -17872,6 +19186,8 @@ const Palette = (() => {
       ['a:new', 'Neue Backtest-Session starten', 'replay zufälliger tag üben', later('#backtests', () => NewSess.open())],
       ['a:resume', 'Letzte Session fortsetzen', 'weitermachen replay', later('#charts', () => Start.resume())],
       ['a:mode', 'Hell / Dunkel umschalten', 'design dark light modus theme', () => { if (typeof Mode !== 'undefined') Mode.set(!Mode.on()); }],
+      ['a:lab', 'Strategie automatisch testen', 'labor backtest orb sweep ifvg vwap regeln', () => nav('#labor')],
+      ['a:rat', 'Trade-Rat fragen', 'agenten swing trade wahrscheinlich einstieg stop ziel', () => nav('#rat')],
       ['a:pos', 'Positionsgröße berechnen', 'kontrakte lots risiko stop rechner', sub('rechner', 'rechner', 'pos')],
       ['a:ev', 'Erwartungswert & Breakeven-Trefferquote', 'kelly profit faktor rechner', sub('rechner', 'rechner', 'ev')],
       ['a:ser', 'Verlustserien berechnen', 'pechstraehne drawdown wahrscheinlichkeit', sub('rechner', 'rechner', 'ser')],
@@ -18065,7 +19381,7 @@ const JarvisBridge = (() => {
 })();
 
 
-Object.assign(window, {$, $$, APP_VERSION, Analysis, App, Archive, Binance, COL, CRYPTO_START, Chart, DEFAULTS, Dash, EMPTY_ART, EdgeFlow, EdgeSys, FONT_MONO, FONT_UI, GLOSSARY, Gallery, Guard, HB, HBFig, HB_GLOSSAR, HB_SHOW, Handbook, IDB, Install, JAI, JT_VIEWS, JX, JarvisBridge, Lightbox, Loader, MIN_BAR_W, MISTAKES, MORE_VIEWS, Mode, NewSess, Onboard, Palette, Pass, PassCore, Photos, RIGHT_PAD_BARS, SESS_FLAGS, SEV_LBL, Sfx, Sheet, Shop, ShopCore, Start, Store, TV, TW, Tips, UI, Update, VIEWS, WD, alpha, bindTabs, closeModal, deepMerge, emptyState, esc, fmtVol, freshDefaults, getPath, hbBox, hbBtns, hbL, hbSetup, lastFocus, localMinute, openModal, raf2, readColors, selectTab, sessionFlagBits, setBusy, setPath, skeleton, store, syncModalState, textW});
+Object.assign(window, {$, $$, APP_VERSION, Analysis, App, Archive, Binance, COL, CRYPTO_START, Chart, DEFAULTS, Dash, Depot, EMPTY_ART, EdgeFlow, EdgeSys, FONT_MONO, FONT_UI, GLOSSARY, Gallery, Guard, HB, HBFig, HB_GLOSSAR, HB_SHOW, Handbook, IDB, Install, JAI, JT_VIEWS, JX, JarvisBridge, LabCore, Lightbox, Loader, MIN_BAR_W, MISTAKES, MORE_VIEWS, Mode, NewSess, Onboard, Palette, Pass, PassCore, Photos, RIGHT_PAD_BARS, RatCore, SESS_FLAGS, SEV_LBL, Sfx, Sheet, Shop, ShopCore, Start, Store, TV, TW, Tips, UI, Update, VIEWS, WD, alpha, bindTabs, closeModal, deepMerge, depotHost, emptyState, esc, fmtVol, freshDefaults, getPath, hbBox, hbBtns, hbL, hbSetup, labFactory, lastFocus, localMinute, openModal, pill, raf2, ratFactory, readColors, selectTab, sessionFlagBits, setBusy, setPath, skeleton, solid, store, syncModalState, textW});
 </script>
 <script>
 if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => {
