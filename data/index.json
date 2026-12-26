@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-26T13:18:33.545Z",
- "refreshed": "2026-12-25T21:18:10.009Z",
+ "updated": "2026-12-26T21:57:35.616Z",
+ "refreshed": "2026-12-26T21:57:35.616Z",
  "source": "Dukascopy Bank SA, Bid-Kurse, 1 Minute",
  "format": "t,o,h,l,c,v (t = Unix-Sekunden UTC)",
  "instruments": [
