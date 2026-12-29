@@ -331,6 +331,7 @@ const App = {
     this.replay.startT = this.base[idx].t; this.replay.sym = this.symbol;
     this.replay.blind = !!opt.blind; this.replay.sessionId = opt.sessionId || null;
     this.cursor = idx;
+    TF.attach();
     this.engine = new Core.Engine(this.costCfg());
     this.charts.forEach((c) => { c.view.rightIdx = null; c.view.auto = true; c.lastN = 0; });
     this.updateReplayBar(); this.updateHeader(); this.updatePanels(); this.requestRender();
@@ -347,7 +348,7 @@ const App = {
   costKey() { return Core.costKeyFor(this.instKey, this.pv, this.qtyStep); },
   cost() { return this.settings.cost[this.costKey()]; },
   applyCostProfile() { if (this.engine) Object.assign(this.engine.cfg, this.costCfg()); this.updatePanels(); },
-  costCfg() { return Core.costCfgFor(this.costKey(), this.cost(), this.tick, this.pv, this.settings.intrabar, this.qtyStep); },
+  costCfg() { return TF.cfg(Core.costCfgFor(this.costKey(), this.cost(), this.tick, this.pv, this.settings.intrabar, this.qtyStep)); },
   advanceTo(target) {
     if (!this.replay.active) return;
     target = Math.min(target, this.base.length - 1);
@@ -355,8 +356,9 @@ const App = {
     while (this.cursor < target) {
       this.cursor++;
       const ev = this.engine.onBar(this.base[this.cursor], this.cursor);
+      if (ev.length) this.handleEvents(ev);
+      if (TF.onBar(this.base[this.cursor])) { stopped = true; break; }
       if (ev.length) {
-        this.handleEvents(ev);
         if (this.settings.replay.pauseOnFill && this.replay.playing && ev.some((e) => e.type !== 'be')) { this.pause(); stopped = true; break; }
       }
     }
@@ -412,6 +414,7 @@ const App = {
     this.cancelPosDraft();
     const endedRid = this.replay.id;
     this.replay.active = false; this.replay.picking = false; this.replay.blind = false; this.engine = null; this.preview = null;
+    TF.detach();
     this.clearResume();
     if (typeof Pass !== 'undefined') { Pass._ended = true; setTimeout(() => Pass.check(), 700); }
     try { this.runPostChecks(endedRid); } catch (e) { console.warn('Nachlauf-Prüfung fehlgeschlagen', e); }
@@ -465,6 +468,7 @@ const App = {
       riskTarget: o.riskTarget || undefined, rulesTotal: o.rulesTotal || undefined, rulesChecked: o.rulesTotal ? o.rulesChecked : undefined, rulesOk: o.rulesTotal ? o.rulesOk : undefined, ctx: o.ctx || undefined
     });
     this.saveJournal();
+    TF.record(o);
     this.autoPhoto(o, 'auto-exit');
   },
   /* Automatisches Chart-Foto (Einstieg/Ausstieg) – nach dem nächsten Rendern */
@@ -489,7 +493,8 @@ const App = {
     const m = { tp1R: +T.tp1R || 0, tp1Pct: +T.tp1Pct || 0, beR: +T.beR || 0, trail: +T.trail || 0 };
     return m.tp1R > 0 || m.beR > 0 || m.trail > 0 ? m : null;
   },
-  balance() { return this.settings.account.start + this.journal.reduce((s, j) => s + (this.seen(j) ? (j.pnl || 0) : 0), 0); },
+  balance() { const k = TF.live(); if (k) return TF.now(k).bal;
+    return this.settings.account.start + this.journal.reduce((s, j) => s + (this.seen(j) ? (j.pnl || 0) : 0), 0); },
   riskMoney() { const T = this.ticketVals(); return T.riskMode === 'pct' ? this.balance() * T.risk / 100 : T.risk; },
   /* Netto-Ergebnis einer (geplanten) Order bei Ausstieg zu price */
   netFor(side, entry, price, qty, isStop) {
@@ -530,6 +535,7 @@ const App = {
       qty = Core.sizeFromRisk(riskMoney, estEntry, sl, this.pv, this.qtyStep);
       /* Knapp zu wenig Risiko für die kleinste Größe (z. B. wegen Slippage): bis 10 % drüber erlauben, mit Hinweis */
       if (!(qty > 0) && Math.abs(estEntry - sl) * this.pv * this.qtyStep <= riskMoney * 1.1) { qty = this.qtyStep; over = true; }
+      qty = TF.cap(qty); /* Tradeify-Konto: nie mehr als das Kontrakt-Limit */
       if (!(qty > 0)) return { err: 'Risiko zu klein für 1 ' + (this.qtyStep >= 1 ? 'Kontrakt' : 'Einheit') + ' bei diesem Stop. Mind. ' + this.fmtMoney(Math.abs(estEntry - sl) * this.pv * this.qtyStep) + ' nötig.' };
     } else qty = Core.floorStep(T.qty, this.qtyStep);
     if (!(qty > 0)) return { err: 'Menge muss größer als 0 sein.' };
@@ -542,6 +548,7 @@ const App = {
     if (!this.replay.active) { this.toast('Starte zuerst ein Replay (unten „Neue Session“), dann kannst du handeln.', 'warn'); return null; }
     const b = this.buildOrder(side, fixed);
     if (b.err) { this.toast(b.err, 'warn'); return null; }
+    const no = TF.check(side, b.qty); if (no) { this.toast(no, 'bad'); return null; }
     const T = this.settings.ticket;
     /* Doppelklick-Schutz: Klicks kurz nach dem Platzieren treffen sonst die neu eingeblendete Positionskarte */
     this.clickLockUntil = Date.now() + 450;
@@ -708,7 +715,7 @@ const App = {
     const keep = (o) => o.status === 'open' || o.status === 'pending';
     return {
       v: 1, savedAt: Date.now(), src: this.dsSrc, sym: this.symbol, source: this.source, t: this.nowT(),
-      replay: { id: this.replay.id, blind: !!this.replay.blind, sessionId: this.replay.sessionId || null, startT: this.replay.startT, sym: this.replay.sym },
+      replay: { id: this.replay.id, blind: !!this.replay.blind, sessionId: this.replay.sessionId || null, startT: this.replay.startT, sym: this.replay.sym, konto: this.replay.konto || null },
       engine: { nextId: this.engine.nextId, orders: JSON.parse(JSON.stringify(this.engine.orders.filter(keep))) },
       drawings: this.drawings.filter((d) => d.type !== 'measure'),
       avwap: this.avwap ? this.base[this.avwap.idx].t : null
@@ -757,7 +764,9 @@ const App = {
   restoreReplay(st) {
     const idx = Core.lowerBound(this.base.map((b) => b.t), st.t + 1) - 1;
     if (idx < 1) throw new Error('Der gespeicherte Zeitpunkt liegt nicht in den Daten.');
+    const aktiv = TF.db.active; TF.db.active = st.replay.konto || null; /* Konto der gespeicherten Session */
     this.startReplayAt(idx, { blind: st.replay.blind, sessionId: st.replay.sessionId });
+    TF.db.active = aktiv;
     Object.assign(this.replay, { id: st.replay.id, startT: st.replay.startT, sym: st.replay.sym || this.symbol });
     this.engine.nextId = st.engine.nextId || 1;
     this.engine.orders = (st.engine.orders || []).map((o) => Object.assign({}, o));
@@ -881,6 +890,7 @@ const App = {
   renderProp() {
     const el = $('#propBox');
     const P = this.settings.prop;
+    if (TF.box(el)) return;
     if (!P.on) { el.hidden = true; return; }
     el.hidden = false;
     const wasOpen = el.open;

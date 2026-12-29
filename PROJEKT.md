@@ -217,3 +217,9 @@ Bereiche: Übersicht · Charts · Journal · Backtests · Statistik · Analyse �
 - **Agenten-Team** (`src/agenten-core.js` Rechenkern, `src/agenten.js/.css`, Seite `#agenten`, Handel): 11 Agenten prüfen das Journal, dazu Aufpasser (laufendes Replay, nur bis zur aktuellen Kerze; Meldung im Chart standardmäßig aus) und Strategie-Jäger (132 Varianten je Markt im eigenen Arbeiter `jagd`, Auswahl nur bis 2023, Gegenprobe ab 2024). Muster werden mit Permutation über alle Gruppen gegen Zufall geprüft, der Gegenredner prüft Hälften und Ausreißer; nur was hält, kommt zu „Als Nächstes“. Kein KI-Key nötig, „Jarvis erklären lassen“ ist optional. Von Claude gehandelte Sessions zählen nicht.
 - Behoben: Im Blind-Modus zeigte das Journal (Ansichten Tage/Kalender, Wochentag-Heatmap) das Datum der laufenden Session.
 - Tests: `node test-agenten.js`, `python3 test-kacheln.py` (startet eigenen Server, ~3 Min.). Sicherungspunkt: Branch `sicherung-vor-v60`.
+
+## 29.12.2026 – Tradeify-Simulator (v61, erst /beta/)
+- `src/tradeify.js/.css`, Seite `#tradeify` („Tradeify-Konten“, Handel): Select Eval → Funded Daily/Flex → Payouts, 25K–150K, Regeln und Preise Stand 29.12.2026 (help.tradeify.co). Codes mit Ablaufdatum in `TF.CODES` (verschwinden von selbst).
+- Konten liegen in `App.settings.tf` (nur dieses Gerät). Aktives Konto wird bei jedem Replay-Start angehängt (NAS100/US500/US30/Gold, Micro oder Mini), setzt pv/tick, lehnt Regelbrüche ab (Limit, Hedging, Tageslimit, Tagesende) und prüft die Verlustgrenze mit offenem Verlust.
+- Haken in app.js: startReplayAt, forceStopReplay, costCfg, advanceTo, placeOrder, buildOrder, recordClosed, renderProp, balance, resumeState/restoreReplay.
+- Nicht simuliert: Aktivität 1 Trade/Woche, max. 5 Funded-Konten, Prüfung durch Tradeify.
