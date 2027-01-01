@@ -5145,8 +5145,44 @@ three/build/three.module.js:
     }
   }
 
+  /* ---------- Staender in der Waffenkammer ---------- */
+  let stand, ausgestellt, schild, imBlick = false;
+  const ORT = [1.6, 61.5];
+  function standBau() {
+    stand = new T.Group(); stand.position.set(ORT[0], 0, ORT[1]);
+    const stein = new T.MeshStandardMaterial({ color: 0x5a544c, roughness: .9 }), eisen = new T.MeshStandardMaterial({ color: 0x17171c, metalness: .9, roughness: .3 });
+    const teil = (geo, mat, y) => { const m = new T.Mesh(geo, mat); m.position.y = y; m.castShadow = m.receiveShadow = true; stand.add(m); return m; };
+    teil(new T.CylinderGeometry(.24, .28, .09, 20), stein, .045);
+    teil(new T.CylinderGeometry(.11, .14, .92, 16), stein, .55);
+    teil(new T.CylinderGeometry(.22, .18, .07, 20), eisen, 1.045);
+    const ring = new T.MeshBasicMaterial(); ring.color.setRGB(.9, .02, .01);
+    const r = teil(new T.TorusGeometry(.2, .008, 8, 40), ring, 1.085); r.rotation.x = Math.PI / 2;
+    ausgestellt = brilleBau(); S.sz.remove(ausgestellt); ausgestellt.visible = true; ausgestellt.scale.setScalar(2.8); const rot = new T.MeshBasicMaterial(); rot.color.setRGB(1.5, .02, .01); ausgestellt.children.forEach((m, i) => { if (i === 1 || i === 2) { m.material = rot; m.scale.set(1.05, 1.5, 4); m.position.z = 0; } }); ausgestellt.position.y = 1.24; stand.add(ausgestellt);
+    stand.visible = false; S.sz.add(stand);
+    schild = document.createElement('div');
+    schild.style.cssText = 'position:fixed;left:50%;bottom:23%;transform:translateX(-50%);display:none;text-align:center;font:16px serif;color:#fff;background:rgba(10,6,6,.82);border:1px solid #f55;padding:10px 22px;pointer-events:none;z-index:4';
+    document.body.append(schild);
+  }
+  function kammerTakt(e) {
+    const drin = S.modus === 'kammer';
+    stand.visible = drin; imBlick = false;
+    if (drin) {
+      ausgestellt.visible = !an;
+      ausgestellt.rotation.y = Math.atan2(S.held.auge.x - ORT[0], S.held.auge.z - ORT[1]) + .35 * Math.sin(uhr * 1.3); ausgestellt.position.y = 1.26 + .025 * Math.sin(uhr * 2);
+      const h = S.held, d = new V(ORT[0], 1.15, ORT[1]).sub(h.auge);
+      imBlick = d.length() < 2.6 && d.normalize().dot(h.sicht()) > .88 && !(S.kammer && S.kammer.ziel);
+      if (imBlick) schild.innerHTML = '<b style="font-size:19px">Laserbrille</b><br>G halten: roter Laser &middot; H: Superlaser<br><span style="color:#f88">E &ndash; ' + (an ? 'zur&uuml;cklegen' : 'aufsetzen') + '</span>';
+    }
+    schild.style.display = imBlick && !S.pause ? 'block' : 'none';
+  }
+  function nimm() {
+    an = !an; ton('klirr', .5);
+    if (an) S.sag('LASERBRILLE', 'Draußen: G halten für den Laser, H für den Superlaser.', 2.8);
+  }
+
   function takt(e) {
     uhr += e; if (pause > 0) pause -= e;
+    kammerTakt(e);
     for (const g of glut) { g.t += e; g.m.material.opacity = Math.max(0, 1 - g.t / 3.5); }
     while (glut.length && glut[0].t > 3.5) { const a = glut.shift(); S.sz.remove(a.m); a.m.geometry.dispose(); a.m.material.dispose(); }
     const ok = darf(), feuer = ok && S.spielt && S.tasten.KeyG && !sup;
@@ -5175,15 +5211,18 @@ three/build/three.module.js:
     hud.style.cssText = 'position:fixed;right:24px;bottom:24px;display:none;gap:8px;align-items:center;font:15px serif;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none;z-index:3';
     hud.innerHTML = '<b style="border:1px solid #f55;padding:2px 9px">B</b><span>Brille</span><b style="border:1px solid #f55;padding:2px 9px">G halten</b><span>Laser</span><b style="border:1px solid #f55;padding:2px 9px">H</b><span>Superlaser</span>';
     document.body.append(rahmen, hud);
+    standBau();
     const H = Object.getPrototypeOf(S.held), alt = H.takt;
     H.takt = function (e, t) { alt.call(this, e, t); if (this === S.held) takt(e); };
     addEventListener('keydown', ev => {
       if (ev.repeat || !S.spielt || S.pause) return;
+      if (ev.code === 'KeyE' && imBlick && S.modus === 'kammer') nimm();
       if (ev.code === 'KeyB' && darf()) { an = !an; ton('klirr', .3); }
       if (ev.code === 'KeyH') superStart();
     });
     /* ausserhalb des Kampfes alles ausblenden */
     const wache = () => {
+      if (S.modus !== 'kammer') { stand.visible = false; schild.style.display = 'none'; imBlick = false; }
       if (S.modus !== 'kampf' || S.held.tot || S.fin) { sup = null; brille.visible = false; augen.forEach(a => a.weg()); riese.weg(); hud.style.display = 'none'; rahmen.style.opacity = 0; }
       requestAnimationFrame(wache);
     };
