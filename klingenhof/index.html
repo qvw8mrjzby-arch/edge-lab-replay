@@ -4736,6 +4736,7 @@ three/build/three.module.js:
       }
       if (!wo) continue;
       flug.getroffen.add(o);
+      blute(o, dir, 40, true); h_blut();
       const flach = dir.clone().setY(0).normalize();
       if (S.kraefte.treffe(o, flug.phase === 'hin' ? 95 : 60, 80, flach, { schub: 2.6 }) !== 'tod') { o.zuck = .9; o.wanke && o.zu !== 'kriecht' && o.wanke(); }
       S.fx.funken(wo, flach.clone().negate(), 22, 1);
@@ -4753,6 +4754,7 @@ three/build/three.module.js:
       S.lupe(.22, .14); S.ruettel(.35); ton('blitz'); ton('fleisch', .7);
     }
   }
+  function h_blut() { S.held.wa.ziel = Math.min(1, (S.held.wa.ziel || 0) + .35); }
   function flugTakt(e) {
     const f = flug, h = S.held;
     if (!darfWerfen() && !(h.hi && h.hi.dive)) { ende(); return; }
@@ -4802,6 +4804,95 @@ three/build/three.module.js:
     treffer(p, vor);
   }
 
+  /* ---------- Blut bei Zaubertreffern ---------- */
+  function blute(o, dir, menge, wunde) {
+    const p = o.welt('spine_03').addScaledVector(dir, -.14), raus = dir.clone().multiplyScalar(-.6); raus.y += .25;
+    S.fx.blut(p, raus, menge, 1);
+    if (wunde && o.wunde) S.fx.quelle(o.wunde(p, .15, 'spine_03'), raus.multiplyScalar(.6), .9, 1.3);
+  }
+  function mitBlut(fn, menge, chance) {
+    const vorher = S.gegner.filter(o => !o.tot).map(o => [o, o.leben]);
+    fn();
+    for (const [o, leben] of vorher)
+      if (o.leben < leben || o.tot) { blute(o, S.held.richtung(), menge, Math.random() < chance); S.held.wa.ziel = Math.min(1, (S.held.wa.ziel || 0) + .06); }
+  }
+
+  /* ---------- Sauberer Strahl ---------- */
+  let strahlStoff = null;
+  function stoffe() {
+    const vs = 'varying vec3 n,w;varying float h;void main(){h=position.y;n=normalize(mat3(modelMatrix)*(normal/vec3(dot(modelMatrix[0].xyz,modelMatrix[0].xyz),dot(modelMatrix[1].xyz,modelMatrix[1].xyz),dot(modelMatrix[2].xyz,modelMatrix[2].xyz))));vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}';
+    const zeit = { value: 0 }, kraft = { value: 1 }, achse = { value: new V(0, 1, 0) };
+    const mach = (farbe, hart, puls) => new T.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide,
+      uniforms: { z: zeit, k: kraft, ax: achse, f: { value: new V(...farbe) }, hart: { value: hart }, puls: { value: puls } },
+      vertexShader: vs,
+      fragmentShader: 'uniform float z,k,hart,puls;uniform vec3 f,ax;varying vec3 n,w;varying float h;void main(){vec3 a=normalize(ax);vec3 v=cameraPosition-w;v=normalize(v-a*dot(v,a)+1e-5);float r=abs(dot(v,normalize(n)));float m=1.-puls+puls*sin(h*length(ax)*4.-z*38.);m*=mix(1.,smoothstep(0.,2.2,h*length(ax)),step(.05,puls));gl_FragColor=vec4(f*pow(r,hart)*m*k*smoothstep(.4,1.8,distance(cameraPosition,w))*.5,1.);}'
+    });
+    return { zeit, kraft, achse, schichten: [[.2, mach([7, 8, 10], .7, 0)], [.52, mach([.7, 2, 6], 1.6, .12)], [1.35, mach([.12, .35, 1.5], 3, .25)]] };
+  }
+  const kugeln = new Set();
+  function saeubere(netz) {
+    strahlStoff = strahlStoff || stoffe();
+    const st = strahlStoff, alte = netz.m.children.slice(), geo = alte[0].geometry;
+    netz.m.remove(...alte);
+    for (const [r, mat] of st.schichten) {
+      const m = new T.Mesh(geo, mat); m.scale.set(r, 1, r); m.frustumCulled = false; m.renderOrder = 8; netz.m.add(m);
+    }
+    const kugel = (radius) => {
+      const g = new T.Group();
+      for (const [r, rgb, o] of [[.4, [5, 7, 10], .9], [.75, [.8, 2.2, 6], .35], [1.5, [.2, .6, 2.2], .12]]) {
+        const mat = new T.MeshBasicMaterial({ transparent: true, opacity: o, depthWrite: false, blending: T.AdditiveBlending });
+        mat.color.setRGB(...rgb);
+        const m = new T.Mesh(new T.SphereGeometry(radius * r, 20, 14), mat); m.frustumCulled = false; g.add(m);
+      }
+      S.sz.add(g); return g;
+    };
+    const paar = { netz, von: kugel(.1), bis: kugel(.2) };
+    kugeln.add(paar);
+    const alt = netz.takt;
+    netz.takt = (e) => {
+      const gib = S.fx.gib; let i = 0;
+      S.fx.gib = function (...a) { if (i++ % 4 === 0) return gib.apply(this, a); };
+      let lebt; try { lebt = alt(e); } finally { S.fx.gib = gib; }
+      const u = netz.m.scale, dir = new V(0, 1, 0).applyQuaternion(netz.m.quaternion);
+      st.zeit.value += e; st.kraft.value = netz.k; st.achse.value.copy(dir).multiplyScalar(u.y);
+      paar.von.position.copy(netz.m.position);
+      paar.bis.position.copy(netz.m.position).addScaledVector(dir, u.y);
+      const p = (1 + .1 * Math.sin(st.zeit.value * 40)) * netz.k;
+      paar.von.scale.setScalar(p); paar.bis.scale.setScalar(p);
+      paar.von.visible = !S.held.fern ? false : true;
+      if (!lebt) loesche(paar);
+      return lebt;
+    };
+  }
+  function loesche(paar) { S.sz.remove(paar.von, paar.bis); kugeln.delete(paar); }
+
+  /* ---------- Flughaltung (von aussen) ---------- */
+  let pose = 0;
+  function flugHaltung(f) {
+    const g = pose; if (g < .01) return;
+    const q = (x, y = 0, z = 0) => new T.Quaternion().setFromEuler(new T.Euler(x, y, z, 'YXZ'));
+    const atmen = Math.sin(uhr * 5) * .012;
+    f.becken.p.lerp(new V(0, .939, 0), g); f.becken.q.slerp(q(0), g);
+    f.brustq.slerp(q(-.1), g); f.kopfq.slerp(q(-1.05), g);
+    /* rechter Arm gestreckt nach vorn, Axt voraus */
+    f.rechts = null;
+    f.waffe.p.lerp(new V(-.15, 2.08 + atmen, .1), g); f.waffe.q.slerp(q(.04, Math.PI, 0), g);
+    /* linker Arm eng am Koerper */
+    if (g > .3) { f.links = 'frei'; f.freil.set(.27, .93 + atmen, -.04); }
+    /* Beine geschlossen, Fuesse gestreckt */
+    for (const [k, x, y, z] of [['l', .08, .07, -.07], ['r', -.08, .11, -.03]]) {
+      const b = f.fuss[k];
+      b.p.lerp(new V(x, y + atmen, z), g); b.g *= 1 - g; b.n = b.n + (.95 - b.n) * g;
+    }
+  }
+  function haengePose(k) {
+    let innen = k.extra;
+    const mit = fn => fn && ((f, ...a) => { fn(f, ...a); flugHaltung(f); });
+    let aussenFn = mit(innen);
+    Object.defineProperty(k, 'extra', { configurable: true, get: () => aussenFn, set: v => { aussenFn = mit(v); } });
+  }
+
   /* ---------- Einhaengen ---------- */
   function haenge() {
     S = window.SPIEL; T = window.THREE_;
@@ -4822,6 +4913,7 @@ three/build/three.module.js:
       } else if (this.w.visible && !this.fern && S.modus !== 'menue' && S.modus !== 'film' && (arcT -= e) <= 0) {
         arcT = .09; knistern(this.wa, 1);
       }
+      if (this.hi && this.hi.an && this.hoch > .6 && !this.anim && !flug && this.v.dot(this.richtung()) > 1) this.hi.zeig = Math.max(this.hi.zeig, .1);
       if (spur) { if (!flug && spurEnde) spur.zu(spurEnde[0], spurEnde[1], 0); spur.takt(); }
       /* Flugwind: Streifen, die beim Fliegen vorbeiziehen */
       if (this.hi && this.hi.an && this.hoch > 1) {
@@ -4848,22 +4940,30 @@ three/build/three.module.js:
       /* Aussenkamera fliegt mit hoch */
       hoehe += ((this.held.hoch || 0) - hoehe) * Math.min(1, t * 10);
       if (r && hoehe > .02) { this.kam.position.y += hoehe; this.kam.updateMatrixWorld(true); }
-      /* Flughaltung: Koerper legt sich beim Vorwaertsfliegen nach vorn */
-      const h = this.held, w = this.koerper.w, fliegt = r && h.hi && (h.hi.an || h.hi.dive) && h.hoch > .6;
-      const vor = fliegt ? h.v.dot(h.richtung()) : 0;
-      neige += ((fliegt ? Math.max(.12, Math.min(1.15, vor * .42)) : 0) - neige) * Math.min(1, t * 5);
+      /* Flughaltung: beim Vorwaertsfliegen liegt der Koerper fast waagerecht */
+      const h = this.held, w = this.koerper.w, fliegt = r && h.hi && (h.hi.an || h.hi.dive) && h.hoch > .6 && !h.anim && !flug;
+      const tempo = fliegt ? Math.max(0, Math.min(1, (h.v.dot(h.richtung()) - .4) / 1.8)) : 0;
+      pose += (tempo - pose) * Math.min(1, t * 4.5);
+      neige += ((fliegt ? .1 + tempo * 1.32 : 0) - neige) * Math.min(1, t * 4.5);
       if (neige > .01 || w.rotation.x) {
         w.rotation.order = 'YXZ'; w.rotation.x = neige > .01 ? neige : 0;
         w.position.copy(this.koerper.pos).addScaledVector(h.richtung(), -Math.sin(w.rotation.x) * .95);
         w.position.y += (1 - Math.cos(w.rotation.x)) * .95;
         w.updateMatrixWorld(true);
       }
+      /* Kamera leicht seitlich und hoeher, damit man die Haltung sieht */
+      if (r && pose > .02) {
+        const vorn = h.richtung(), seite = new V(-Math.cos(h.gier), 0, Math.sin(h.gier));
+        this.kam.position.addScaledVector(seite, 1.25 * pose).addScaledVector(vorn, .3 * pose); this.kam.position.y += .45 * pose;
+        const blick = h.auge.clone().addScaledVector(h.sicht(), 5); blick.y -= .5 * pose;
+        this.kam.lookAt(blick); this.kam.updateMatrixWorld(true);
+      }
       return r;
     };
     const aus = G.ansicht_aus;
-    G.ansicht_aus = function () { this.koerper.w.rotation.x = 0; neige = 0; return aus.call(this); };
+    G.ansicht_aus = function () { this.koerper.w.rotation.x = 0; neige = pose = 0; return aus.call(this); };
     const ans = G.ansicht;
-    G.ansicht = function () { const r = ans.call(this); if (!this.fern) { this.koerper.w.rotation.x = 0; neige = 0; } return r; };
+    G.ansicht = function () { const r = ans.call(this); if (!this.fern) { this.koerper.w.rotation.x = 0; neige = pose = 0; } return r; };
     /* Waehrend die Axt weg ist: keine Blitze aus der leeren Hand, kein Einschlag */
     let hiFertig = false;
     const sperre = () => {
@@ -4875,20 +4975,220 @@ three/build/three.module.js:
         const alt = Y[k];
         Y[k] = function (a) { if (flug) return; return alt.call(this, a); };
       }
+      const strahl = Y.strahl, blitz = Y.blitz;
+      Y.strahl = function (e) {
+        const neuNetz = !this.netz, zahl = S.kraefte.blitze.length;
+        let r; mitBlut(() => { r = strahl.call(this, e); }, 10, .25);
+        for (const b of S.kraefte.blitze.slice(zahl)) b.d = Math.min(b.d, .022);
+        if (neuNetz && this.netz) saeubere(this.netz);
+        return r;
+      };
+      Y.blitz = function (a) { let r; mitBlut(() => { r = blitz.call(this, a); }, 30, 1); return r; };
     };
     sperre();
+    haengePose(S.koerper);
     addEventListener('keydown', ev => {
       if (ev.code === 'KeyT' && !ev.repeat && S.spielt && !S.pause) wurf();
     });
     /* Aufraeumen, falls Kampf endet, waehrend die Axt fliegt */
     const wache = () => {
       if (flug && (S.modus !== 'kampf' || S.fin || S.held.tot)) ende();
+      for (const p of kugeln) if (!p.netz.m.parent) loesche(p);
       requestAnimationFrame(wache);
     };
     wache();
     const ding = S.kammer && S.kammer.ding && S.kammer.ding.find(d => d.def && d.def.himmel);
     if (ding) ding.def.text = 'T: Axt werfen, sie kommt zurück. Q wirft Blitze, Q halten: Energiestrahl. C: fliegen (V: von außen sehen). X: Einschlag von oben.';
-    window.STURMAXT = { wurf, zurueck, stand: () => flug && flug.phase };
+    window.STURMAXT = { wurf, zurueck, blute, stand: () => flug && flug.phase };
+  }
+  haenge();
+})();
+;/* Laserbrille: B auf/ab, G halten = roter Augenlaser, H = Superlaser ueber die halbe Arena */
+(() => {
+  let T, V, S, brille, an = false, uhr = 0, tick = 0, sup = null, pause = 0, augen = [], riese, glut = [], hud, rahmen;
+  const zz = (a, b) => a + Math.random() * (b - a);
+  const ton = (n, ...a) => { try { window.TON && window.TON[n](...a); } catch {} };
+  const darf = () => S.modus === 'kampf' && !S.held.tot && !S.fin && !(S.ar && S.ar.wahl);
+
+  function strahlBau(dicke) {
+    const geo = new T.CylinderGeometry(1, 1, 1, 18, 1, true).translate(0, .5, 0);
+    const u = { z: { value: 0 }, len: { value: 1 }, ax: { value: new V(0, 1, 0) } };
+    const g = new T.Group();
+    for (const [r, f, hart, puls] of [[.28, [9, 3.2, 2.4], .6, 0], [.75, [6, .25, .12], 1.4, .14], [2.1, [1.5, .02, .01], 2.8, .3]]) {
+      const mat = new T.ShaderMaterial({
+        transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide,
+        uniforms: { z: u.z, len: u.len, ax: u.ax, f: { value: new V(...f) }, hart: { value: hart }, puls: { value: puls }, breit: { value: r > 1 ? 1 : 0 } },
+        vertexShader: 'varying vec3 n,w;varying float h;void main(){h=position.y;n=normalize(mat3(modelMatrix)*(normal/vec3(dot(modelMatrix[0].xyz,modelMatrix[0].xyz),dot(modelMatrix[1].xyz,modelMatrix[1].xyz),dot(modelMatrix[2].xyz,modelMatrix[2].xyz))));vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
+        fragmentShader: 'uniform float z,len,hart,puls,breit;uniform vec3 f,ax;varying vec3 n,w;varying float h;void main(){vec3 v=cameraPosition-w;v=normalize(v-ax*dot(v,ax)+1e-5);float r=abs(dot(v,normalize(n)));float m=1.-puls+puls*sin(h*len*5.-z*45.);m*=mix(1.,smoothstep(0.,2.5,h*len),breit);gl_FragColor=vec4(f*pow(r,hart)*m*smoothstep(.25,1.6,distance(cameraPosition,w))*.6,1.);}'
+      });
+      const m = new T.Mesh(geo, mat); m.scale.set(r, 1, r); m.frustumCulled = false; m.renderOrder = 9; g.add(m);
+    }
+    g.visible = false; S.sz.add(g);
+    return {
+      g,
+      setze(a, b, d = dicke) {
+        const dir = b.clone().sub(a), l = dir.length() || .01; dir.divideScalar(l);
+        g.visible = true; g.position.copy(a); g.quaternion.setFromUnitVectors(new V(0, 1, 0), dir);
+        const p = d * (1 + .12 * Math.sin(uhr * 47) + .07 * Math.sin(uhr * 91));
+        g.scale.set(p, l, p); u.z.value = uhr; u.len.value = l; u.ax.value.copy(dir);
+      },
+      weg() { g.visible = false; }
+    };
+  }
+
+  function brilleBau() {
+    const g = new T.Group();
+    const rahmenMat = new T.MeshStandardMaterial({ color: 0x0c0c10, metalness: .9, roughness: .25 });
+    const glas = new T.MeshBasicMaterial(); glas.color.setRGB(5, .12, .06);
+    const teil = (geo, mat, x, y, z) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.frustumCulled = false; g.add(m); return m; };
+    teil(new T.BoxGeometry(.175, .045, .012), rahmenMat, 0, 0, 0);
+    teil(new T.BoxGeometry(.066, .022, .006), glas, -.042, 0, .008);
+    teil(new T.BoxGeometry(.066, .022, .006), glas, .042, 0, .008);
+    for (const x of [-.09, .09]) teil(new T.BoxGeometry(.008, .012, .12), rahmenMat, x, .006, -.058);
+    g.visible = false; S.sz.add(g); return g;
+  }
+
+  /* Kopfpunkte: von aussen vom Kopf der Figur, sonst knapp unter der Kamera */
+  function kopf() {
+    const h = S.held, s = h.sicht();
+    const seite = new V(-Math.cos(h.gier), 0, Math.sin(h.gier)), hoch = new V().crossVectors(seite, s).normalize();
+    if (h.fern) {
+      const m = S.koerper.welt('head').addScaledVector(hoch, .085).addScaledVector(s, .125);
+      return { m, s, seite, augen: [-1, 1].map(i => m.clone().addScaledVector(seite, .042 * i).addScaledVector(s, .02)) };
+    }
+    const m = h.auge.clone().addScaledVector(s, .35).addScaledVector(hoch, -.1);
+    return { m, s, seite, augen: [-1, 1].map(i => m.clone().addScaledVector(seite, .16 * i)) };
+  }
+
+  function treffe(o, schaden, wucht, dir, schub, blut) {
+    const flach = dir.clone().setY(0).normalize();
+    if (S.kraefte.treffe(o, schaden, wucht, flach, { schub }) !== 'tod') { o.zuck = .9; if (wucht > 60 && o.wanke && o.zu !== 'kriecht') o.wanke(); }
+    window.STURMAXT.blute(o, flach, blut, Math.random() < .4);
+  }
+  const lebende = () => [...S.gegner].filter(o => !o.tot && o.zu !== 'fin' && !o.aufg);
+
+  function brandfleck(p, gross) {
+    const mat = new T.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending });
+    mat.color.setRGB(1.3, .16, .02);
+    const m = new T.Mesh(new T.CircleGeometry(gross, 14), mat);
+    m.rotation.x = -Math.PI / 2; m.position.set(p.x, .03 + Math.random() * .01, p.z); S.sz.add(m); glut.push({ m, t: 0 });
+    if (glut.length > 90) { const a = glut.shift(); S.sz.remove(a.m); a.m.geometry.dispose(); a.m.material.dispose(); }
+  }
+  function funken(p, n) {
+    for (let i = 0; i < n; i++) S.fx.gib(1, p.clone(), new V(zz(-4, 4), zz(1, 6), zz(-4, 4)), { l: zz(.2, .6), s: zz(.007, .018), c: [7, 1.1, .25], g: 9, w: 1 });
+  }
+
+  function halten(e) {
+    const h = S.held, k = kopf();
+    let weit = 24;
+    if (k.s.y < -.01) weit = Math.min(weit, h.auge.y / -k.s.y);
+    const ziel = h.auge.clone().addScaledVector(k.s, weit);
+    k.augen.forEach((a, i) => augen[i].setze(a, ziel));
+    S.rt = Math.max(S.rt, .24);
+    if ((tick -= e) <= 0) {
+      tick = .11; ton('risse', .22);
+      funken(ziel, 7); if (ziel.y < .3) brandfleck(ziel, zz(.16, .3));
+      S.kraefte.leuchte(ziel.clone().setY(Math.max(.4, ziel.y)), [6, .5, .2], 38, .14);
+      S.kraefte.leuchte(k.m.clone().addScaledVector(k.s, .4), [6, .4, .2], 10, .1);
+      for (const o of lebende()) for (const b of ['head', 'spine_03', 'pelvis']) {
+        const q = o.welt(b), t = Math.max(0, Math.min(weit + .5, q.clone().sub(h.auge).dot(k.s)));
+        if (q.distanceTo(h.auge.clone().addScaledVector(k.s, t)) < .6 * o.gr) { treffe(o, 24, 16, k.s, .8, 12); funken(q, 5); break; }
+      }
+    }
+  }
+
+  function superStart() {
+    if (sup || pause > 0 || !darf()) return;
+    an = true; sup = { t: 0, getroffen: new Set(), mitte: S.held.gier, fleck: 0, knall: false };
+    ton('himmel', 1); S.sag('SUPERLASER', 'Halbe Arena.', 1.4);
+  }
+  function superTakt(e) {
+    const h = S.held, k = kopf(); sup.t += e;
+    augen.forEach(a => a.weg());
+    const LADEN = .8, FEGEN = 1.7;
+    if (sup.t < LADEN) {
+      /* Aufladen: Funken saugen sich in die Brille */
+      for (let i = 0; i < 5; i++) {
+        const q = k.m.clone().add(new V(zz(-1, 1), zz(-.8, .8), zz(-1, 1)));
+        S.fx.gib(1, q, k.m.clone().sub(q).multiplyScalar(4), { l: .22, s: zz(.006, .016), c: [8, .8, .3], g: 0, w: 1 });
+      }
+      S.kraefte.leuchte(k.m.clone(), [6, .3, .15], 30 * sup.t, .06); S.rt = Math.max(S.rt, .12 + .3 * sup.t);
+      return;
+    }
+    if (!sup.knall) { sup.knall = true; ton('explosion', 0, 1.3); ton('donner', 1); S.ruettel(1); S.lupe(.35, .3); }
+    const f = (sup.t - LADEN) / FEGEN;
+    if (f >= 1) { sup = null; riese.weg(); pause = 6; return; }
+    /* Strahl reisst von links nach rechts ueber 180 Grad */
+    const w = sup.mitte + Math.PI / 2 - Math.PI * (f * f * (3 - 2 * f));
+    const dir = new V(Math.sin(w), 0, Math.cos(w)), LANG = 22;
+    const start = h.fern ? k.m.clone() : h.auge.clone().addScaledVector(k.s, .5).add(new V(0, -.42, 0));
+    const ende = new V(h.pos.x, .25, h.pos.z).addScaledVector(dir, LANG);
+    const staerke = Math.min(1, f * 8, (1 - f) * 7);
+    riese.setze(start, ende, .34 * Math.max(.05, staerke));
+    S.rt = Math.max(S.rt, .55);
+    for (let d = 3; d < 19; d += 3.2) {
+      const p = new V(h.pos.x, .1, h.pos.z).addScaledVector(dir, d + zz(-.5, .5));
+      brandfleck(p, zz(.18, .38)); funken(p, 2);
+      if (Math.random() < e * 5) { S.fx.staub(p, 6, 2); S.kraefte.leuchte(p.clone().setY(.8), [7, .8, .2], 45, .2); }
+    }
+    /* alle, ueber die der Strahl hinwegzieht */
+    for (const o of lebende()) {
+      if (sup.getroffen.has(o)) continue;
+      const x = o.pos.x - h.pos.x, z = o.pos.z - h.pos.z, d = Math.hypot(x, z);
+      if (d > LANG) continue;
+      let ab = Math.atan2(x, z) - sup.mitte; ab = Math.atan2(Math.sin(ab), Math.cos(ab));
+      const jetzt = Math.atan2(Math.sin(w - sup.mitte), Math.cos(w - sup.mitte));
+      if (Math.abs(ab) > Math.PI / 2 + .05 || ab < jetzt - .08) continue;
+      sup.getroffen.add(o);
+      treffe(o, 420, 220, dir, 4.5, 50); funken(o.welt('spine_03'), 24);
+      S.ruettel(.6); ton('fleisch', .9);
+    }
+  }
+
+  function takt(e) {
+    uhr += e; if (pause > 0) pause -= e;
+    for (const g of glut) { g.t += e; g.m.material.opacity = Math.max(0, 1 - g.t / 3.5); }
+    while (glut.length && glut[0].t > 3.5) { const a = glut.shift(); S.sz.remove(a.m); a.m.geometry.dispose(); a.m.material.dispose(); }
+    const ok = darf(), feuer = ok && S.spielt && S.tasten.KeyG && !sup;
+    if (!ok && sup) { sup = null; riese.weg(); }
+    if (feuer) an = true;
+    if (sup) superTakt(e); else { riese.weg(); if (feuer) halten(e); else augen.forEach(a => a.weg()); }
+    const sicht = ok && an;
+    brille.visible = sicht && S.held.fern;
+    if (brille.visible) {
+      const k = kopf(); brille.position.copy(k.m);
+      brille.lookAt(k.m.clone().add(k.s));
+    }
+    hud.style.display = ok && S.spielt ? 'flex' : 'none';
+    rahmen.style.opacity = sicht && !S.held.fern ? (feuer || sup ? 1 : .45) : 0;
+    hud.lastChild.textContent = sup ? 'FEUER' : pause > 0 ? Math.ceil(pause) + ' s' : 'Superlaser';
+  }
+
+  function haenge() {
+    S = window.SPIEL; T = window.THREE_;
+    if (!S || !S.held || !T || !window.STURMAXT) return setTimeout(haenge, 200);
+    V = T.Vector3;
+    brille = brilleBau(); augen = [strahlBau(.055), strahlBau(.055)]; riese = strahlBau(.34);
+    rahmen = document.createElement('div');
+    rahmen.style.cssText = 'position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;box-shadow:inset 0 0 140px 30px rgba(255,20,10,.55);z-index:2';
+    hud = document.createElement('div');
+    hud.style.cssText = 'position:fixed;right:24px;bottom:24px;display:none;gap:8px;align-items:center;font:15px serif;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none;z-index:3';
+    hud.innerHTML = '<b style="border:1px solid #f55;padding:2px 9px">B</b><span>Brille</span><b style="border:1px solid #f55;padding:2px 9px">G halten</b><span>Laser</span><b style="border:1px solid #f55;padding:2px 9px">H</b><span>Superlaser</span>';
+    document.body.append(rahmen, hud);
+    const H = Object.getPrototypeOf(S.held), alt = H.takt;
+    H.takt = function (e, t) { alt.call(this, e, t); if (this === S.held) takt(e); };
+    addEventListener('keydown', ev => {
+      if (ev.repeat || !S.spielt || S.pause) return;
+      if (ev.code === 'KeyB' && darf()) { an = !an; ton('klirr', .3); }
+      if (ev.code === 'KeyH') superStart();
+    });
+    /* ausserhalb des Kampfes alles ausblenden */
+    const wache = () => {
+      if (S.modus !== 'kampf' || S.held.tot || S.fin) { sup = null; brille.visible = false; augen.forEach(a => a.weg()); riese.weg(); hud.style.display = 'none'; rahmen.style.opacity = 0; }
+      requestAnimationFrame(wache);
+    };
+    wache();
+    window.LASER = { superStart, stand: () => ({ an, sup: sup && +sup.t.toFixed(2), pause: +pause.toFixed(1) }) };
   }
   haenge();
 })();
